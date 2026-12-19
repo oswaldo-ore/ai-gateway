@@ -145,7 +145,7 @@ The reference expects a provider message ID in the response at `key.id`. F02-01 
 | `MESSAGES_UPDATE` | Maps delivery acknowledgements such as sent, delivered, read, and failed. |
 | `CONNECTION_UPDATE` | Maps connection state from the event data to the normalized Gateway connection state. |
 
-**Connected account phone number:** the existing reference extracts `phoneE164` from an inbound message sender JID (or its alternate JID when the sender uses a LID). That is the remote contact's number, not proof of the WhatsApp account owner's connected number. Its connection-update normalizer does not currently extract the connected account phone number. Therefore, do not copy that sender extraction for `whatsapp_accounts.phone_e164`. F02-01 must identify and fixture-test the exact owner-number field returned by the deployed Evolution version after QR pairing. Until confirmed, keep `phone_e164` nullable.
+**Connected account phone number:** the existing reference extracts `phoneE164` from an inbound message sender JID (or its alternate JID when the sender uses a LID). That is the remote contact's number, not proof of the WhatsApp account owner's connected number. Its connection-update normalizer does not currently extract the connected account phone number. Therefore, do not copy that sender extraction for `whatsapp_accounts.phone_e164`. F02-01 must inspect the deployed version's instance lookup/details response and connection webhook payload to identify and fixture-test the exact owner-number field returned after QR pairing. The current reference adapter does not extract the connected account's own number. Until confirmed, keep `phone_e164` nullable.
 
 ## Source evidence in the reference repository
 
