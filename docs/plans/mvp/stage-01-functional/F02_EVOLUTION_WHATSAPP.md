@@ -1,14 +1,14 @@
 # F02 — EVOLUTION_WHATSAPP
 Stage 1 — controlled functional MVP
 ## Objective and observable result
-Provide REST services for authenticated projects to provision and operate WhatsApp accounts, exchange text messages, and receive connection events through Evolution API. F01 is accepted; prerequisite: F01-05. F02 is a backend-only REST and Evolution integration phase. It does not create pages, dashboards, forms, or frontend components. AI Gateway is an independent multiproject service: it owns the Evolution integration and exposes normalized REST contracts. Consumer projects implement their own interfaces and business rules. Scope is limited to the six tasks below; later phases are excluded. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), and [decisions](../DECISIONS.md). Follow AGENTS.md and the applicable Quick Contracts. This is a documentation-only update; no implementation is authorized.
+Provide REST services for authenticated projects to provision and operate WhatsApp accounts, exchange text messages, and receive connection events through Evolution API. F01 is accepted; prerequisite: F01-05. F02's provider integration remains backend REST and Evolution work. One narrowly scoped administrative subtask, F02-07, adds a read/operate WhatsApp accounts view to the existing Inertia dashboard; it does not create a conversation interface or a second frontend. AI Gateway is an independent multiproject service: it owns the Evolution integration and exposes normalized REST contracts. Consumer projects implement their own interfaces and business rules. Scope is limited to the six backend tasks and the separately scoped administrative WhatsApp listing subtask F02-07; later phases are excluded. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), and [decisions](../DECISIONS.md). Follow AGENTS.md and the applicable Quick Contracts. This is a documentation-only update; no implementation is authorized.
 
 ## Normative responsibility and API separation
 - Gateway authenticates consumer projects with the F01-05 Bearer `PROJECT_TOKEN` and derives `project_id` exclusively from the authenticated principal. Project integration routes MUST NOT accept `project_id` or `project_key` in the path, query, or body. A reference to an account owned by another tenant returns 404 without disclosing its existence.
 - Evolution URL and API key are supplied through the AI Gateway backend environment; no database settings table or admin settings API exists. Use the existing `APP_URL` to build the externally reachable Gateway webhook callback URL.
 - The project integration API, protected by `PROJECT_TOKEN`, operates only on accounts and messages belonging to the authenticated project. Gateway calls Evolution; consumers do not connect to Evolution directly and never receive provider credentials, remote IDs, native payloads, or internal provider errors.
 - Gateway owns remote provisioning, account-to-instance binding, QR retrieval, normalized connection states, message transport, webhook handling, deduplication, and persistence. Consumer projects own their user experience, presentation, and business rules. No consumer-specific business logic belongs in Gateway.
-- F02 creates no Inertia pages, React components, WhatsApp dashboard, account forms, or conversation interface. The existing Gateway administrative dashboard belongs to F01; F02 adds backend services only.
+- F02-01–06 remain backend REST and Evolution integration tasks. F02-07 is the only UI exception: a minimal WhatsApp account table inside the existing authenticated Inertia dashboard, reusing F01's shell. It creates no account-creation form, separate frontend, or conversation interface.
 - The existing F01 administrator interface remains separate from project integration REST. F02 adds no Evolution administration API. Keep only the minimal channel-provider boundary needed to isolate Evolution HTTP requests from application Actions; do not add a provider registry, generic capability engine, or Telegram implementation.
 
 ## Evolution request reference
@@ -18,7 +18,7 @@ The legacy `oswaldo-ore/gateway` repository is used only as a source of observed
 The reference requests are not treated as a verified contract for the deployed Evolution server. F02-01 verifies the actual server version and the exact request/response fields required by this MVP.
 
 ## REST contracts and routes
-- Gateway administrative UI remains the F01 dashboard. F02 adds no Evolution settings page or administrative provider API.
+- Gateway administrative UI remains the F01 dashboard. F02-07 adds only a WhatsApp accounts listing and row actions; it adds no Evolution settings page or administrative provider API.
 - Evolution connection settings come from the AI Gateway backend environment: `EVOLUTION_API_URL` and `EVOLUTION_API_KEY`. Do not persist these settings in PostgreSQL.
 - Project integration routes require the F01-05 Bearer `PROJECT_TOKEN`; the project is derived from the authenticated principal. Never accept a caller-supplied project ID/key.
 - Project account routes create and manage only the authenticated project's WhatsApp account. Gateway generates and owns the Evolution instance name.
@@ -220,6 +220,33 @@ All event handlers must be idempotent. Connection updates are safe repeated stat
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** a fake provider confirms exactly one send; duplicate receipts are harmless; project A cannot read or send through project B's account/message; invalid tokens and inactive projects are rejected; responses contain no secrets or provider internals. Real QR/send checks require explicit owner authorization. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unresolved Evolution request/response or delivery-event contract or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
+
+### F02-07 — Administrative WhatsApp accounts view (dashboard subtask)
+- [ ] Accepted by orchestrator (PENDING)
+
+**Executability: BLOCKED until F02-03 and the account lifecycle operations are accepted.** This is a small extension to the existing F01 Inertia dashboard, not a new frontend or a new provider-administration API.
+
+**Depends on:** F01-04, F02-03 and the verified account QR/reconnect/disconnect operations from F02. **Worker:** medium; reserve exact paths after auditing existing admin project controller, account Actions and web page structure. **Allowed scope / artifacts:**
+- Existing authenticated Inertia dashboard shell and navigation
+- One WhatsApp admin page/component within the existing `apps/backend/inertia` tree
+- Existing web controller/routes only as required to render the page and invoke authorized account Actions
+- A minimal read Action/repository method only if the existing account query cannot safely support an admin-wide list; do not duplicate existing account use cases
+- Focused Feature coverage for the admin page and row actions
+
+**UI contract:**
+- Add one sidebar entry named `WhatsApp`.
+- Render a table with the Evolution WhatsApp instance identifier (`instance_name` / Instance ID), the Project it belongs to, and a final actions column.
+- Each row's final cell contains a three-dot menu. Show only operations already supported by the existing account lifecycle: view/refresh QR when disconnected or awaiting connection, reconnect when applicable, and disconnect when connected. Hide or disable actions that do not apply to the current account state. Do not invent new provider operations.
+- Include a project link/button that navigates to the Projects view with that exact project pre-filtered/selected. It must not change the project or expose another tenant's data.
+- The page is an administrative view of existing accounts; it does not create instances, expose Evolution credentials, display raw provider payloads, or implement conversations/messages UI.
+
+**Security and architecture:**
+- Reuse the authenticated administrator web session and existing project/account Actions. Never call Evolution directly from React.
+- Admin listing is authorized server-side and may list accounts across projects only for the authenticated Gateway administrator. Every row action resolves the stored account and owning project server-side; do not trust a project or instance identifier from the browser as tenant authorization.
+- Keep project-facing REST contracts unchanged. Do not add an Evolution administration API or provider settings table.
+- Use the existing account state and normalized QR response; QR remains transient and must not be persisted or logged.
+
+**Acceptance:** WhatsApp appears as the second dashboard module beside Projects; table shows instance ID and owning project; three-dot menu offers only state-appropriate existing WhatsApp operations; project link opens Projects filtered to the correct project; no new frontend, provider API, credential exposure or conversation UI.
 
 ## Phase acceptance and manual verification
 Orchestrator reviews each task and phase regression; reproduce observable result above using isolated fixtures, verify negative cases and schema constraints. Real providers only user-authorized. No phase accepted until all task checkboxes and evidence are valid. Rollback own changes only; migrations reverse dependency order in disposable DB. Record blockers in HISTORY.
