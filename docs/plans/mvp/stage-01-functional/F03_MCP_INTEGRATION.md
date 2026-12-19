@@ -30,6 +30,7 @@ Initial state: previous phase F02 accepted; prerequisite F02-06. Scope is only t
 
 **Depends on:** F02-06 and D13 base. **Worker:** medium. **Allowed scope / artifacts:**
 - `apps/backend/src/modules/mcp/domain/value_objects/mcp_endpoint.ts`
+- `apps/backend/tests/unit/mcp/mcp_endpoint.spec.ts`
 - `docs/plans/mvp/DECISIONS.md`
 - isolated MCP fixture only when needed for reproducible transport evidence
 
@@ -58,6 +59,10 @@ Initial state: previous phase F02 accepted; prerequisite F02-06. Scope is only t
 - `apps/backend/src/modules/mcp/application/dtos/get_mcp_connection.dto.ts`
 - `apps/backend/src/modules/mcp/application/actions/disable_mcp_connection.action.ts`
 - `apps/backend/src/modules/mcp/application/dtos/disable_mcp_connection.dto.ts`
+- `apps/backend/tests/unit/mcp/configure_mcp_connection.action.spec.ts`
+- `apps/backend/tests/unit/mcp/get_mcp_connection.action.spec.ts`
+- `apps/backend/tests/unit/mcp/disable_mcp_connection.action.spec.ts`
+- `apps/backend/tests/feature/projects/admin_mcp_connection.spec.ts`
 - existing `apps/backend/app/controllers/admin_projects.controller.ts` and `apps/backend/start/routes.ts`, only for the authenticated project-detail web flow
 - existing `apps/backend/inertia/pages/admin/projects/show.tsx`
 
@@ -83,6 +88,9 @@ Initial state: previous phase F02 accepted; prerequisite F02-06. Scope is only t
 - `apps/backend/src/modules/mcp/application/actions/test_mcp_connection.action.ts`
 - `apps/backend/src/modules/mcp/application/dtos/test_mcp_connection.dto.ts`
 - `apps/backend/src/modules/mcp/infrastructure/adapters/mastra_mcp.adapter.ts`
+- `apps/backend/tests/unit/mcp/discover_mcp_tools.action.spec.ts`
+- `apps/backend/tests/unit/mcp/test_mcp_connection.action.spec.ts`
+- `apps/backend/tests/feature/mcp/mcp_discovery.spec.ts`
 - `apps/backend/src/modules/mcp/application/contracts/mcp_client.contract.ts` only if a real external substitution boundary requires it; do not duplicate native SDK contracts
 - the existing project detail controller/page from F03-02 for the administrator's test-connection interaction
 
