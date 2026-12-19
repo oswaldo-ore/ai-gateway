@@ -1,5 +1,6 @@
 # Dependencies
 node_modules
+./apps/backend/.adonisjs/*
 
 # Build outputs
 build
