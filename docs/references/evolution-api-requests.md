@@ -115,7 +115,7 @@ GET /instance/connect/<instance-name>
 apikey: <EVOLUTION_API_KEY>
 ```
 
-The reference uses restart for QR renewal while connecting, logout for disconnect, and connect for reconnection. F02-01 must confirm the required method and behavior for the deployed Evolution version.
+The legacy reference exposes a restart request while connecting, but QR renewal is explicitly outside the F02 MVP scope. Do not implement a restart-based QR renewal endpoint or Action. The deployed-version methods for QR retrieval, logout/disconnect, and connect/reconnect must still be verified in F02-01.
 
 ## Send a text message
 
