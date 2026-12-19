@@ -58,13 +58,14 @@ const sessionConfig = defineConfig({
    * variable in order to infer the store name without any
    * errors.
    */
-  store: app.inTest ? env.get('SESSION_DRIVER') : 'file',
+  store: env.get('SESSION_DRIVER'),
 
   /**
    * List of configured stores. Refer documentation to see
    * list of available stores and their config.
    */
   stores: {
+    cookie: stores.cookie(),
     file: stores.file({ location: join(tmpdir(), 'ai-gateway-sessions') }),
   },
 })
