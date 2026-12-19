@@ -1,109 +1,53 @@
 # F07 — DELEGATED_AUTH
 Stage 2
+
 ## Objective and observable result
-Protected tools enabled only with verified user session. Initial state: previous phase accepted; prerequisite F06-02. Scope only listed tasks; no future channels or external business logic. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS and applicable architecture NAMING_CONVENTIONS, DEPENDENCY_RULES, TESTING_STRATEGY and artifact Quick Contracts. Proposed paths subject to compatibility gates.
+Protected MCP tools are available only after the relevant end user has completed delegated authorization and the MCP resource server has validated the access token. Gateway supports the MCP authorization standard for user-delegated access; it does not implement a proprietary login protocol or a general-purpose collection of authentication adapters. Public MCP resources remain usable without user OAuth when the server declares them public. Unknown protection remains protected (D05).
+
+Two authentication directions are independent and must never be conflated:
+1. Project → Gateway: the project integration Bearer token issued in F01-05 authenticates the calling project to Gateway REST. It is not an end-user credential and is not sent to an MCP resource server.
+2. Gateway → MCP: OAuth 2.1 Authorization Code with PKCE authorizes Gateway to access a user's protected MCP resources. The external project retains its own user login and permission model and acts as the authorization server where applicable.
+
+OAuth is required only for protected MCP resources that support the MCP authorization specification. Public MCP needs no user login. No Refresh Token is requested, stored, or implemented in this MVP; when the Access Token expires or is revoked, Gateway initiates authorization again. No custom API-key/Bearer authentication adapter is in scope. Server-level credentials, if independently required to establish transport, are a separate concern and must not be confused with delegated user authorization; do not add a mechanism without owner approval.
+
+Initial state: previous phase accepted; prerequisite F06-02. Scope only listed tasks; no future channels or external business logic. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS and applicable architecture NAMING_CONVENTIONS, DEPENDENCY_RULES, TESTING_STRATEGY and artifact Quick Contracts. Proposed paths subject to compatibility gates.
+
 ## Tasks
 
-### F07-01 — Recover latest callback contract
+### F07-01 — Verify MCP OAuth compatibility and freeze contract
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: RESEARCH.** Inspect latest actual Gateway/Dios Vivo PR branches and tests; compare current callback contract with proposed D07, not legacy docs. Record exact link, route, request/response, errors, PAT/assertion, expiry, retry and browser URL; owner approves compatibility; update F07-02–04 before dispatch.
+**Executability: RESEARCH.** Inspect exact installed versions and official version-matched documentation/source for MCP authorization, Mastra MCP client and relevant SDK APIs; inspect Laravel MCP and the chosen Laravel OAuth authorization-server capability for Dios Vivo. Verify discovery of Protected Resource Metadata and Authorization Server Metadata, Authorization Code + PKCE, redirect/callback handling, resource/audience binding, token validation, issuer/subject identity, scopes/audience, expiration and revocation behavior. Confirm whether the project can retain its existing login and permissions while issuing MCP-compatible authorization codes/tokens. Verify how OAuth is initiated from WhatsApp and resumed without treating login as tool approval. Record exact package versions, APIs, URLs, limitations, test evidence and minimum changes required in Gateway and Dios Vivo.
+**No Refresh Token:** explicitly configure/request no refresh token and do not persist one. Expired/revoked Access Token requires a new authorization flow. Do not assume OAuth refresh support is mandatory for MCP.
+**No extra auth adapters:** do not implement API-key or custom Bearer adapters for MCP in this scope. Public MCP remains unauthenticated; protected MCP uses MCP OAuth. If a target MCP supports neither required mode, record it unsupported rather than inventing a protocol.
 **Depends on:** F06-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
-**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
-**Native capability / controlled coupling:** RESEARCH — existing delegated callback contract and core auth/crypto facilities. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
-**Ordered implementation steps (substeps, not independent task acceptance):**
-**Technical contract:** Inspect Gateway/Dios Vivo latest branches and callback tests; settle link, PAT, issuer/subject, assertion and expiry; verify D07 with owner.
-**Ordered contract integration:**
-- [ ] Implement or verify: Inspect Gateway/Dios Vivo latest branches and callback tests.
-- [ ] Apply and verify: settle link, PAT, issuer/subject, assertion and expiry.
-- [ ] Apply and verify: verify D07 with owner.
-**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
-**Tests and acceptance:** No stale six-digit or legacy callback assumptions. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
-**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+- `docs/plans/mvp/DATA_MODEL.md`
+- `docs/plans/mvp/FUNCTIONAL_FLOW.md`
+- Dios Vivo plan/contract documents only after inspecting the linked repository and reserving exact paths; no implementation in this task.
+**Technical contract:** produce a version-backed, owner-reviewable OAuth/MCP contract and update F07-02–04 with concrete route, metadata, redirect, token, identity, persistence, errors and test contracts. Preserve separate F01 project integration token. Do not implement until all compatibility questions are resolved.
+**Tests and acceptance:** reproducible isolated protocol spike or documented exact SDK behavior; no live third-party calls. Demonstrate PKCE/state validation, correct resource/audience binding, no token leakage, expired token behavior and no refresh token. Verify Dios Vivo can retain existing login and business authorization. Discovery task records evidence, not invented tests.
+**Blockers:** incompatible SDK, missing authorization-server capability, required dependency or architecture change; stop and seek owner approval before expanding scope. **Checkpoint:** pending; record files, versions, source signatures, commands/results, decision and next action in HISTORY.
 
-### F07-02 — Issue challenge
+### F07-02 — Initiate delegated OAuth authorization
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** D07 must settle challenge token format, expiry, browser URL and replacement rules, DTO and repository signatures. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
-**Depends on:** F07-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
-- `apps/backend/database/migrations/ — Ace-generated auth_challenges per DATA_MODEL`
-- `apps/backend/src/modules/auth/infrastructure/models/auth_challenge.model.ts`
-- `apps/backend/src/modules/auth/infrastructure/repositories/auth_challenge.repository.ts`
-- `apps/backend/src/modules/auth/application/actions/initiate_login.action.ts`
-- `apps/backend/src/modules/auth/application/dtos/initiate_login.dto.ts`
-- `apps/backend/tests/unit/auth/initiate_login.action.spec.ts`
-**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
-**Native capability / controlled coupling:** CUSTOM — single-use external challenge; native crypto and Lucid persistence. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
-**Ordered implementation steps (substeps, not independent task acceptance):**
-**Technical contract:** Generate high entropy single-use hash-bound challenge, trusted project/identity and expiry; send HTTPS login link outside AI context; no raw token logs.
-**Ordered contract integration:**
-- [ ] Implement or verify: Generate high entropy single-use hash-bound challenge, trusted project/identity and expiry.
-- [ ] Apply and verify: send HTTPS login link outside AI context.
-- [ ] Apply and verify: no raw token logs.
-**Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. REPOSITORY: concrete Lucid methods, explicit mapping, trusted project scope, shared transaction; isolated PG constraint/rollback tests. MODEL: native Lucid mapping of DATA_MODEL columns/relations; no use-case logic.
-**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
-**Tests and acceptance:** Expired, wrong sender and duplicate challenges rejected. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
-**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+**Executability: BLOCKED.** F07-01 must freeze the exact MCP OAuth metadata discovery, authorization endpoint, redirect URI, client registration strategy, resource indicator/audience, state and PKCE contract, URL delivery mechanism and persistence fields. Do not preserve the old proprietary challenge/link contract unless a proven MCP requirement needs a minimal transaction record.
+**Depends on:** F07-01. **Worker:** medium; serial default due to shared resources. **Allowed scope / artifacts:** only exact paths reserved by the orchestrator after F07-01.
+**Technical contract:** when a protected MCP operation needs user authorization, create a short-lived OAuth transaction with cryptographically random state and PKCE verifier/challenge; discover the authorization server using MCP metadata; construct the standards-compliant authorization URL bound to the intended MCP resource; deliver the browser-reachable URL through the existing channel. Never expose verifier, access token or credentials to prompts/logs. Preserve the pending user objective but do not approve or execute the tool.
+**Tests and acceptance:** state is single-use, expires and is bound to project, channel identity, MCP resource and initiating transaction; PKCE uses S256; wrong sender/project/resource and replay are rejected; URL contains no secrets beyond protocol-required values. No custom login endpoint or password handling in Gateway.
 
-### F07-03 — Consume callback and session
+### F07-03 — Complete OAuth callback and persist access session
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** D07 must settle exact callback route (including integration identifier if required), body, status mapping, atomic receipt/session replacement and credential format. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
-**Depends on:** F07-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
-- `apps/backend/database/migrations/ — Ace-generated auth_sessions per DATA_MODEL`
-- `apps/backend/src/modules/auth/infrastructure/models/auth_session.model.ts`
-- `apps/backend/src/modules/auth/infrastructure/repositories/auth_session.repository.ts`
-- `apps/backend/src/modules/auth/application/actions/accept_auth_callback.action.ts`
-- `apps/backend/src/modules/auth/application/dtos/accept_auth_callback.dto.ts`
-- `apps/backend/tests/unit/auth/accept_auth_callback.action.spec.ts`
-- `apps/backend/app/controllers/auth_callbacks.controller.ts`
-- `apps/backend/app/transformers/auth_callbacks.resource.ts`
-- `apps/backend/start/routes.ts`
-**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
-**Native capability / controlled coupling:** CUSTOM — atomic callback receipt/session using Lucid and core encryption. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
-**Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Verify callback from independent project container via internal DNS, and browser login link via configured browser-reachable URL; never expose private alias in user link.
-**Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** POST /api/v1/auth/callbacks with project bearer; exact body per D07; atomically consume challenge and store encrypted credential; exact retry idempotent; no user creation.
-**Ordered contract integration:**
-- [ ] Implement or verify: POST /api/v1/auth/callbacks with project bearer.
-- [ ] Apply and verify: exact body per D07.
-- [ ] Apply and verify: atomically consume challenge and store encrypted credential.
-- [ ] Apply and verify: exact retry idempotent.
-- [ ] Apply and verify: no user creation.
-**Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. REPOSITORY: concrete Lucid methods, explicit mapping, trusted project scope, shared transaction; isolated PG constraint/rollback tests. CONTROLLER: authorize route, validate DTO, invoke one Action, serialize via listed Resource; Feature invalid/unauthorized/success. MODEL: native Lucid mapping of DATA_MODEL columns/relations; no use-case logic. RESOURCE: native transformer, explicit public fields, omit secrets.
-**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
-**Tests and acceptance:** Wrong project 404, invalid 401/422, expired 410, conflicting replay 409; concurrent callback one session. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
-**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+**Executability: BLOCKED.** F07-01 must define exact callback URI, state validation, authorization-code exchange, client authentication/registration, token response validation, issuer/subject extraction and persistence contract.
+**Depends on:** F07-02. **Worker:** medium; serial default due to shared resources. **Allowed scope / artifacts:** only exact paths and migrations reserved by the orchestrator after F07-01; revise the proposed auth_challenges/auth_sessions schema in DATA_MODEL only from proven protocol needs.
+**Technical contract:** handle the OAuth redirect callback; validate and consume state once; exchange the authorization code using the stored PKCE verifier; validate token response and resource/audience binding; persist only the encrypted Access Token and minimum issuer/subject/expiry/resource identity required. Do not request, store or implement Refresh Tokens. Do not issue or accept the former custom PAT/HMAC callback as a substitute for MCP OAuth. Do not create external business users or memberships. Exact duplicate callbacks must not create duplicate sessions; secrets never appear in responses/logs.
+**Tests and acceptance:** invalid/missing/replayed state, wrong issuer/resource, invalid code, expired token and concurrent callback are rejected safely; exact retry behavior is specified; ciphertext is encrypted at rest and scoped to project + channel identity + MCP resource.
 
-### F07-04 — Protected tool authorization
+### F07-04 — Enforce delegated session for protected MCP tools
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** D07/D06 must settle actor assertion claims, session lookup, protected tool gating and fresh approval resume contract. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
-**Depends on:** F07-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
-- `apps/backend/src/modules/auth/application/actions/resolve_auth_session.action.ts`
-- `apps/backend/src/modules/auth/application/dtos/resolve_auth_session.dto.ts`
-- `apps/backend/tests/unit/auth/resolve_auth_session.action.spec.ts`
-- `apps/backend/src/modules/auth/application/actions/revoke_auth_session.action.ts`
-- `apps/backend/src/modules/auth/application/dtos/revoke_auth_session.dto.ts`
-- `apps/backend/tests/unit/auth/revoke_auth_session.action.spec.ts`
-- `apps/backend/src/modules/mcp/application/actions/execute_mcp_tool.action.ts`
-- `apps/backend/src/modules/mcp/application/dtos/execute_mcp_tool.dto.ts`
-- `apps/backend/tests/unit/mcp/execute_mcp_tool.action.spec.ts`
-- `apps/backend/src/modules/messaging/application/actions/process_message.action.ts`
-- `apps/backend/src/modules/messaging/application/dtos/process_message.dto.ts`
-- `apps/backend/tests/unit/messaging/process_message.action.spec.ts`
-**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
-**Native capability / controlled coupling:** CUSTOM — external session enforcement and trusted actor assertion; native Mastra resume. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
-**Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Retain original objective and pending context during login; after callback recover context, rediscover tool, revalidate args/session and request fresh approval; login never authorizes execution.
-**Technical contract:** Resolve session only for protected tool; verify expiry/revocation before call, propagate signed trusted actor per D07; login never confirms; resume with fresh approval.
-**Ordered contract integration:**
-- [ ] Implement or verify: Resolve session only for protected tool.
-- [ ] Apply and verify: verify expiry/revocation before call, propagate signed trusted actor per D07.
-- [ ] Apply and verify: login never confirms.
-- [ ] Apply and verify: resume with fresh approval.
-**Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types.
-**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
-**Tests and acceptance:** Public tool no login; protected denied without session; expired confirmation invalid. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
-**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+**Executability: BLOCKED.** F07-01 must settle the SDK transport hook for attaching the Access Token, protected-resource detection, tool protection declaration (D05), identity mapping and session lookup/revocation contract.
+**Depends on:** F07-03. **Worker:** medium; serial default due to shared resources. **Allowed scope / artifacts:** only exact paths reserved by the orchestrator after F07-01.
+**Technical contract:** public tools execute without user OAuth; protected tools require a valid Access Token for the exact MCP resource and trusted project/channel identity. Unknown protection remains blocked. The MCP server remains authoritative for user/business permissions. Attach the token only to the intended MCP connection/resource; never send project integration tokens to MCP. On expired/revoked/invalid Access Token, stop the call and initiate authorization again; no refresh attempt. Successful login only restores the pending objective: rediscover the tool, revalidate schema/arguments/session and require fresh explicit tool approval (R06); login never approves execution. Revoke/erase stored credentials when the session is revoked or replaced.
+**Tests and acceptance:** public tool works without OAuth; protected tool is denied without a session; cross-project, cross-user, wrong-resource, expired and revoked credentials are denied; no token reaches prompts/logs or another MCP server; login alone never executes a tool; fresh approval is required after login.
 
 ## Phase acceptance and manual verification
-Review all task evidence, run applicable regression, reproduce objective with synthetic fixtures; user performs real E2E only when authorized. Rollback own changes only, migrations reverse dependency order in disposable DB. No phase acceptance without valid evidence and all task checkboxes. Record blockers in HISTORY.
+Review every task's evidence and run applicable regression using isolated synthetic fixtures. User performs real E2E only when explicitly authorized. No phase acceptance without valid evidence and all task checkboxes. Roll back own changes only; migrations reverse dependency order in disposable DB. Record blockers and exact evidence in HISTORY.
