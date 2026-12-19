@@ -90,3 +90,5 @@ export type CreateProjectDto = Readonly<Infer<typeof createProjectValidator>>
 The inferred type is not proof of runtime validation. Never cast untrusted input to bypass validation. Keep trusted identity separate from user-controlled fields. See [APPLICATION_VALIDATOR](APPLICATION_VALIDATOR.md).
 
 Each independent input, output or internal DTO MUST have its own file. Never declare DTOs inside Actions, Jobs, Controllers or repositories. The schema-derived DTO has no executable validation.
+
+DTO fields and public contracts must have concrete types. No any, unknown, object or untyped dictionaries as placeholders. Use explicit unions or structured types for supported variants. Do not cast raw external data into DTOs.

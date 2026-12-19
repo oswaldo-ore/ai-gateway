@@ -57,3 +57,5 @@ const rows = await ChannelAccount.query().where('project_id', projectId)
 const account = await ChannelAccount.create({ projectId: dto.projectId, providerId: dto.providerId })
 ```
 Illustrative query fragments. Use Lucid and parameterized query builder; raw SQL requires documented justification and parameter binding.
+
+Repository methods implement concrete typed contracts with explicit input and output types; no any or unknown placeholders or unsafe casts.

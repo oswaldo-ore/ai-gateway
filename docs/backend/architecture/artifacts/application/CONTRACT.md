@@ -49,3 +49,5 @@ See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify instal
 - Use an interface for type-only contracts when a meaningful boundary requires one; interfaces are erased at runtime.
 - Never duplicate an interface and abstract class for the same port. Do not create contracts for every Action, DTO or helper.
 - Prefer the simplest design that preserves dependency boundaries and security.
+
+Declare explicit concrete parameter and return types for every operation. No any, unknown, object or generic dictionaries as substitutes for known contracts. Use dedicated DTOs for structured data.

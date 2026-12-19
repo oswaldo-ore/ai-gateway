@@ -6,7 +6,7 @@
 - Naming: `create_project_validator.ts` / `createProjectValidator`.
 
 ## Rules
-Use standalone VineJS. One schema per use case when runtime validation is needed; infer input DTO types from it. No HTTP context, database access, authorization, business invariants, provider SDKs or base validator abstractions. Domain stays library-free. Actions owning schemas validate before effects and use normalized results. Transport adapters validate only transport-specific requirements; avoid duplicate validation. Do not trust casts or user-supplied identity. For raw input, accept unknown at the boundary and validate before treating it as a DTO; an Action may accept unknown when it owns that boundary. Internal typed calls need no speculative schemas.
+Use standalone VineJS. One schema per use case when runtime validation is needed; infer input DTO types from it. No HTTP context, database access, authorization, business invariants, provider SDKs or base validator abstractions. Domain stays library-free. Actions owning schemas validate before effects and use normalized results. Transport adapters validate only transport-specific requirements; avoid duplicate validation. Do not trust casts or user-supplied identity. Raw external input must be narrowed and explicitly mapped by its transport adapter before calling an Action. Every Action accepts its concrete typed DTO, never unknown or any. Structural narrowing at the boundary is not a second execution of the application schema. Internal typed calls need no speculative schemas.
 
 ## Example
 Illustrative, not compiled or an approved feature.

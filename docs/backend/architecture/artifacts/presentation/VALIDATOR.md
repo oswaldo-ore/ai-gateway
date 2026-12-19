@@ -47,6 +47,8 @@ See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify instal
 Use camelCase for owned TypeScript data fields and API keys. Database tables and columns remain snake_case. Preserve external SDK/protocol keys and map explicitly. See [naming conventions](../../NAMING_CONVENTIONS.md).
 
 ## Transport boundary
-HTTP validators handle transport-specific requirements (headers, query parameters, envelope or route shape). Reuse application schemas when appropriate; never duplicate their rules or validate the same payload twice unnecessarily. If an Action owns runtime validation, map input without unsafe casts and let the Action validate it; use unknown at untrusted boundaries where necessary. Translate validation failures into appropriate HTTP responses. No pass-through validator file is required. See [APPLICATION_VALIDATOR](../application/APPLICATION_VALIDATOR.md).
+HTTP validators handle transport-specific requirements (headers, query parameters, envelope or route shape). Reuse application schemas when appropriate; never duplicate their rules or validate the same payload twice unnecessarily. If an Action owns runtime validation, map input without unsafe casts and let the Action validate it; narrow raw transport values and map them into the concrete input DTO without unsafe assertions. Translate validation failures into appropriate HTTP responses. No pass-through validator file is required. See [APPLICATION_VALIDATOR](../application/APPLICATION_VALIDATOR.md).
 
 One HTTP request validator per operation when needed, named `{operation}_{resource}_request.ts`. Do not repeat application field rules. No HTTP validator is needed for a payload validated by its Action unless transport-specific requirements exist.
+
+Raw values may be unknown only locally at an external boundary until narrowed. Never forward unknown or any into an application contract. Transport shape checks must not duplicate application constraints or normalization.

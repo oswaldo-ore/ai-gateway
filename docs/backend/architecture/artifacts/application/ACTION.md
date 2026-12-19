@@ -35,8 +35,8 @@ import type { ProjectRepositoryContract } from '../contracts/project_repository_
 import { createProjectValidator } from '../validators/create_project_validator.js'
 export class CreateProjectAction {
   constructor(private readonly repository: ProjectRepositoryContract) {}
-  async execute(input: unknown): Promise<ProjectDto> {
-    const data: CreateProjectDto = await createProjectValidator.validate(input)
+  async execute(dto: CreateProjectDto): Promise<ProjectDto> {
+    const data: CreateProjectDto = await createProjectValidator.validate(dto)
     return this.repository.create(data)
   }
 }
@@ -109,3 +109,6 @@ Every Action, including simple delegating, extracted and coordinating Actions, M
 
 ## Input validation
 Actions with application input schemas MUST validate before side effects and use the returned normalized data. Standalone VineJS is allowed; HTTP context and ORM remain forbidden. Internal typed inputs without runtime validation needs need no schema. Enforce authorization and use-case invariants independently. Cover relevant invalid input in the Action Unit spec. See [APPLICATION_VALIDATOR](APPLICATION_VALIDATOR.md).
+
+## Mandatory typed signature
+Every Action declares explicit input and return types. Use a dedicated DTO for structured input; no input parameter for parameterless use cases. Never use unknown, any, object, Function, or generic dictionaries as substitutes for an Action contract. No unsafe assertions to manufacture DTOs. Runtime validation of a typed DTO remains mandatory when a schema exists. Raw external data must be narrowed and mapped at the transport boundary before calling the Action.
