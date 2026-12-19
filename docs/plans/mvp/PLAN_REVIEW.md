@@ -27,12 +27,12 @@ All 59 tasks now carry a responsibility-specific classification and D12 evidence
 | F01-03 | Persistencia proyectos y configuración | Lucid schema, constraints and transactions | RESEARCH | Version evidence pending |
 | F01-04 | CRUD y configuración REST | native router, Vine, transformers, exception handler and concrete DI | RESEARCH | Version evidence pending |
 | F01-05 | Token integración y CLI | auth token provider and Ace; project token semantics separate from admin identity | RESEARCH | Version evidence pending |
-| F02-01 | Verificar contrato Evolution | Evolution server version and official API contract | RESEARCH | Version evidence pending |
+| F02-01 | Verify Evolution API contract | deployed server version, exact HTTP requests, webhook events and connected-account phone field | RESEARCH | Version evidence pending |
 | F02-02 | Environment configuration and Evolution HTTP client | standard URL parsing, environment config, native HTTP client and controlled request errors | RESEARCH | Verify installed APIs and HTTP failure behavior; no DNS/reachability preflight |
-| F02-03 | Aprovisionamiento cuenta | project-scoped provisioning via Evolution client; Lucid constraints; no provider engine | CUSTOM | Gateway invariant; native primitives |
-| F02-04 | QR y estado | QR lifecycle mapping from Evolution; no QR persistence | CUSTOM | Gateway invariant; native primitives |
-| F02-05 | Identidad y recepción durable | trusted webhook mapping and durable dedup using Lucid and selected job facility | CUSTOM | Gateway invariant; native primitives |
-| F02-06 | Entrega texto y eventos estado | delivery mapping and uncertain outcome handling using Evolution and Lucid | CUSTOM | Gateway invariant; native primitives |
+| F02-03 | Project WhatsApp account provisioning | project-scoped provisioning via Evolution client; Lucid constraints; no provider engine | CUSTOM | Gateway invariant; native primitives |
+| F02-04 | QR and connection status | QR lifecycle and webhook-driven state mapping from Evolution; no QR persistence or periodic polling | CUSTOM | Gateway invariant; native primitives |
+| F02-05 | Connection identity and inbound webhook processing | trusted instance mapping, connected-account phone capture and durable message dedup | CUSTOM | Gateway invariant; native primitives |
+| F02-06 | Text delivery and status events | text send and delivery mapping using Evolution and Lucid | CUSTOM | Gateway invariant; native primitives |
 | F03-01 | Contrato protección y transporte | MCP protocol metadata and native client transport; trusted protection contract | RESEARCH | Version evidence pending |
 | F03-02 | Configurar conexión única | Lucid persistence and core encryption; MCP client configuration | RESEARCH | Version evidence pending |
 | F03-03 | Descubrimiento automático | Mastra MCP discovery and schema mapping; no manual catalog | RESEARCH | Version evidence pending |
