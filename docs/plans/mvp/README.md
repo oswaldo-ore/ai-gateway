@@ -1,5 +1,5 @@
 # AI Gateway MVP — incremental execution plan
-Status: F00 and F01 accepted. F01 delivers the initial admin dashboard in AdonisJS + Inertia + React/TypeScript and the project integration credentials. Branch `feature/mvp-stage-01`; one cumulative F01 delivery commit. F02 requires separate execution authorization.
+Status: F00 and F01 accepted. F01 delivers the Gateway admin dashboard in AdonisJS + Inertia + React/TypeScript and project integration credentials. F02 is a backend-only multiproject WhatsApp REST/Evolution integration; it adds no UI. Gateway owns Evolution connectivity and consumer-facing REST; consumers own interfaces and business rules. F02 requires separate execution authorization.
 Read [requirements](REQUIREMENTS.md), [flow](FUNCTIONAL_FLOW.md), [data model](DATA_MODEL.md), [decisions](DECISIONS.md), [traceability](TRACEABILITY.md) and [history](HISTORY.md). Architecture and AGENTS.md remain authoritative.
 ## Stages
 - Stage 1: F00–F06, controlled text/public-tool vertical slice, initial administrative dashboard in F01, user manual E2E at F06.
