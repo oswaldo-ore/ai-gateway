@@ -25,6 +25,9 @@ export type CreateProjectDto = DtoOf<typeof CreateProjectDto>
 
 Import VineJS and the shared Build and DtoOf utilities using verified project paths. Build.dto compiles the schema once, configures its messages and exposes async from(). Each from call validates once and returns normalized, shallow-readonly data with direct properties (dto.name), not a class instance. DtoOf infers the output. Do not duplicate fields or use a separate validator file for this input DTO. Raw unknown is allowed at from and external ingress only; Action and repository inputs remain concrete. Do not use Partial of output as a substitute for raw input or assume InferInput exists. A private symbol brand must reject accidental raw literal assignment; it is not a security boundary. Explicitly map fields for persistence and serialization; reconstruct serialized data at ingress. Keep trusted identity separate. No unsafe casts, HTTP, ORM or provider SDK dependencies.
 
+## Validation rules
+The inline VineJS schema is the primary source of fields, inferred types, normalization and custom messages. Build owns schema compilation and validation once per from() call. Reuse the same DTO at HTTP, MCP and Job ingress. Keep HTTP context, database access, authorization, business invariants and provider SDKs out of schemas; Domain remains library-free. HTTP-only validators remain optional independent presentation artifacts. Test meaningful normalization, rejection and custom messages without duplicating assertions.
+
 ## Shared utilities
 
 Proposed locations: `apps/backend/src/shared/application/dtos/build.ts` and `dto_of.ts`. Do not introduce an alias until verified/configured. Build is limited to DTO construction, not a generic application service.
@@ -43,7 +46,7 @@ export type ProjectDto = Readonly<{ id: number; name: string }>
 
 ## Naming Convention
 
-One DTO per snake_case file; PascalCase exported DTO value and type; camelCase fields. No inline DTO declarations in Actions, Controllers, Jobs or repositories. See [APPLICATION_VALIDATOR](APPLICATION_VALIDATOR.md).
+One DTO per snake_case file; PascalCase exported DTO value and type; camelCase fields. No inline DTO declarations in Actions, Controllers, Jobs or repositories.
 
 ## Search input DTOs
 Use the proposed Build.searchDto({ validator, sorts, messages }) specialization for resource-specific filters and shared pagination validation. See [SEARCH_REPOSITORY](../infrastructure/SEARCH_REPOSITORY.md) for its input/output contract and compatibility gate. Do not repeat common pagination rules.

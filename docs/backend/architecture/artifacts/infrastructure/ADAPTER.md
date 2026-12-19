@@ -27,11 +27,12 @@ Do not violate the layer boundary or bypass trusted identity, validation and aut
 Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
 
 ```ts
-interface AgentPort { reply(text: string): Promise<{ text: string }> }
-interface AgentSdk { generate(text: string): Promise<{ text: string }> }
+// Import independently declared port and SDK boundary types.
+import type { AgentPort } from '../../application/contracts/agent_port.js'
+import type { AgentSdk } from '../clients/agent_sdk.js'
 export class AgentAdapter implements AgentPort {
   constructor(private readonly sdk: AgentSdk) {}
-  async reply(text: string) {
+  async reply(text: string): Promise<{ text: string }> {
     const result = await this.sdk.generate(text)
     return { text: result.text }
   }

@@ -81,7 +81,7 @@ Test each extracted Action independently; test coordinator order, argument mappi
 Every Action, including simple delegating, extracted and coordinating Actions, MUST have a dedicated Unit spec covering its happy path and relevant edge/failure cases. Test execute() behavior with fake ports, not private methods. Do not invent branches or duplicate assertions for coverage. Existing Action tests must be maintained when behavior changes; minor behavior-preserving edits do not require new tests. Feature coverage is additionally required for new features. See [testing strategy](../../TESTING_STRATEGY.md).
 
 ## Input validation
-The input DTO factory owns schema execution. Actions consume validated DTO values and never repeat VineJS validation. Authorization, business invariants and state-dependent checks remain in Actions. See [APPLICATION_VALIDATOR](APPLICATION_VALIDATOR.md).
+The input DTO factory owns schema execution. Actions consume validated DTO values and never repeat VineJS validation. Authorization, business invariants and state-dependent checks remain in Actions. See [DTO](DTO.md).
 
 ## Mandatory typed signature
 Every Action declares explicit input and return types. Use a dedicated DTO for structured input; no input parameter for parameterless use cases. Never use unknown, any, object, Function, or generic dictionaries as substitutes for an Action contract. No unsafe assertions to manufacture DTOs. Construct structured inputs through their DTO factory before execute(); never cast raw input into a DTO.

@@ -28,7 +28,7 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 
 ```ts
 import { BaseTransformer } from '@adonisjs/core/transformers'
-import type { ProjectDto } from '../../src/modules/projects/application/dtos/create_project_dto.js'
+import type { ProjectDto } from '../../src/modules/projects/application/dtos/project_dto.js'
 export default class ProjectTransformer extends BaseTransformer<ProjectDto> {
   toObject() {
     return { id: this.resource.id, name: this.resource.name }

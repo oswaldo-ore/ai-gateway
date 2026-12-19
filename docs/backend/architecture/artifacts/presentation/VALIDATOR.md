@@ -47,4 +47,4 @@ See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify instal
 Use camelCase for owned TypeScript data fields and API keys. Database tables and columns remain snake_case. Preserve external SDK/protocol keys and map explicitly. See [naming conventions](../../NAMING_CONVENTIONS.md).
 
 ## Transport boundary
-HTTP validators are optional and handle only transport-specific requirements (headers, envelope or route shape). Use native Request and Response. DTO.from() validates application payloads once; do not repeat the same rules or schema in HTTP. Translate validation errors appropriately. No pass-through validator, custom request or context is required. See [APPLICATION_VALIDATOR](../application/APPLICATION_VALIDATOR.md).
+HTTP validators are optional and handle only transport-specific requirements (headers, envelope or route shape). Use native Request and Response. DTO.from() validates application payloads once; do not repeat the same rules or schema in HTTP. Translate validation errors appropriately. No pass-through validator, custom request or context is required. See [DTO](../application/DTO.md).
