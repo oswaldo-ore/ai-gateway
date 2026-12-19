@@ -1,14 +1,14 @@
 # ACTION
 
 ## Quick Contract
-- Responsibility: One cohesive use case; one public execute(); constructor-injected ports; native DI allowed; no HTTP or ORM.
+- Responsibility: One cohesive use case; one public execute(); constructor-injected dependencies; native DI allowed; no HTTP or ORM.
 - Testing: dedicated Unit spec; happy path and relevant edge/failure cases mandatory.
 - Complexity: private methods for internal steps; dedicated Actions for independent responsibilities; review 40/100/200-line thresholds below.
 - Location: apps/backend/src/modules/{module}/application/actions
 - Naming: create_project_action.ts / CreateProjectAction / execute()
 
 ## Responsibility
-One use case; constructor-injected ports; native DI allowed; no HTTP or ORM.
+One use case; constructor-injected dependencies; native DI allowed; no HTTP or ORM.
 
 ## Location
 `apps/backend/src/modules/{module}/application/actions`
@@ -20,7 +20,7 @@ create_project_action.ts / CreateProjectAction / execute()
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
 
 ## Rules
-One use case; constructor-injected ports; native DI allowed; no HTTP or ORM.
+One use case; constructor-injected dependencies; native DI allowed; no HTTP or ORM.
 
 ## Forbidden
 Do not violate the layer boundary or bypass trusted identity, validation and authorization.
@@ -32,10 +32,10 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 import type { CreateProjectDto } from '../dtos/create_project_dto.js'
 import type { ProjectDto } from '../dtos/project_dto.js'
 import { inject } from '@adonisjs/core'
-import { ProjectRepositoryContract } from '../contracts/project_repository_contract.js'
+import { ProjectRepository } from '../../infrastructure/repositories/project_repository.js'
 @inject()
 export class CreateProjectAction {
-  constructor(private readonly repository: ProjectRepositoryContract) {}
+  constructor(private readonly repository: ProjectRepository) {}
   async execute(dto: CreateProjectDto): Promise<ProjectDto> {
     return this.repository.create(dto)
   }
@@ -80,10 +80,12 @@ Moving the entire operation into a generic manager does not fix responsibility v
 Test each extracted Action independently; test coordinator order, argument mapping, failure short-circuiting, duplicate delivery and preservation of atomic boundaries. Never count lines alone as proof of compliance.
 
 ## Mandatory Unit coverage
-Every Action, including simple delegating, extracted and coordinating Actions, MUST have a dedicated Unit spec covering its happy path and relevant edge/failure cases. Test execute() behavior with fake ports, not private methods. Do not invent branches or duplicate assertions for coverage. Existing Action tests must be maintained when behavior changes; minor behavior-preserving edits do not require new tests. Feature coverage is additionally required for new features. See [testing strategy](../../TESTING_STRATEGY.md).
+Every Action, including simple delegating, extracted and coordinating Actions, MUST have a dedicated Unit spec covering its happy path and relevant edge/failure cases. Test execute() behavior with fake dependencies, not private methods. Do not invent branches or duplicate assertions for coverage. Existing Action tests must be maintained when behavior changes; minor behavior-preserving edits do not require new tests. Feature coverage is additionally required for new features. See [testing strategy](../../TESTING_STRATEGY.md).
 
 ## Input validation
 The input DTO factory owns schema execution. Actions consume validated DTO values and never repeat VineJS validation. Authorization, business invariants and state-dependent checks remain in Actions. See [DTO](DTO.md).
 
 ## Mandatory typed signature
 Every Action declares explicit input and return types. Use a dedicated DTO for structured input; no input parameter for parameterless use cases. Never use unknown, any, object, Function, or generic dictionaries as substitutes for an Action contract. No unsafe assertions to manufacture DTOs. Construct structured inputs through their DTO factory before execute(); never cast raw input into a DTO.
+
+For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; no direct Lucid/model access in Actions. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain appropriate for real substitution boundaries.

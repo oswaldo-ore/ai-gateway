@@ -17,7 +17,7 @@ Illustrative route, not implemented. See [TEST](artifacts/testing/TEST.md).
 Examples describe target architecture, not authorization to implement or evidence of tested code.
 
 ## Action decomposition checks
-Test each extracted Action independently using fake ports. Test the coordinator for ordering, argument mapping, error short-circuiting and preservation of authorization, transaction and idempotency boundaries. Review execute() over 40 lines, Actions over 100 lines, and require justification or decomposition over 200 lines. These thresholds trigger review; do not fragment cohesive code solely to satisfy line counts.
+Test each extracted Action independently using fake dependencies. Test the coordinator for ordering, argument mapping, error short-circuiting and preservation of authorization, transaction and idempotency boundaries. Review execute() over 40 lines, Actions over 100 lines, and require justification or decomposition over 200 lines. These thresholds trigger review; do not fragment cohesive code solely to satisfy line counts.
 
 ## MVP testing policy
 - Use Japa Unit (tests/unit) and Feature (custom-named Japa suite, tests/feature). Do not introduce additional suites for the MVP without a demonstrated need.
@@ -34,4 +34,6 @@ Test each extracted Action independently using fake ports. Test the coordinator 
 Test DTO factories for meaningful normalization, invalid input and custom messages in focused Unit or Feature coverage. Action tests use validated DTO values and cover business behavior. Feature tests verify observable rejection and absence of side effects; do not duplicate every schema assertion. No mandatory standalone tests for trivial output DTOs.
 
 ## Search coverage
-Test shared search behavior once: defaults, allowed filters/sorts, false/zero values, stable tie-breaking, paginated metadata, unpaginated overflow (no truncation), and scope isolation even with OR filters. Test resource-specific handlers and actual Lucid/PostgreSQL behavior in Feature coverage; Action Unit tests use fake search contracts. Verify invalid criteria fail at DTO ingress and unsupported registrations fail closed. No extra suite.
+Test shared search behavior once: defaults, allowed filters/sorts, false/zero values, stable tie-breaking, paginated metadata, unpaginated overflow (no truncation), and scope isolation even with OR filters. Test resource-specific handlers and actual Lucid/PostgreSQL behavior in Feature coverage; Action Unit tests use fake concrete search repositories. Verify invalid criteria fail at DTO ingress and unsupported registrations fail closed. No extra suite.
+
+For Action Unit tests use typed structural doubles where compatible or native container swaps/mocks of concrete repositories. Restore swaps after each test; never introduce production repository contracts or unsafe casts solely for testing. Verify the installed mocking APIs.

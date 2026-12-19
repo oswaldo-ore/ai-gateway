@@ -8,7 +8,7 @@
 - Reference pattern: Dios Vivo BaseSearchRepository, adapted to TypeScript; no PHP reflection or CRUD base inheritance.
 
 ## Naming Convention
-Use `search_projects_action.ts`, `search_projects_dto.ts`, `project_search_repository_contract.ts`, and `project_search_repository.ts`. Methods: filterByName, sortByName, newSearchQuery, filters, sorts, defaultSort, stableSort, search, maxUnpaginatedResults. One method per filter or sort.
+Use `search_projects_action.ts`, `search_projects_dto.ts`, and `project_search_repository.ts`. Methods: filterByName, sortByName, newSearchQuery, filters, sorts, defaultSort, stableSort, search, maxUnpaginatedResults. One method per filter or sort.
 
 ## Input DTO
 Proposed declaration (not compiled):
@@ -33,7 +33,7 @@ Build.searchDto reuses Build.dto validation and adds common fields: filters (nes
 - sorts(): typed registry mapping allowed sort keys to bound handlers.
 - defaultSort(): resource default when no explicit sort is requested.
 - stableSort(): required unique tie-breaker, appended without duplicating explicit keys.
-- search(): shared orchestration; concrete public contract method delegates to it.
+- search(): shared orchestration; concrete public repository method delegates to it.
 - maxUnpaginatedResults(): default 500; override only for justified resource needs.
 
 Apply trusted scope before user criteria. Group each filter predicate so OR conditions cannot escape scope. Preserve false and zero; skip absent values according to schema. Check registered keys and directions, including defaults and stable keys; fail closed on mismatches. Never interpolate caller-controlled SQL identifiers. Use parameterized Lucid queries. Apply deterministic ordering. Use native paginate(page, perPage) for paginated mode. For unpaginated mode fetch limit + 1, reject overflow with a meaningful error rather than truncate. Chunked search is deferred until a real use case needs it.
@@ -75,8 +75,8 @@ protected sortById(query: ProjectQuery, direction: SortDirection): void {
 
 Concrete repository owns query construction, registered handlers and explicit row mapping. Shared base owns execution, not resource-specific business logic. Scope is mandatory for tenant-owned resources; global resources still require authorization at the use-case boundary.
 
-## Output and contract
-Application contracts return neutral typed results, never Lucid builders, models or paginator instances. Proposed shared `search_result_dto.ts`:
+## Output and public methods
+Repository methods return neutral typed results, never Lucid builders, models or paginator instances. Proposed shared `search_result_dto.ts`:
 
 ```ts
 export type SearchResultDto<T> = Readonly<{
@@ -90,7 +90,9 @@ export type SearchResultDto<T> = Readonly<{
 }>
 ```
 
-Metadata is null for unpaginated results. Concrete public search contract takes the validated search DTO and trusted scope where required. Action delegates to that contract; Controller uses native request.qs() and DTO.from(); presentation owns HTTP serialization. Keep ordinary write/identity lookup repository separate.
+Metadata is null for unpaginated results. Concrete public search method takes the validated search DTO and trusted scope where required. Action injects the concrete search repository and delegates to that method; Controller uses native request.qs() and DTO.from(); presentation owns HTTP serialization. Keep ordinary write/identity lookup repository separate.
 
 ## Compatibility gate
 Before feature adoption, verify Build.searchDto inference and common defaults using locked VineJS/TypeScript, typed heterogeneous handler dispatch without unsafe casts, Lucid query and paginator APIs, grouped filter scope, stable sorting and bounded overflow against isolated PostgreSQL. Verify HTTP query serialization and error handling. Run typecheck and focused Unit/Feature tests. This is approved target design, not implemented or tested code. Do not introduce empty directories, speculative chunking or generic CRUD abstractions.
+
+For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; no direct Lucid/model access in Actions. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain appropriate for real substitution boundaries.

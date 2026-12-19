@@ -28,10 +28,9 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 
 ```ts
 import Project from '#models/project'
-import type { ProjectRepositoryContract } from '../../application/contracts/project_repository_contract.js'
 import type { CreateProjectDto } from '../../application/dtos/create_project_dto.js'
 import type { ProjectDto } from '../../application/dtos/project_dto.js'
-export class ProjectRepository implements ProjectRepositoryContract {
+export class ProjectRepository {
   async create(dto: CreateProjectDto): Promise<ProjectDto> {
     const row = await Project.create({ name: dto.name })
     return { id: row.id, name: row.name }
@@ -58,7 +57,9 @@ const account = await ChannelAccount.create({ projectId: dto.projectId, provider
 ```
 Illustrative query fragments. Use Lucid and parameterized query builder; raw SQL requires documented justification and parameter binding.
 
-Repository methods implement concrete typed contracts with explicit input and output types; no any or unknown placeholders or unsafe casts.
+Repository methods expose concrete typed methods with explicit input and output types; no any or unknown placeholders or unsafe casts.
 
 ## Search separation
-Keep create/update/delete and direct identity lookup in the ordinary repository. Filtered listing, sorting and optional pagination belong to a dedicated [SEARCH_REPOSITORY](SEARCH_REPOSITORY.md), not a generic CRUD base. Both use explicit contracts and preserve trusted scope.
+Keep create/update/delete and direct identity lookup in the ordinary repository. Filtered listing, sorting and optional pagination belong to a dedicated [SEARCH_REPOSITORY](SEARCH_REPOSITORY.md), not a generic CRUD base. Both use explicit typed methods and preserve trusted scope.
+
+For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; no direct Lucid/model access in Actions. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain appropriate for real substitution boundaries.

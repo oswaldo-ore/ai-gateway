@@ -11,13 +11,13 @@ Use normal value imports for injected classes and abstract runtime tokens; impor
 ## Example
 ```ts
 import { inject } from '@adonisjs/core'
-import { ProjectRepositoryContract } from '../contracts/project_repository_contract.js'
+import { ProjectRepository } from '../../infrastructure/repositories/project_repository.js'
 import type { CreateProjectDto } from '../dtos/create_project_dto.js'
 import type { ProjectDto } from '../dtos/project_dto.js'
 
 @inject()
 export class CreateProjectAction {
-  constructor(private readonly repository: ProjectRepositoryContract) {}
+  constructor(private readonly repository: ProjectRepository) {}
 
   async execute(dto: CreateProjectDto): Promise<ProjectDto> {
     return this.repository.create(dto)
@@ -25,6 +25,8 @@ export class CreateProjectAction {
 }
 ```
 
-The Provider binds ProjectRepositoryContract to its implementation; the container resolves CreateProjectAction automatically. See [PROVIDER](artifacts/infrastructure/PROVIDER.md). Unit tests may instantiate Actions directly with fake dependencies.
+The container resolves CreateProjectAction and ProjectRepository automatically; no Provider binding is required for this pair. See [PROVIDER](artifacts/infrastructure/PROVIDER.md). Unit tests may instantiate Actions directly with fake dependencies.
 
-Verify decorator metadata, runtime imports, abstract token binding and nested resolution with the installed TypeScript and Adonis versions; run typecheck and focused Feature coverage. Examples are target design, not tested implementation.
+Verify decorator metadata, runtime imports, concrete repository resolution and abstract external token binding with the installed TypeScript and Adonis versions; run typecheck and focused Feature coverage. Examples are target design, not tested implementation.
+
+For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; no direct Lucid/model access in Actions. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain appropriate for real substitution boundaries.

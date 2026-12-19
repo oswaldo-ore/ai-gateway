@@ -1,14 +1,14 @@
 # DEPENDENCY RULES
 
 ## Rules
-Domain framework-free; application depends on neutral ports/domain and may use standalone VineJS for input validation and native Adonis @inject() for dependency injection (explicit exceptions; no Adonis HTTP, ORM, container lookups or provider SDK dependencies); infrastructure implements ports; presentation calls application; providers compose. Project-scoped identity, transactions and idempotency mandatory.
+Domain framework-free; application depends on domain, neutral external ports and same-module concrete repositories and may use standalone VineJS for input validation and native Adonis @inject() for dependency injection (explicit exceptions; no Adonis HTTP, ORM, container lookups or provider SDK dependencies); infrastructure implements ports; presentation calls application; providers compose. Project-scoped identity, transactions and idempotency mandatory.
 
 ## Example
 
 ```ts
 // Application allowed
 import { inject } from '@adonisjs/core'
-import { ProjectRepositoryContract } from '../contracts/project_repository_contract.js'
+import { ProjectRepository } from '../../infrastructure/repositories/project_repository.js'
 // Application forbidden (infrastructure only)
 import Project from '#models/project'
 ```
@@ -21,3 +21,7 @@ Actions may depend on other application Actions through constructor injection an
 
 ## Typed boundaries
 Actions, repository contracts, repositories, jobs, adapters and clients declare concrete input and output types. No any or unknown as substitutes for known application contracts; no unsafe assertions. Unknown is permitted at genuinely untrusted ingress and the DTO.from() validation factory only; it must not cross into Action or repository APIs. Preserve required external SDK signatures at the adapter boundary only.
+
+## MVP exception
+For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; no direct Lucid/model access in Actions. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain appropriate for real substitution boundaries.
+Repository imports must not introduce runtime cycles; repository DTO imports are type-only. Cross-module access remains through approved public APIs.
