@@ -138,6 +138,12 @@ Observed body:
 
 The reference expects a provider message ID in the response at `key.id`. F02-01 must confirm the exact response shape. F02 MVP scope is text only; interactive buttons and login buttons are deferred.
 
+## Webhook configuration model
+
+The official Evolution documentation describes instance-level webhook configuration through the instance webhook endpoint, as well as global webhook settings. It recommends instance-level configuration for most deployments. It also documents `webhook_by_events` (one URL per event when enabled), `webhook_base64`, an event allowlist, and `GET /webhook/find/[instance]` for inspecting an instance's current webhook configuration. See the [official Evolution webhook documentation](https://docs.evolutionfoundation.com.br/en/evolution-api/configuration/webhooks).
+
+For the AI Gateway MVP, configure the webhook per instance, use one shared callback URL with `webhook_by_events: false`, disable base64, and subscribe only to the F02 events confirmed by F02-01. The documentation page shows `/webhook/instance`, while the legacy repository uses `/webhook/set/<instance-name>`; F02-01 must verify the exact endpoint and body for the deployed Evolution version before implementation. Do not assume these routes are interchangeable.
+
 ## Webhook events consumed by the reference adapter
 
 | Evolution event | Reference behavior |
@@ -145,6 +151,8 @@ The reference expects a provider message ID in the response at `key.id`. F02-01 
 | `MESSAGES_UPSERT` | Reads inbound message ID, sender JID, optional alternate JID, sender display name, text and timestamp. Ignores self-sent and group messages. |
 | `MESSAGES_UPDATE` | Maps delivery acknowledgements such as sent, delivered, read, and failed. |
 | `CONNECTION_UPDATE` | Maps connection state from the event data to the normalized Gateway connection state. |
+
+The MVP event subscription is intentionally narrower than Evolution's full event catalog: `CONNECTION_UPDATE`, `MESSAGES_UPSERT`, and `MESSAGES_UPDATE`; `SEND_MESSAGE` is conditional on the deployed version's verified delivery semantics. `QRCODE_UPDATED` is not required when the QR is obtained directly from the instance-connect REST response. F02 does not consume history snapshots, contacts, chats, presence, groups, or deletion events.
 
 **Connected account phone number:** the existing reference extracts `phoneE164` from an inbound message sender JID (or its alternate JID when the sender uses a LID). That is the remote contact's number, not proof of the WhatsApp account owner's connected number. Its connection-update normalizer does not currently extract the connected account phone number. Therefore, do not copy that sender extraction for `whatsapp_accounts.phone_e164`. F02-01 must inspect the deployed version's instance lookup/details response and connection webhook payload to identify and fixture-test the exact owner-number field returned after QR pairing. The current reference adapter does not extract the connected account's own number. Until confirmed, keep `phone_e164` nullable.
 
