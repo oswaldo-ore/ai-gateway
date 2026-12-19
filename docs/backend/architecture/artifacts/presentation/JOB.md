@@ -50,4 +50,4 @@ See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify instal
 ## Naming rule
 Use camelCase for owned TypeScript data fields and API keys. Database tables and columns remain snake_case. Preserve external SDK/protocol keys and map explicitly. See [naming conventions](../../NAMING_CONVENTIONS.md).
 
-One Job per responsibility. Payload DTO and concrete Action live in separate application files; no inline contract for the Action. Serialized payloads are untrusted at ingress; reconstruct validated DTO instances through from(). The raw queue boundary may accept unknown, never the Action. Queue-specific binding remains deferred.
+One Job per responsibility. Payload DTO and concrete Action live in separate application files; no inline contract for the Action. Serialized payloads are untrusted at ingress; reconstruct validated DTO values through from(). The raw queue boundary may accept unknown, never the Action. Queue-specific binding remains deferred.

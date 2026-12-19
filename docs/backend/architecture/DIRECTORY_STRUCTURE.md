@@ -16,7 +16,8 @@ apps/backend/
     application/actions/create_project_action.ts
     application/dtos/create_project_dto.ts
     application/dtos/project_dto.ts
-    application/validators/create_project_validator.ts
+  src/shared/application/dtos/build.ts
+  src/shared/application/dtos/dto_of.ts
     application/contracts/project_repository_contract.ts
     infrastructure/repositories/project_repository.ts
     public-api.ts
@@ -28,4 +29,4 @@ apps/backend/
 Examples describe target architecture, not authorization to implement or evidence of tested code.
 
 ## File boundaries
-One independent artifact per file: Action, DTO, application schema, HTTP request validator, contract, repository, model, transformer and job. Controllers group related resource endpoints, one principal Action per method. Repository/contract methods, private helpers and test scenarios may remain together within their own responsibility. No generic artifact collection files; public-api.ts is an export-only exception. Create files only when needed.
+One independent artifact per file: Action, DTO (including its application schema and messages), HTTP request validator, contract, repository, model, transformer and job. Controllers group related resource endpoints, one principal Action per method. Repository/contract methods, private helpers and test scenarios may remain together within their own responsibility. No generic artifact collection files; public-api.ts is an export-only exception. Create files only when needed.

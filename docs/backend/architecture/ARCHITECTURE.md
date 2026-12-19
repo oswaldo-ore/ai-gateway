@@ -12,4 +12,4 @@ Examples describe target architecture, not authorization to implement or evidenc
 One Action per cohesive use case. Compose independent Actions only when they have meaningful responsibilities; use private methods for internal steps. A coordinating Action owns sequencing, not persistence or transport mechanics. Preserve security, transaction and recovery boundaries. See [ACTION](artifacts/application/ACTION.md) for complexity review thresholds and examples.
 
 ## Validation boundaries
-Application owns reusable VineJS input schemas; Domain remains library-free. Presentation validates transport-specific data only; do not duplicate application rules. DTO factories execute application schemas once before Actions. All ingress paths construct validated instances; Actions retain authorization and business invariants.
+Application owns VineJS input schemas declared inline in input DTOs; Domain remains library-free. Presentation validates transport-specific data only; do not duplicate application rules. DTO factories execute application schemas once before Actions. All ingress paths construct validated DTO values; Actions retain authorization and business invariants.

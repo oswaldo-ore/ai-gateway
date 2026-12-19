@@ -18,4 +18,4 @@ Read Quick Contract and Naming Convention first; full rules when relevant. Archi
 
 Optional domain entities, value objects, workflows, mappers and events are documented when real use cases require them.
 
-- [APPLICATION_VALIDATOR](application/APPLICATION_VALIDATOR.md): reusable application input schemas.
+- [APPLICATION_VALIDATOR](application/APPLICATION_VALIDATOR.md): application input schema and message rules inside DTOs.
