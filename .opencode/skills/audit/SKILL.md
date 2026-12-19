@@ -1,11 +1,21 @@
 ---
 name: audit
-description: Trace actual behavior and audit architecture without modifying code.
+description: Trace existing behavior, dependencies, impact and risks before proposing changes.
 ---
-# audit
+# Audit
+## Inputs and scope
+Read AGENTS.md if not loaded, request, active plan if applicable and relevant architecture. Identify expected behavior, boundaries, exclusions and evidence needed. Ask only for material missing requirements. Never modify runtime code.
+## Procedure
+1. Locate entry points, routes, commands, tools, jobs, listeners, schedules, configuration and tests relevant to the request.
+2. Trace actual calls from entry through validation, authorization, action/service, repository, persistence and side effects. Include success, alternate, failure and retry paths. Trace reverse consumers of changed contracts, tables and shared services.
+3. Map direct and transitive dependencies, external integrations, data ownership, transaction boundaries and affected flows. Reuse existing verified flow maps; trace only new or uncertain edges. Load references/IMPACT_ANALYSIS.md and references/AUDIT_CHECKLIST.md only when needed. Mark unverified edges and justify non-applicable checks.
+4. Compare observed behavior with requirements and architecture. Distinguish confirmed defects, risks and unknowns; identify root causes only when supported.
+5. Reuse valid checks; run safe targeted checks with isolated synthetic data when authorized. For test audits, inspect external transport isolation against docs/backend/architecture/TESTING_STRATEGY.md. Record exact commands, outcomes and limitations. Static inspection is not runtime proof.
+6. Consolidate findings with stable IDs, severity, file/line, observed/expected behavior, impact, evidence, proposed correction and regression tests. Delegate independent read-only investigations if useful; reconcile results centrally.
+## Deliverable
+Use templates/AUDIT.md. Save standalone audits to docs/audits/<audit-name>/AUDIT.md or plan audits to docs/plans/<plan-name>/audits/<audit-name>.md. Link from the active task; reuse existing reports rather than duplicate. No secrets. No fixes without approval.
+## Completion
+Every relevant flow and consumer is traced or explicitly unknown; findings are evidence-backed, risks and tests identified, report saved and linked. Hand actionable findings to create-plan; only the orchestrator updates task acceptance.
 
-Read root AGENTS.md and apps/backend/AGENTS.md for backend work. Use docs/backend/README.md and only relevant standards under docs/backend/architecture/. Standards are authoritative; stop on conflicts. Inspect actual locked dependencies and scripts; prefer native framework APIs. Never invent evidence or expose secrets.
-
-For full architecture audit inventory all tracked backend source, tests, configuration and relevant docs; inspect every applicable artifact, not just changed files. For scoped audits trace entry points, callers, validation, authorization, persistence, external effects, failure/retry and reverse consumers. Compare actual paths, naming, responsibility, dependency direction, typing, Action complexity, DTO validation ownership, concrete repository injection, model placement, native APIs and tests against exact normative sections. Distinguish starter code from approved target and verified exceptions. Check tenant isolation, credentials, SSRF, idempotency and transactions where applicable. Delegate independent read-only scopes if useful; orchestrator reconciles. Use safe isolated checks only when authorized. Static inspection is not runtime proof.
-
-Save one concise matrix in docs/audits/<name>/AUDIT.md or the active plan audits directory. Report only findings, not compliant artifacts: ID | severity | file:line | violated document/section | observed issue | exact correction (including destination path if misplaced) | verification needed. CRITICAL: security, integrity or blocking architectural violation; MEDIUM: meaningful defect or maintainability violation; LOW: minor or deferrable deviation. Mark confirmed versus risk/unknown. Include coverage counts, uninspected scope and blockers briefly. No duplicate reports or automatic fixes. A completed audit is not proof of compliance.
+## AI Gateway architecture audit
+For full audits inventory all tracked backend artifacts, not just diffs. Check exact naming, location, dependency direction, Action cohesion, DTO validation ownership, native DI, concrete repositories, modular Lucid models, tenant isolation, MCP safety and test coverage against docs/backend/architecture/. Distinguish starter code and approved target. Report only violations in one matrix, with exact standard section, file:line, observed issue, destination path if misplaced, correction and verification. Severity: CRITICAL (security/integrity/blocking architecture), MEDIUM (meaningful defect), LOW (minor/deferrable). No compliant artifact rows. Include coverage counts and blockers, no lengthy narrative. Do not fix code.
