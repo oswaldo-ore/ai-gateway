@@ -36,6 +36,7 @@ Initial state: previous phase F02 accepted; prerequisite F02-06. Scope is only t
 
 **Ordered implementation steps:**
 - [ ] Implement `McpEndpoint` as a framework-free Value Object: absolute URL, HTTP/HTTPS only, hostname required, no embedded username/password, no fragment; HTTP only in local development and HTTPS otherwise. Pass the environment policy explicitly; do not read process environment, resolve DNS or perform network I/O in the Value Object. Do not reject valid path/query components.
+- [ ] Keep this Value Object narrowly scoped to endpoint validation; do not introduce a generic Value Object base class or framework.
 - [ ] Verify the exact installed MCP client and transport API against version-matched official documentation/source. Record package version, signatures, minimal configuration and limitations in the existing decision/checkpoint documentation.
 - [ ] Verify a real connection and `initialize` + `tools/list` against an isolated MCP fixture. Verify an unreachable endpoint produces a bounded failure and no tool execution.
 - [ ] Retain native transport protections and verify the configured redirect behavior does not bypass endpoint safety. No custom DNS pinning, custom IP routing, proxy or project network allowlist.
