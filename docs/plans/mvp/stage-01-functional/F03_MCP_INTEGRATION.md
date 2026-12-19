@@ -14,9 +14,9 @@ Initial state: previous phase F02 accepted; prerequisite F02-06. Scope is only t
 - One `mcp_connections` record per project.
 - The administrator manages the endpoint from the existing project detail page in the authenticated Inertia dashboard. Do not add a separate MCP dashboard or navigation entry.
 - Project REST requests authenticate with `PROJECT_TOKEN`; the project ID comes only from the authenticated principal. The request does not contain an MCP endpoint or select another project's connection.
-- `McpEndpoint` validates an absolute HTTP(S) URL, requires a hostname, rejects embedded userinfo and fragments, permits HTTP only in an explicitly local environment, and requires HTTPS otherwise. Keep valid MCP paths and query strings.
+- `McpEndpoint` validates an absolute HTTP(S) URL, requires a hostname, rejects embedded userinfo and fragments, permits HTTP only in an explicitly local environment, and requires HTTPS otherwise. The environment policy is passed into the Value Object; it does not read process environment, resolve DNS or perform network I/O. Keep valid MCP paths and query strings.
 - No transport credential or custom API-key/Bearer adapter is introduced in F03. User-delegated MCP OAuth belongs to F07.
-- Saving/testing a connection attempts a real MCP connection. On failure, show a bounded message such as: "No pudimos conectar con el servidor MCP. Inténtalo de nuevo más tarde." Do not expose internal IPs, DNS details, credentials or raw transport errors in the dashboard.
+- The dashboard's explicit connection test attempts a real MCP connection. On failure, show a bounded message such as: "No pudimos conectar con el servidor MCP. Inténtalo de nuevo más tarde." Do not expose internal IPs, DNS details, credentials or raw transport errors in the dashboard.
 - A connection endpoint change increments `revision`; disabling it also increments `revision`. F05 uses the revision to invalidate pending approvals. F07 may reuse an OAuth session only for its exact MCP resource; a changed endpoint must not reuse a session for the previous resource.
 - No persisted tool catalog. Discovery is refreshed for each new agent turn and immediately before a confirmed execution, as defined by D11.
 - Use native MCP/HTTP transport facilities and their ordinary safety controls. Keep basic SSRF protection; do not build custom DNS pinning, a proxy, a per-project network allowlist or a custom transport solely for this phase. Do not disable native safety controls to make a connection work. If the locked transport exposes a material unsafe redirect or destination behavior that cannot be safely configured, stop and report the limitation rather than inventing a network subsystem.
@@ -34,7 +34,7 @@ Initial state: previous phase F02 accepted; prerequisite F02-06. Scope is only t
 - isolated MCP fixture only when needed for reproducible transport evidence
 
 **Ordered implementation steps:**
-- [ ] Implement `McpEndpoint` as a framework-free Value Object: absolute URL, HTTP/HTTPS only, hostname required, no embedded username/password, no fragment; HTTP only in local development and HTTPS otherwise. Do not reject valid path/query components.
+- [ ] Implement `McpEndpoint` as a framework-free Value Object: absolute URL, HTTP/HTTPS only, hostname required, no embedded username/password, no fragment; HTTP only in local development and HTTPS otherwise. Pass the environment policy explicitly; do not read process environment, resolve DNS or perform network I/O in the Value Object. Do not reject valid path/query components.
 - [ ] Verify the exact installed MCP client and transport API against version-matched official documentation/source. Record package version, signatures, minimal configuration and limitations in the existing decision/checkpoint documentation.
 - [ ] Verify a real connection and `initialize` + `tools/list` against an isolated MCP fixture. Verify an unreachable endpoint produces a bounded failure and no tool execution.
 - [ ] Retain native transport protections and verify the configured redirect behavior does not bypass endpoint safety. No custom DNS pinning, custom IP routing, proxy or project network allowlist.
@@ -64,7 +64,7 @@ Initial state: previous phase F02 accepted; prerequisite F02-06. Scope is only t
 **Ordered implementation steps:**
 - [ ] Create one connection per project with a unique `project_id`; persist endpoint, enabled state and revision only. Do not persist transport credentials or a tool catalog in F03.
 - [ ] Add the MCP endpoint field and connection controls to the existing project detail page. Reuse the current authenticated web session, Inertia flow, project Actions and controller; do not create a separate MCP screen, admin CRUD REST API or project-facing endpoint-management routes.
-- [ ] Allow the administrator to save/update the endpoint, test connectivity, enable and disable the connection. A failed connection test displays the safe message defined above; no raw exception or secret is returned.
+- [ ] Allow the administrator to save/update the endpoint, explicitly test connectivity, enable and disable the connection. A failed connection test displays the safe message defined above; no raw exception or secret is returned.
 - [ ] Increment revision on endpoint change and disable. Disabling prevents future MCP connection/discovery. Do not physically delete the connection as the normal disable operation.
 - [ ] Keep project isolation derived from the selected project in the authenticated admin route. Never trust a project ID supplied by an unauthenticated or project-facing request to select another tenant.
 
