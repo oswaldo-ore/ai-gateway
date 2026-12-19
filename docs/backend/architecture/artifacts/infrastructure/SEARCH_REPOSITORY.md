@@ -6,6 +6,7 @@
 - Shared abstract class: `src/shared/infrastructure/repositories/search.repository.ts`.
 - Naming: `project_search.repository.ts` / `ProjectSearchRepository`.
 - Reference pattern: Dios Vivo BaseSearchRepository, adapted to TypeScript; no PHP reflection or CRUD base inheritance.
+- Testing: verify persisted search behavior through the consuming search Feature; see [Testing Strategy](../../TESTING_STRATEGY.md#search-coverage).
 
 ## Naming Convention
 Use `search_projects.action.ts`, `search_projects.dto.ts`, and `project_search.repository.ts`. Methods: filterByName, sortByName, newSearchQuery, filters, sorts, defaultSort, stableSort, search, maxUnpaginatedResults. One method per filter or sort.
@@ -14,7 +15,10 @@ Use `search_projects.action.ts`, `search_projects.dto.ts`, and `project_search.r
 Proposed declaration (not compiled):
 
 ```ts
+const identity = Symbol('SearchProjectsDto')
+
 export const SearchProjectsDto = Build.searchDto({
+  identity,
   validator: {
     name: vine.string().trim().optional(),
     isActive: vine.boolean().optional(),

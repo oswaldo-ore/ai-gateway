@@ -2,7 +2,7 @@
 
 ## Quick Contract
 - Responsibility: One cohesive use case; one public execute(); constructor-injected dependencies; native DI allowed; no HTTP or ORM.
-- Testing: dedicated Unit spec; happy path and relevant edge/failure cases mandatory.
+- Testing: dedicated Unit spec for the happy path, relevant rule/edge/failure cases and input DTO validation; see [Testing Strategy](../../TESTING_STRATEGY.md).
 - Complexity: private methods for internal steps; dedicated Actions for independent responsibilities; review 40/100/200-line thresholds below.
 - Location: apps/backend/src/modules/{module}/application/actions
 - Naming: create_project.action.ts / CreateProjectAction / execute()

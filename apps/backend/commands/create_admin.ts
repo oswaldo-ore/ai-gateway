@@ -1,40 +1,57 @@
-import { BaseCommand } from '@adonisjs/core/ace'
-import User from '#models/user'
+import { BaseCommand, args } from '@adonisjs/core/ace'
+import type { CommandOptions } from '@adonisjs/core/types/ace'
+import { ValidationError } from '@vinejs/vine'
 
 export default class CreateAdminCommand extends BaseCommand {
   static commandName = 'admin:create'
-  static description = 'Create a Gateway administrator'
+  static description = 'Provision an administrator from the local console'
+  static options: CommandOptions = { startApp: true }
 
-  async run() {
-    const fullName = await this.prompt.ask('Administrator full name', {
-      validate(value) {
-        return value.trim().length > 0 ? true : 'Full name is required'
-      },
-    })
-    const email = await this.prompt.ask('Administrator email', {
-      validate(value) {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
-          ? true
-          : 'Enter a valid email address'
-      },
-      result(value) {
-        return value.trim().toLowerCase()
-      },
-    })
+  @args.string({ description: 'Administrator email' })
+  declare email: string
 
-    if (await User.findBy('email', email)) {
-      this.logger.error('An administrator with this email already exists')
+  async run(): Promise<void> {
+    if (this.parsed._.length > 0) {
+      this.logger.error('Provide only the email argument. The password is requested interactively.')
       this.exitCode = 1
       return
     }
 
-    const password = await this.prompt.secure('Administrator password', {
-      validate(value) {
-        return value.length >= 8 ? true : 'Password must contain at least 8 characters'
-      },
-    })
+    const { default: User } = await import('#models/user')
+    const { signupValidator } = await import('#validators/user')
 
-    const user = await User.create({ fullName: fullName.trim(), email, password })
-    this.logger.success(`Administrator created: ${user.email}`)
+    const password = await this.prompt.secure('Password')
+    const passwordConfirmation = await this.prompt.secure('Confirm password')
+
+    try {
+      const input = await signupValidator.validate({
+        fullName: null,
+        email: this.email.trim().toLowerCase(),
+        password,
+        passwordConfirmation,
+      })
+
+      await User.create({ email: input.email, password: input.password })
+    } catch (error) {
+      this.exitCode = 1
+      if (error instanceof ValidationError) {
+        this.logger.error(
+          'Check the email (it must be valid and unused) and password confirmation.'
+        )
+      } else if (
+        error instanceof Error &&
+        'code' in error &&
+        error.code === '23505' &&
+        'constraint' in error &&
+        error.constraint === 'users_email_unique'
+      ) {
+        this.logger.error('An administrator with that email already exists.')
+      } else {
+        this.logger.error('Could not create the administrator.')
+      }
+      return
+    }
+
+    this.logger.success('Administrator created.')
   }
 }

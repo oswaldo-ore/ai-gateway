@@ -45,3 +45,58 @@ router
       .use(middleware.auth())
   })
   .prefix('/api/v1')
+
+router
+  .get('/api/v1/integration/project', [
+    () => import('#controllers/project_identity.controller'),
+    'show',
+  ])
+  .as('integration.project.show')
+  .use(middleware.projectAuth())
+
+router
+  .group(() => {
+    const AdminSessions = () => import('#controllers/admin_sessions.controller')
+    const AdminProjects = () => import('#controllers/admin_projects.controller')
+    const AdminProjectTokens = () => import('#controllers/admin_project_tokens.controller')
+    router.get('/login', [AdminSessions, 'show']).as('login.show')
+    router.post('/login', [AdminSessions, 'store']).as('login.store')
+
+    router
+      .group(() => {
+        router
+          .get('/', ({ auth, inertia }) => {
+            const administrator = auth.getUserOrFail()
+            return inertia.render('admin/dashboard', { name: administrator.fullName })
+          })
+          .as('dashboard')
+        router.post('/logout', [AdminSessions, 'destroy']).as('logout')
+        router.get('/projects', [AdminProjects, 'index']).as('projects.index')
+        router.get('/projects/create', [AdminProjects, 'create']).as('projects.create')
+        router.post('/projects', [AdminProjects, 'store']).as('projects.store')
+        router
+          .group(() => {
+            router.get('/:id', [AdminProjects, 'show']).as('show')
+            router.patch('/:id', [AdminProjects, 'update']).as('update')
+            router.put('/:id/config', [AdminProjects, 'updateConfig']).as('config.update')
+          })
+          .prefix('/projects')
+          .as('projects')
+          .where('id', router.matchers.uuid())
+        router.get('/agent-configuration', [AdminProjects, 'index']).as('agent_configuration')
+        router.get('/integration-tokens', [AdminProjects, 'index']).as('tokens.index')
+        router
+          .group(() => {
+            router.get('/:id', [AdminProjectTokens, 'show']).as('show')
+            router.post('/:id', [AdminProjectTokens, 'store']).as('store')
+            router.delete('/:id', [AdminProjectTokens, 'destroy']).as('destroy')
+          })
+          .prefix('/integration-tokens')
+          .as('tokens')
+          .where('id', router.matchers.uuid())
+      })
+      .use(middleware.auth({ guards: ['web'], loginRoute: '/admin/login' }))
+  })
+  .prefix('/admin')
+  .as('admin')
+  .use(middleware.adminInertia())

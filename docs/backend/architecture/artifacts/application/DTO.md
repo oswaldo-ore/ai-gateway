@@ -4,11 +4,15 @@
 - Location: `apps/backend/src/modules/{module}/application/dtos`.
 - Naming: `create_project.dto.ts` / `CreateProjectDto`.
 - Responsibility: intermediate typed, validated use-case data; the validator is the source of truth for fields, normalization and messages.
+- Testing: cover input validation in the consuming Action's Unit spec; see [Testing Strategy](../../TESTING_STRATEGY.md#validation-coverage).
 
 ## Proposed standard — compatibility gate pending
 
 ```ts
+const identity = Symbol('CreateProjectDto')
+
 export const CreateProjectDto = Build.dto({
+  identity,
   validator: {
     name: vine.string().trim().minLength(3).maxLength(100),
     description: vine.string().optional(),
@@ -23,7 +27,7 @@ export const CreateProjectDto = Build.dto({
 export type CreateProjectDto = DtoOf<typeof CreateProjectDto>
 ```
 
-Import VineJS and the shared Build and DtoOf utilities using verified project paths. Build.dto compiles the schema once, configures its messages and exposes async from(). Each from call validates once and returns normalized, shallow-readonly data with direct properties (dto.name), not a class instance. DtoOf infers the output. Do not duplicate fields or use a separate validator file for this input DTO. Raw unknown is allowed at from and external ingress only; Action and repository inputs remain concrete. Do not use Partial of output as a substitute for raw input or assume InferInput exists. A private symbol brand must reject accidental raw literal assignment; it is not a security boundary. Explicitly map fields for persistence and serialization; reconstruct serialized data at ingress. Keep trusted identity separate. No unsafe casts, HTTP, ORM or provider SDK dependencies.
+Import VineJS and the shared Build and DtoOf utilities using verified project paths. Declare a private `identity` symbol per DTO so identical field shapes still have distinct types. Build.dto compiles the schema once, configures its messages and exposes async from(). Each from call validates once and returns normalized, shallow-readonly data with direct properties (dto.name), not a class instance. DtoOf infers the output. Do not duplicate fields or use a separate validator file for this input DTO. Raw unknown is allowed at from and external ingress only; Action and repository inputs remain concrete. Do not use Partial of output as a substitute for raw input or assume InferInput exists. The private symbol brand rejects accidental raw literal assignment; it is not a security boundary. Explicitly map fields for persistence and serialization; reconstruct serialized data at ingress. Keep trusted identity separate. No unsafe casts, HTTP, ORM or provider SDK dependencies.
 
 ## Validation rules
 The inline VineJS schema is the primary source of fields, inferred types, normalization and custom messages. Build owns schema compilation and validation once per from() call. Reuse the same DTO at HTTP, MCP and Job ingress. Keep HTTP context, database access, authorization, business invariants and provider SDKs out of schemas; Domain remains library-free. HTTP-only validators remain optional independent presentation artifacts. Test meaningful normalization, rejection and custom messages without duplicating assertions.
@@ -49,4 +53,4 @@ export type ProjectDto = Readonly<{ id: number; name: string }>
 One DTO per `{functional_name}.dto.ts` file (snake_case functional name); PascalCase exported DTO value and type; camelCase fields. No inline DTO declarations in Actions, Controllers, Jobs or repositories.
 
 ## Search input DTOs
-Use the proposed Build.searchDto({ validator, sorts, messages }) specialization for resource-specific filters and shared pagination validation. See [SEARCH_REPOSITORY](../infrastructure/SEARCH_REPOSITORY.md) for its input/output contract and compatibility gate. Do not repeat common pagination rules.
+Use the proposed Build.searchDto({ identity, validator, sorts, messages }) specialization for resource-specific filters and shared pagination validation. See [SEARCH_REPOSITORY](../infrastructure/SEARCH_REPOSITORY.md) for its input/output contract and compatibility gate. Do not repeat common pagination rules.

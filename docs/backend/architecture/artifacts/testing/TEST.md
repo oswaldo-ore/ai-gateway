@@ -1,7 +1,7 @@
 # TEST
 
 ## Quick Contract
-- Responsibility: Japa; isolated database; synthetic fixtures; no live providers.
+- Responsibility: Japa Unit specs for Actions and their DTO validation; Feature specs for complete use-case flows on isolated resources. See [Testing Strategy](../../TESTING_STRATEGY.md).
 - Location: apps/backend/tests/unit or tests/feature
 - Naming: create_project.action.spec.ts
 

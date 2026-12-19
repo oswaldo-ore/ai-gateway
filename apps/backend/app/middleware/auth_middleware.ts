@@ -12,9 +12,10 @@ export default class AuthMiddleware {
     next: NextFn,
     options: {
       guards?: (keyof Authenticators)[]
+      loginRoute?: string
     } = {}
   ) {
-    await ctx.auth.authenticateUsing(options.guards)
+    await ctx.auth.authenticateUsing(options.guards, { loginRoute: options.loginRoute })
     return next()
   }
 }

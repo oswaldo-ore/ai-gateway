@@ -1,6 +1,7 @@
 import { indexEntities } from '@adonisjs/core/generators'
 import { defineConfig } from '@adonisjs/core/app'
 import { generateRegistry } from '@tuyau/core/hooks'
+import { indexPages } from '@adonisjs/inertia'
 
 export default defineConfig({
   /*
@@ -52,6 +53,10 @@ export default defineConfig({
     () => import('@adonisjs/lucid/database_provider'),
     () => import('@adonisjs/cors/cors_provider'),
     () => import('@adonisjs/auth/auth_provider'),
+    () => import('@adonisjs/core/providers/edge_provider'),
+    () => import('@adonisjs/inertia/inertia_provider'),
+    () => import('@adonisjs/vite/vite_provider'),
+    () => import('@adonisjs/static/static_provider'),
     () => import('#providers/api_provider'),
   ],
 
@@ -103,7 +108,11 @@ export default defineConfig({
   | the production build.
   |
   */
-  metaFiles: [],
+  metaFiles: [
+    { pattern: 'resources/views/**/*.edge', reloadServer: false },
+    { pattern: 'public/assets/**', reloadServer: false },
+    { pattern: 'inertia/SHADCN_ADMIN_LICENSE.md', reloadServer: false },
+  ],
 
   hooks: {
     init: [
@@ -111,6 +120,8 @@ export default defineConfig({
         transformers: { enabled: true },
       }),
       generateRegistry(),
+      indexPages({ framework: 'react' }),
     ],
+    buildStarting: [() => import('@adonisjs/vite/build_hook')],
   },
 })

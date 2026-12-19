@@ -97,6 +97,42 @@ This backend workspace is designed to help you build production-ready APIs with 
 
 ## 🚀 Quick Start
 
+### Gateway administration
+
+From `apps/backend`, configure PostgreSQL 17 using `.env.example`, apply the
+migrations, and create a local administrator:
+
+```sh
+node ace migration:run
+node ace admin:create admin@example.test
+npm run dev
+```
+
+The command prompts for the password and confirmation without echoing them.
+Open `/admin/login` on the Adonis URL. The admin pages use Inertia and React
+within this workspace. The dashboard manages projects, their active status and
+agent configuration. Browser authentication uses the native Adonis web guard,
+a server-side session and CSRF protection. Production session cookies require
+HTTPS; the current file-backed store is for a single backend instance.
+
+Creating a project through the dashboard issues its first integration token.
+Copy it from the one-time receipt. Use **Integration Tokens** to issue,
+rotate or revoke a credential. Tokens do not expire automatically; rotation
+and revocation invalidate the previous credential. An inactive project
+cannot authenticate.
+
+For local provisioning, run `node ace project:create "Project name"` from
+`apps/backend`; the command prompts for the model, agent name and system
+prompt, then prints the token once. In Compose, use
+`docker compose exec backend node ace.js project:create "Project name"`.
+Project integrations send `Authorization: Bearer PROJECT_TOKEN`. The
+`GET /api/v1/integration/project` endpoint returns the project ID derived
+from that credential.
+
+Run `npm run typecheck` and `npm run build` here to verify the backend and its
+Vite assets. `npm test` expects an isolated PostgreSQL database named
+`ai_gateway_test`.
+
 ### From the Monorepo Root
 
 ```bash
