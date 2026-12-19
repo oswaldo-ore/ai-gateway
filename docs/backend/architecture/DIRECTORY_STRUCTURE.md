@@ -22,7 +22,7 @@ apps/backend/
     infrastructure/repositories/project.repository.ts
     application/actions/search_projects.action.ts
     application/dtos/search_projects.dto.ts
-    infrastructure/repositories/project.search.repository.ts
+    infrastructure/repositories/project_search.repository.ts
     public-api.ts
   tests/unit/projects/create_project.action.spec.ts
   tests/feature/projects/create_project.spec.ts

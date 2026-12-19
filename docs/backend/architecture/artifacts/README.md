@@ -11,11 +11,11 @@ Read Quick Contract and Naming Convention first; full rules when relevant. Archi
 - [CLIENT](infrastructure/CLIENT.md)
 - [PROVIDER](infrastructure/PROVIDER.md)
 - [CONTROLLER](presentation/CONTROLLER.md)
-- [VALIDATOR](presentation/VALIDATOR.md)
-- [TRANSFORMER](presentation/TRANSFORMER.md)
+- [REQUEST](presentation/REQUEST.md)
+- [RESOURCE](presentation/RESOURCE.md)
 - [MIDDLEWARE](presentation/MIDDLEWARE.md)
 - [JOB](presentation/JOB.md)
 - [TEST](testing/TEST.md)
 
-Optional domain entities, value objects, workflows, mappers and events are documented when real use cases require them.
+Domain is optional for genuine pure rules and value objects. Lucid models are persistent entities; no parallel Entity or Entity–Model mapper.
 

@@ -1,9 +1,9 @@
-# VALIDATOR
+# REQUEST (native Vine validator)
 
 ## Quick Contract
 - Responsibility: VineJS transport validation; no business authorization.
 - Location: apps/backend/app/validators
-- Naming: update_project.request.ts / updateProjectRequest
+- Naming: update_project.request.ts / UpdateProjectRequest
 
 ## Responsibility
 VineJS transport validation; no business authorization.
@@ -12,7 +12,7 @@ VineJS transport validation; no business authorization.
 `apps/backend/app/validators`
 
 ## Naming Convention
-update_project.request.ts / updateProjectRequest
+update_project.request.ts / UpdateProjectRequest
 
 ## Dependencies
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
@@ -28,7 +28,7 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 
 ```ts
 import vine from '@vinejs/vine'
-export const updateProjectRequest = vine.create({
+export const UpdateProjectRequest = vine.create({
   params: vine.object({ id: vine.number().positive() }),
 })
 ```

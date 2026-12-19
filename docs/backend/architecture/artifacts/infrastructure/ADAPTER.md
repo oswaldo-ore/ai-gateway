@@ -3,7 +3,7 @@
 ## Quick Contract
 - Responsibility: Map SDK results/errors to neutral port; no workflows.
 - Location: apps/backend/src/modules/{module}/infrastructure/adapters
-- Naming: agent_adapter.ts / AgentAdapter
+- Naming: agent.adapter.ts / AgentAdapter
 
 ## Responsibility
 Map SDK results/errors to neutral port; no workflows.
@@ -12,7 +12,7 @@ Map SDK results/errors to neutral port; no workflows.
 `apps/backend/src/modules/{module}/infrastructure/adapters`
 
 ## Naming Convention
-agent_adapter.ts / AgentAdapter
+agent.adapter.ts / AgentAdapter
 
 ## Dependencies
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
@@ -28,13 +28,13 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 
 ```ts
 // Import independently declared port and SDK boundary types.
-import type { AgentPort } from '../../application/contracts/agent_port.js'
-import type { AgentSdk } from '../clients/agent_sdk.js'
-export class AgentAdapter implements AgentPort {
-  constructor(private readonly sdk: AgentSdk) {}
-  async reply(text: string): Promise<{ text: string }> {
+import { AgentProviderContract } from '../../application/contracts/agent_provider.contract.js'
+import type { AgentSdk } from '../clients/agent_sdk.client.js'
+export class AgentAdapter extends AgentProviderContract {
+  constructor(private readonly sdk: AgentSdk) { super() }
+  async reply(text: string): Promise<string> {
     const result = await this.sdk.generate(text)
-    return { text: result.text }
+    return result.text
   }
 }
 ```

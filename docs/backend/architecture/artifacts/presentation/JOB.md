@@ -3,7 +3,7 @@
 ## Quick Contract
 - Responsibility: Serializable payload; one Action; durable retry/idempotency in Action.
 - Location: apps/backend/app/jobs (target)
-- Naming: process_message_job.ts / ProcessMessageJob
+- Naming: process_message.job.ts / ProcessMessageJob
 
 ## Responsibility
 Serializable payload; one Action; durable retry/idempotency in Action.
@@ -12,7 +12,7 @@ Serializable payload; one Action; durable retry/idempotency in Action.
 `apps/backend/app/jobs (target)`
 
 ## Naming Convention
-process_message_job.ts / ProcessMessageJob
+process_message.job.ts / ProcessMessageJob
 
 ## Dependencies
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
@@ -27,8 +27,8 @@ Do not violate the layer boundary or bypass trusted identity, validation and aut
 Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
 
 ```ts
-import { ProcessMessageDto } from '../../src/modules/messaging/application/dtos/process_message_dto.js'
-import { ProcessMessageAction } from '../../src/modules/messaging/application/actions/process_message_action.js'
+import { ProcessMessageDto } from '../../src/modules/messaging/application/dtos/process_message.dto.js'
+import { ProcessMessageAction } from '../../src/modules/messaging/application/actions/process_message.action.js'
 export class ProcessMessageJob {
   constructor(private readonly action: ProcessMessageAction) {}
   async handle(payload: unknown): Promise<void> {

@@ -31,4 +31,4 @@ Verify decorator metadata, runtime imports, concrete repository resolution and a
 
 For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; no direct Lucid/model access in Actions. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain appropriate for real substitution boundaries.
 
-Concrete repository injection requires no binding. Use actual external integration tokens only; any former repository binding examples are superseded.
+

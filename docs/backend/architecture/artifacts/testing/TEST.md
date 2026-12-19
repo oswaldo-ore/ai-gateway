@@ -49,7 +49,7 @@ Feature example: POST /api/v1/projects without credentials must return 401; regi
 See [testing strategy](../../TESTING_STRATEGY.md) for coverage policy. Verify installed APIs before implementation.
 
 ## Required coverage
-Unit: one dedicated spec per Action, with happy path and relevant edge/failure cases. Feature: specs grouped by feature, not by artifact. Use tests/unit/{module}/{action_name}.spec.ts and tests/feature/{module}/{feature_name}.spec.ts. Existing suite conventions take precedence. No new tests for behavior-preserving minor changes, except newly introduced Actions. See [testing strategy](../../TESTING_STRATEGY.md).
+Unit: one dedicated spec per Action, with happy path and relevant edge/failure cases. Feature: specs grouped by feature, not by artifact. Use tests/unit/{module}/{action_name}.action.spec.ts and tests/feature/{module}/{feature_name}.spec.ts. Existing suite conventions take precedence. No new tests for behavior-preserving minor changes, except newly introduced Actions. See [testing strategy](../../TESTING_STRATEGY.md).
 
 ## Unit example: failure propagation
 Illustrative companion to the happy-path example above; adapt to the actual contract and error policy.
@@ -78,5 +78,3 @@ test('rejects unauthenticated project creation', async ({ client }) => {
 Add authorized creation, persisted result and invalid input scenarios using the actual authentication fixtures and database setup once implemented. Do not invent credentials or weaken authorization. This example has not been executed.
 
 Concrete repositories are injected directly. Structural doubles in the examples apply only when the concrete class is structurally compatible; otherwise use typed mocks or native container swaps and restore them after each test. No repository contract or unsafe cast solely for testing.
-
-Use typed doubles of concrete repositories or verified native container swaps; no abstract repository solely for testing. Restore swaps after tests.

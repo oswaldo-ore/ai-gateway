@@ -3,7 +3,7 @@
 ## Quick Contract
 - Responsibility: Bounded transport; approved destination; safe credentials.
 - Location: apps/backend/src/modules/{module}/infrastructure/clients
-- Naming: health_client.ts / HealthClient
+- Naming: health.client.ts / HealthClient
 
 ## Responsibility
 Bounded transport; approved destination; safe credentials.
@@ -12,7 +12,7 @@ Bounded transport; approved destination; safe credentials.
 `apps/backend/src/modules/{module}/infrastructure/clients`
 
 ## Naming Convention
-health_client.ts / HealthClient
+health.client.ts / HealthClient
 
 ## Dependencies
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).

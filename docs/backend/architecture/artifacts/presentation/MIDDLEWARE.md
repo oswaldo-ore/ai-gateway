@@ -3,7 +3,7 @@
 ## Quick Contract
 - Responsibility: Verify transport identity; no business orchestration.
 - Location: apps/backend/app/middleware
-- Naming: auth_middleware.ts / AuthMiddleware
+- Naming: auth.middleware.ts / AuthMiddleware
 
 ## Responsibility
 Verify transport identity; no business orchestration.
@@ -12,7 +12,7 @@ Verify transport identity; no business orchestration.
 `apps/backend/app/middleware`
 
 ## Naming Convention
-auth_middleware.ts / AuthMiddleware
+auth.middleware.ts / AuthMiddleware
 
 ## Dependencies
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).

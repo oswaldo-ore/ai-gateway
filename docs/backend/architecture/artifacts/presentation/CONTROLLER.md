@@ -31,22 +31,24 @@ import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import { CreateProjectAction } from '../../src/modules/projects/application/actions/create_project.action.js'
 import { CreateProjectDto } from '../../src/modules/projects/application/dtos/create_project.dto.js'
-import { ListProjectsAction } from '../../src/modules/projects/application/actions/list_projects.action.js'
-import ProjectResource from '#transformers/project_transformer'
+import { SearchProjectsAction } from '../../src/modules/projects/application/actions/search_projects.action.js'
+import { SearchProjectsDto } from '../../src/modules/projects/application/dtos/search_projects.dto.js'
+import ProjectResource from '#transformers/project.resource'
 @inject()
 export default class ProjectsController {
   constructor(
     private readonly createAction: CreateProjectAction,
-    private readonly listAction: ListProjectsAction,
+    private readonly searchAction: SearchProjectsAction,
   ) {}
   async store({ request, response }: HttpContext) {
     const dto = await CreateProjectDto.from(request.all())
     const result = await this.createAction.execute(dto)
     return response.created(ProjectResource.transform(result))
   }
-  async index() {
-    const projects = await this.listAction.execute()
-    return ProjectResource.transform(projects)
+  async index({ request }: HttpContext) {
+    const dto = await SearchProjectsDto.from(request.qs())
+    const result = await this.searchAction.execute(dto)
+    return { data: ProjectResource.transform(result.data), metadata: result.metadata }
   }
 }
 ```

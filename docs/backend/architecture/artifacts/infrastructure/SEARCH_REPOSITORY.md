@@ -4,11 +4,11 @@
 - Responsibility: filtered reads, registered sorting, optional pagination and bounded lists using Lucid.
 - Location: `apps/backend/src/modules/{module}/infrastructure/repositories`.
 - Shared abstract class: `src/shared/infrastructure/repositories/search.repository.ts`.
-- Naming: `project.search.repository.ts` / `ProjectSearchRepository`.
+- Naming: `project_search.repository.ts` / `ProjectSearchRepository`.
 - Reference pattern: Dios Vivo BaseSearchRepository, adapted to TypeScript; no PHP reflection or CRUD base inheritance.
 
 ## Naming Convention
-Use `search_projects.action.ts`, `search_projects.dto.ts`, and `project.search.repository.ts`. Methods: filterByName, sortByName, newSearchQuery, filters, sorts, defaultSort, stableSort, search, maxUnpaginatedResults. One method per filter or sort.
+Use `search_projects.action.ts`, `search_projects.dto.ts`, and `project_search.repository.ts`. Methods: filterByName, sortByName, newSearchQuery, filters, sorts, defaultSort, stableSort, search, maxUnpaginatedResults. One method per filter or sort.
 
 ## Input DTO
 Proposed declaration (not compiled):

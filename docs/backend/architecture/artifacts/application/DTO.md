@@ -2,7 +2,7 @@
 
 ## Quick Contract
 - Location: `apps/backend/src/modules/{module}/application/dtos`.
-- Naming: `create_project_dto.ts` / `CreateProjectDto`.
+- Naming: `create_project.dto.ts` / `CreateProjectDto`.
 - Responsibility: intermediate typed, validated use-case data; the validator is the source of truth for fields, normalization and messages.
 
 ## Proposed standard — compatibility gate pending
@@ -46,7 +46,7 @@ export type ProjectDto = Readonly<{ id: number; name: string }>
 
 ## Naming Convention
 
-One DTO per snake_case file; PascalCase exported DTO value and type; camelCase fields. No inline DTO declarations in Actions, Controllers, Jobs or repositories.
+One DTO per `{functional_name}.dto.ts` file (snake_case functional name); PascalCase exported DTO value and type; camelCase fields. No inline DTO declarations in Actions, Controllers, Jobs or repositories.
 
 ## Search input DTOs
 Use the proposed Build.searchDto({ validator, sorts, messages }) specialization for resource-specific filters and shared pagination validation. See [SEARCH_REPOSITORY](../infrastructure/SEARCH_REPOSITORY.md) for its input/output contract and compatibility gate. Do not repeat common pagination rules.
