@@ -59,22 +59,11 @@ Extend the F01 administrative dashboard with later-phase operational screens onl
 **Tests and acceptance:** Two projects independent; token not persisted in browser. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
 
-### F11-04 — Evolution and QR screens
-- [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** D09 and F02 contracts must settle exact routes/components, polling and QR state tests. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
-**Depends on:** F11-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
-- verified Inertia page directory inside `apps/backend` (reserve exact page/component paths after owning backend task acceptance)
-**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
-**Native capability / controlled coupling:** REUSE — existing Evolution/QR REST contracts. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
-**Ordered implementation steps (substeps, not independent task acceptance):**
-**Technical contract:** Global settings redacted; connectivity test; project account create, QR no-store, status polling, renew/disconnect/reconnect.
-**Ordered contract integration:**
-- [ ] Implement or verify: Global settings redacted.
-- [ ] Apply and verify: connectivity test.
-- [ ] Apply and verify: project account create, QR no-store, status polling, renew/disconnect/reconnect.
-**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
-**Tests and acceptance:** QR expires/unknown handled; no credentials in response. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
-**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+### F11-04 — Consumer-owned WhatsApp presentation (deferred)
+- [ ] Accepted by orchestrator (DEFERRED — no Gateway UI)
+**Scope decision:** WhatsApp account setup, QR display, connection status and conversations belong to each consumer project's user experience. AI Gateway exposes REST only for these capabilities. The Gateway administrative dashboard must not add Evolution settings, account-management, QR, connection or conversation screens under this task.
+**Technical contract:** no Inertia page, React component, route, polling UI, connectivity-test UI or new REST endpoint is created by F11-04. Consumer projects call the existing F02 project REST contracts and build their own interfaces.
+**Acceptance:** confirm that the Gateway dashboard contains no WhatsApp/QR user interface and that the consumer-facing REST contracts remain the integration boundary. Keep this task deferred unless the owner explicitly changes the responsibility boundary.
 
 ### F11-05 — Agent, MCP and delegated auth screens
 - [ ] Accepted by orchestrator (PENDING)
