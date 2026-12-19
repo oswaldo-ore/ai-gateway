@@ -46,9 +46,9 @@ Límites: `docs/references/evolution-api-openapi-v2.json` declara OpenAPI 2.1.1;
 **Ordered implementation steps (substeps, not independent task acceptance):**
 - [ ] Verify independent Evolution Compose joins integration network with unique alias; use configured DNS URL and webhook callback http://ai-gateway:3333/<verified route>; no fixed IP or localhost.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** Inspect actual deployed version/API docs for instance create/find, QR, state, webhook auth, sendText and media; record exact request/response and error mapping before implementation.
+**Technical contract:** Inspect actual deployed version/API docs for instance create/find, QR, state, webhook authentication and text send; record exact request/response/error mapping. Media/audio remain F10 and are not part of F02.
 **Ordered contract integration:**
-- [ ] Implement or verify: Inspect actual deployed version/API docs for instance create/find, QR, state, webhook auth, sendText and media.
+- [ ] Implement or verify: inspect actual deployed version/API docs for instance create/find, QR, state, webhook authentication and text send; record exact request/response/error mapping. Media/audio remain F10.
 - [ ] Apply and verify: record exact request/response and error mapping before implementation.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Unverified webhook authentication blocks external exposure. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
@@ -79,7 +79,7 @@ Límites: `docs/references/evolution-api-openapi-v2.json` declara OpenAPI 2.1.1;
 **Ordered implementation steps (substeps, not independent task acceptance):**
 **Technical contract:** conservar `GET/PUT /api/v1/settings/evolution` y `POST /api/v1/settings/evolution/test`; solo administrador Gateway mediante mecanismo existente; singleton; credenciales cifradas/write-only; HTTPS, validación de destino/DNS pinning, redirects denegados, timeout/respuesta acotados y errores sanitizados. No usa `PROJECT_TOKEN` ni administra cuentas.
 **Ordered contract integration:**
-- [ ] Implement or verify: GET/PUT /api/v1/settings/evolution, POST /test.
+- [ ] Implement or verify: GET/PUT /api/v1/settings/evolution and POST /api/v1/settings/evolution/test.
 - [ ] Apply and verify: admin only.
 - [ ] Apply and verify: singleton.
 - [ ] Apply and verify: encrypted credentials.
@@ -111,8 +111,8 @@ Límites: `docs/references/evolution-api-openapi-v2.json` declara OpenAPI 2.1.1;
 **Ordered implementation steps (substeps, not independent task acceptance):**
 **Technical contract:** `POST/GET /api/v1/whatsapp/accounts`; sin project ID/key en path, query o body. Requiere F01-05 `PROJECT_TOKEN`; deriva proyecto del principal y verifica que esté activo. Reserva identidad estable antes de crear instancia; reconcilia reintentos con lookup verificado; impone unicidad de instancia remota y lectura scoped. No hay alias global-admin.
 **Ordered contract integration:**
-- [ ] Implement or verify: POST/GET /api/v1/projects/:id/whatsapp/account admin.
-- [ ] Apply and verify: integration alias /api/v1/whatsapp/account derives project.
+- [ ] Implement or verify: POST/GET /api/v1/whatsapp/accounts using the authenticated PROJECT_TOKEN principal; no project selector.
+- [ ] Apply and verify: remove project_id/project_key selectors from path, query and body; tenant comes only from the authenticated principal.
 - [ ] Apply and verify: reserve stable instance before remote create.
 - [ ] Apply and verify: reconcile retry via verified find.
 **Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. REPOSITORY: concrete Lucid methods, explicit mapping, trusted project scope, shared transaction; isolated PG constraint/rollback tests. CONTROLLER: authorize route, validate DTO, invoke one Action, serialize via listed Resource; Feature invalid/unauthorized/success. MODEL: native Lucid mapping of DATA_MODEL columns/relations; no use-case logic. RESOURCE: native transformer, explicit public fields, omit secrets.
