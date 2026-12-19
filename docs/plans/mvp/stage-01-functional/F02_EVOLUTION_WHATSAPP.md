@@ -5,7 +5,7 @@ Provide REST services for authenticated projects to provision and operate WhatsA
 
 ## Normative responsibility and API separation
 - Gateway authenticates consumer projects with the F01-05 Bearer `PROJECT_TOKEN` and derives `project_id` exclusively from the authenticated principal. Project integration routes MUST NOT accept `project_id` or `project_key` in the path, query, or body. A reference to an account owned by another tenant returns 404 without disclosing its existence.
-- Evolution URL and API key are supplied through the AI Gateway backend environment; no database settings table or admin settings API exists.
+- Evolution URL and API key are supplied through the AI Gateway backend environment; no database settings table or admin settings API exists. Use the existing `APP_URL` to build the externally reachable Gateway webhook callback URL.
 - The project integration API, protected by `PROJECT_TOKEN`, operates only on accounts and messages belonging to the authenticated project. Gateway calls Evolution; consumers do not connect to Evolution directly and never receive provider credentials, remote IDs, native payloads, or internal provider errors.
 - Gateway owns remote provisioning, account-to-instance binding, QR lifecycle, normalized connection states, message transport, webhook handling, deduplication, and persistence. Consumer projects own their user experience, presentation, and business rules. No consumer-specific business logic belongs in Gateway.
 - F02 creates no Inertia pages, React components, WhatsApp dashboard, account forms, or conversation interface. The existing Gateway administrative dashboard belongs to F01; F02 adds backend services only.
@@ -13,7 +13,7 @@ Provide REST services for authenticated projects to provision and operate WhatsA
 
 ## Evolution request reference
 
-The legacy `oswaldo-ore/gateway` repository is used only as a source of observed Evolution HTTP request shapes. The extracted reference is [Evolution API requests](../../references/evolution-api-requests.md). It contains request methods, paths, headers, example bodies, event names, and known response-field observations only. Do not copy its NestJS/Prisma architecture, module structure, controllers, repositories, authentication, or persistence model.
+The legacy `oswaldo-ore/gateway` repository is used only as a source of observed Evolution HTTP request shapes. The extracted reference is [Evolution API requests](../../../references/evolution-api-requests.md). It contains request methods, paths, headers, example bodies, event names, and known response-field observations only. Do not copy its NestJS/Prisma architecture, module structure, controllers, repositories, authentication, or persistence model.
 
 The reference requests are not treated as a verified contract for the deployed Evolution server. F02-01 verifies the actual server version and the exact request/response fields required by this MVP.
 
@@ -40,8 +40,8 @@ The reference requests are not treated as a verified contract for the deployed E
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
 **Technical contract:** Verify only the deployed-version request/response details needed for instance creation, QR retrieval, connection state, webhook delivery, connected-account phone number, disconnect/reconnect, and text sending. Media/audio remain outside F02; interactive buttons and login buttons are deferred.
 **Ordered contract integration:**
-- [ ] Implement or verify: inspect actual deployed version/API docs for instance create/find, QR, state, webhook authentication and text send; record exact request/response/error mapping. Media/audio remain F10.
-- [ ] Apply and verify: record exact request/response and error mapping before implementation.
+- [ ] Verify the deployed version's instance creation, QR, webhook setup, connection update, connected-account phone field, logout/reconnect and text-send request/response shapes using the extracted request reference.
+- [ ] Record the actual webhook authentication option supported by the deployed version; do not invent one.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Use the webhook authentication mechanism confirmed for the deployed Evolution version; verify state and phone updates against captured provider fixtures. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unresolved provider request/response contract or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -51,13 +51,13 @@ The reference requests are not treated as a verified contract for the deployed E
 **Executability: READY after F02-01.** Read the Evolution base URL and API key from the backend environment. No database settings table, provider registry, admin settings API, or credential-management UI.
 **Depends on:** F02-01. **Worker:** medium. **Allowed scope / artifacts:**
 - `apps/backend/.env.example`
-- `apps/backend/config/*` (only the existing configuration entry required for these variables)
+- `apps/backend/config/evolution.ts`
 - `apps/backend/src/modules/channels/infrastructure/clients/evolution.client.ts`
 - Focused Action Unit and integration Feature specs for the client wiring, using a fake HTTP transport.
-**Technical contract:** use `EVOLUTION_API_URL` and `EVOLUTION_API_KEY`. Send requests to the configured URL with the Evolution API key in the header confirmed by F02-01. If either required setting is absent, log that Evolution is not configured and return a controlled provider-unavailable result; do not attempt a request. If configured, make the request and handle the provider response/status. Do not pre-validate the URL scheme, host, DNS, IP, or TLS policy; the configured URL is supplied by the operator and used as-is. Do not add a separate connection-test endpoint.
+**Technical contract:** read `EVOLUTION_API_URL` and `EVOLUTION_API_KEY` from `apps/backend/.env` through `config/evolution.ts`. Send the request to the configured URL as supplied, using the Evolution API key in the header confirmed by F02-01. If the URL or key is missing, write a clear log entry and return a controlled provider-unavailable result without making an HTTP request. If configured, make the HTTP request and handle its success/error response. Do not add URL scheme, host, DNS, IP, TLS, or SSRF preflight validation. Do not add a provider settings table, admin settings endpoint, or connection-test endpoint. Build the webhook callback URL from the existing `APP_URL` and the verified Gateway webhook route.
 **Webhook configuration:** configure the instance webhook through the Evolution request confirmed in F02-01, pointing to the Gateway's externally reachable callback URL. Use a webhook credential/header only if the deployed Evolution version supports it and the owner-approved contract confirms it; do not invent a signature scheme.
 **Ordered contract integration:**
-- [ ] Read `EVOLUTION_API_URL` and `EVOLUTION_API_KEY` from backend environment.
+- [ ] Read `EVOLUTION_API_URL` and `EVOLUTION_API_KEY` from backend environment via `config/evolution.ts`.
 - [ ] Send the Evolution API key using the verified request header.
 - [ ] Missing configuration logs the unavailable condition and returns a controlled provider-unavailable response.
 - [ ] Configured URL is used as supplied; no HTTPS/DNS/IP/SSRF preflight policy is added to this provider client.
@@ -123,12 +123,12 @@ The reference requests are not treated as a verified contract for the deployed E
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** CUSTOM — QR lifecycle mapping from Evolution; no QR persistence. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-**Technical contract:** expose QR retrieval, connection status, disconnect, and reconnect for the authenticated project's account. Gateway forwards the corresponding Evolution requests and returns normalized results. The instance name remains owned by Gateway. The account phone number is stored in `whatsapp_accounts.phone_e164` only when F02-01 confirms the exact Evolution response/webhook field representing the connected WhatsApp account. Do not derive it from the recipient/sender JID of an inbound message. QR is transient and is not persisted.
+**Technical contract:** expose QR retrieval, stored connection status, disconnect, and reconnect for the authenticated project's account. Gateway calls Evolution for QR, disconnect, and reconnect; `GET` status reads the state already stored in Gateway and does not poll Evolution. The instance name remains owned by Gateway. The account phone number is stored in `whatsapp_accounts.phone_e164` only when F02-01 confirms the exact Evolution response/webhook field representing the connected WhatsApp account. Do not derive it from the recipient/sender JID of an inbound message. QR is transient and is not persisted. Connection state is updated by Evolution webhooks, not periodic polling.
 **Ordered contract integration:**
 - [ ] Implement or verify: Account suffix /qr,/qr/renew,/status,/disconnect,/reconnect.
-- [ ] Apply and verify: normalize state.
-- [ ] Apply and verify: no-store QR, no invented expiry.
-- [ ] Apply and verify: preserve instance.
+- [ ] Apply and verify: return the stored normalized account state without polling Evolution.
+- [ ] Apply and verify: request and return QR without persisting it.
+- [ ] Apply and verify: preserve the Gateway-generated instance name across reconnects.
 - [ ] Apply and verify: persist the connected account phone number only from the verified Evolution owner-number field; leave it null until available.
 **Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. CONTROLLER: authorize route, validate DTO, invoke one Action, serialize via listed Resource; Feature invalid/unauthorized/success. RESOURCE: native transformer, explicit public fields, omit secrets.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
