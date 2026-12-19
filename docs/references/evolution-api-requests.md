@@ -13,7 +13,7 @@ The reference client uses the configured Evolution base URL and sends the Evolut
 - Gateway public callback URL: use the existing `APP_URL` configuration and the Gateway webhook route confirmed in F02-01.
 - Webhook secret: use `EVOLUTION_WEBHOOK_SECRET` only if the deployed Evolution version supports the per-instance custom webhook header shown below; otherwise use only its confirmed built-in webhook authentication mechanism.
 
-If the required Evolution URL or API key is missing, AI Gateway logs that Evolution is not configured and returns a controlled provider-unavailable response. Do not create a database settings table or administrative settings endpoint.
+If the required Evolution URL or API key is missing, AI Gateway logs that Evolution is not configured and returns a controlled provider-unavailable response. The URL is parsed as an absolute URL with an `http:` or `https:` protocol and a hostname before the request; this does not check DNS or reachability. Do not create a database settings table or administrative settings endpoint.
 
 ## Create an instance
 
