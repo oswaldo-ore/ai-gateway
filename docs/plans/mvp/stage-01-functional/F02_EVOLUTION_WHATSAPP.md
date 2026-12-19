@@ -10,16 +10,9 @@ Provide REST services for authenticated projects to provision and operate WhatsA
 - Gateway owns remote provisioning, account-to-instance binding, QR lifecycle, normalized connection states, message transport, webhook handling, deduplication, and persistence. Consumer projects own their user experience, presentation, and business rules. No consumer-specific business logic belongs in Gateway.
 - F02 creates no Inertia pages, React components, WhatsApp dashboard, account forms, or conversation interface. The existing Gateway administrative dashboard belongs to F01; F02 adds backend services only.
 - The administrative API and project integration API are separate trust boundaries. Global settings must not be exposed through project routes, and project account operations must not be exposed through global-administration routes.
-- Gateway autentica consumidores con Bearer `PROJECT_TOKEN` F01-05 y deriva `project_id` exclusivamente del principal autenticado. Rutas de integración no aceptan `project_id`/`project_key` en path, query ni body. Cuenta ajena al tenant responde 404 sin revelar existencia.
-- Evolution es configuración global singleton. Solo administrador Gateway, mediante el mecanismo existente, administra settings por API F02-02. `PROJECT_TOKEN` no administra configuración global.
-- API de integración, protegida por `PROJECT_TOKEN`, opera solo sobre cuentas/mensajes del proyecto autenticado. Gateway llama a Evolution; consumidores no se conectan directamente ni reciben credenciales, IDs remotos, payloads nativos o errores internos.
-- Gateway administra aprovisionamiento, binding cuenta-instancia, QR, estados normalizados, mensajes, webhooks, deduplicación y persistencia. Consumidores controlan UI y reglas de negocio. No introducir lógica de un consumidor particular.
-- F02 no crea Inertia pages, React components, dashboard WhatsApp, formularios ni interfaz de conversaciones. El dashboard administrativo existente pertenece a F01; F02 solo añade backend.
-- API administrativa y API de integración son fronteras distintas; no exponer settings globales a proyectos ni operaciones de cuenta al administrador global.
 
 ## Reference implementation audit: `oswaldo-ore/gateway`
 The `main` branch was inspected as a behavioral reference, not as the architectural authority. Its NestJS/TypeScript + Prisma implementation is not directly compatible with AdonisJS/Lucid and must not be copied wholesale.
-Se revisó `main` como referencia de comportamiento, no autoridad arquitectónica. NestJS/TypeScript + Prisma no es directamente compatible con AdonisJS/Lucid ni debe copiarse en bloque.
 
 | Capability | Evidence in existing Gateway | Tests/evidence | Disposition for ai-gateway |
 |---|---|---|---|
@@ -40,13 +33,8 @@ Audit limitations: `docs/references/evolution-api-openapi-v2.json` declares Open
 - Project integration API: expose account and messaging operations without a project selector. Account resources use `/api/v1/whatsapp/accounts` and account-ID subresources for QR/status/disconnect/reconnect; messaging uses the existing compatible REST resources. Every project route requires the F01-05 Bearer `PROJECT_TOKEN`; tenant identity comes from the authenticated principal. Final methods, payloads, and error contracts remain subject to F02-01 evidence.
 - Evolution webhook: provider-authenticated, not authenticated with `PROJECT_TOKEN`; resolve the account through a verified remote-instance binding, never through a `project_id` in the event.
 - Do not add legacy aliases, project-key routes, OAuth, another token type, or a second frontend.
-- API administrativa global: conservar `GET/PUT /api/v1/settings/evolution` y `POST /api/v1/settings/evolution/test`, sujetos a F02-01 y guard admin existente. Solo una configuración global.
-- API de integración: operaciones de cuentas/mensajes sin selector de proyecto. Base `/api/v1/whatsapp/accounts` con subrecursos QR/status/disconnect/reconnect; mensajes mediante recursos REST previstos. Todas requieren F01-05 Bearer `PROJECT_TOKEN`; tenant del principal. Métodos/payloads/errores definitivos sujetos a F02-01.
-- Webhook Evolution: autenticación proveedor, no `PROJECT_TOKEN`; resolver cuenta por binding remoto verificado, nunca `project_id` del evento.
-- No agregar aliases legacy, rutas project-key, OAuth, otro token ni segundo frontend.
 ## Tasks
 
-### F02-01 — Verificar contrato Evolution
 - [ ] Accepted by orchestrator (PENDING)
 **Executability: RESEARCH.** Compare actual deployed Evolution API/version and official matching docs, including supported webhook authentication and instance lookup semantics; isolated fixture captures exact routes, headers, bodies, statuses and event IDs. Reject unverified authentication or unsafe transport. Owner approves contract; update F02-02–06 and F10-01.
 **Depends on:** F01-05. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
