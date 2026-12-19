@@ -4,11 +4,12 @@ Previous IDs refer to the conversation proposal, not an existing committed plan.
 |---|---|---|---|
 | F00-01–06 | Technical setup | F00-01–06 | Conserved |
 | F01-01–04 | Shared foundations | F01-02 | Introduced with consumer |
-| F02-01–06 | Projects/admin/tokens | F01-01–05 | Reorganized |
-| F03-01–04 | Evolution global | F02-01–02 | Reorganized |
-| F04-01–05 | WhatsApp account/QR | F02-03–04 | Conserved |
-| F05-01–06 | Messaging | F02-05–06; F05-01–04 | Split minimum/flow |
-| F06-01–05 | Identity/conversations/debounce | F02-05; F08-01–02; F09-01–03 | Split minimum/extension |
+| F01-01–05 | Administrator, projects, configuration and project tokens | F01-01–05 | Retained |
+| F02-01–06 | Evolution-backed WhatsApp REST integration | F02-01–06 | Consolidated in F02 |
+| F03-01–04 | MCP integration | F03-01–04 | Retained |
+| F04-01–05 | AI agents and native memory | F04-01–05 | Retained |
+| F05-01–04 | Message orchestration and tool execution | F05-01–04 | Retained |
+| F06-01–02 | Functional regression and manual acceptance | F06-01–02 | Retained |
 | F07-01–05 | Delegated auth | F07-01–04 | Conserved |
 | F08-01–05 | Mastra/Gemini/memory | F04-01–03 (basic memory); F08-01–02 (optional optimization) | Native reuse |
 | F09-01–06 | MCP | F03-01–03; F07-04 | Reorganized |
