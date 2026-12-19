@@ -6,6 +6,8 @@ Previous IDs refer to the conversation proposal, not an existing committed plan.
 | F01-01–04 | Shared foundations | F01-02 | Introduced with consumer |
 | F01-01–05 | Administrator, projects, configuration and project tokens | F01-01–05 | Retained |
 | F02-01–06 | Evolution-backed WhatsApp REST integration | F02-01–06 | Consolidated in F02 |
+
+Webhook event routing traceability: `CONNECTION_UPDATE` → F02-05 account state/phone; `MESSAGES_UPSERT` → F02-05 inbound message persistence and D02 scheduling; `MESSAGES_UPDATE` → F02-05 outbound delivery status; optional `SEND_MESSAGE` → F02-05 only after F02-01 confirms provider semantics. Instance webhook setup → F02-02/F02-03; callback receipt and dispatch → F02-05.
 | F03-01–04 | MCP integration | F03-01–04 | Retained |
 | F04-01–05 | AI agents and native memory | F04-01–05 | Retained |
 | F05-01–04 | Message orchestration and tool execution | F05-01–04 | Retained |
