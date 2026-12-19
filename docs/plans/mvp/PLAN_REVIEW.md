@@ -28,7 +28,7 @@ All 59 tasks now carry a responsibility-specific classification and D12 evidence
 | F01-04 | CRUD y configuración REST | native router, Vine, transformers, exception handler and concrete DI | RESEARCH | Version evidence pending |
 | F01-05 | Token integración y CLI | auth token provider and Ace; project token semantics separate from admin identity | RESEARCH | Version evidence pending |
 | F02-01 | Verificar contrato Evolution | Evolution server version and official API contract | RESEARCH | Version evidence pending |
-| F02-02 | Servidor global y transporte | core encryption/config/logger and native HTTP transport suitability; SSRF policy remains Gateway | RESEARCH | Version evidence pending |
+| F02-02 | Environment configuration and Evolution HTTP client | standard URL parsing, environment config, native HTTP client and controlled request errors | RESEARCH | Verify installed APIs and HTTP failure behavior; no DNS/reachability preflight |
 | F02-03 | Aprovisionamiento cuenta | project-scoped provisioning via Evolution client; Lucid constraints; no provider engine | CUSTOM | Gateway invariant; native primitives |
 | F02-04 | QR y estado | QR lifecycle mapping from Evolution; no QR persistence | CUSTOM | Gateway invariant; native primitives |
 | F02-05 | Identidad y recepción durable | trusted webhook mapping and durable dedup using Lucid and selected job facility | CUSTOM | Gateway invariant; native primitives |
@@ -60,7 +60,7 @@ All 59 tasks now carry a responsibility-specific classification and D12 evidence
 | F11-01 | Framework and browser auth gate | frontend framework, Tuyau and browser session/CSRF compatibility | RESEARCH | Version evidence pending |
 | F11-02 | Frontend bootstrap and login | native browser auth and approved frontend router | RESEARCH | Version evidence pending |
 | F11-03 | Projects and tokens screens | existing project REST contracts; no duplicate validation | REUSE | Existing component |
-| F11-04 | Evolution and QR screens | existing Evolution/QR REST contracts | REUSE | Existing component |
+| F11-04 | Consumer-owned WhatsApp presentation | no Gateway screen; consumer projects own QR and connection UI | DEFERRED | No Gateway frontend implementation authorized |
 | F11-05 | Agent, MCP and delegated auth screens | existing agent/MCP/auth REST contracts | REUSE | Existing component |
 | F11-06 | Conversation and operation views | Lucid pagination and existing SearchRepository; reuse REST contracts | RESEARCH | Version evidence pending |
 | F12-01 | Audit ingress and authorization | existing audit skill and ingress contracts | REUSE | Existing component |
@@ -77,7 +77,7 @@ All 59 tasks now carry a responsibility-specific classification and D12 evidence
 | F15-03 | Manual E2E and release gate | manual acceptance procedure | REUSE | Existing component |
 
 ## Docker planning review
-D13/R17 incorporated into 26 existing tasks; no new IDs, no additional phase or schema. Matrix supplement: F00-01/02/03 RESEARCH — official Docker Compose, Node and PostgreSQL images, native health and networking; exact version/build proof pending. F00-05/F09-02 RESEARCH — conditional worker only. F03-01 CUSTOM — project destination authorization, native transport pinning must be verified. F06-01/02 REUSE — existing Japa/manual acceptance extended to Compose. F11-02 RESEARCH — frontend container only after architecture approval. Static plan review only; no Docker engine/build/runtime tests, version-matched official documentation validation or independent worker review. F00 must resolve workspace build layout, CLI path, image tags and health contract; F03 must prove SSRF-safe transport. No architecture changes.
+D13/R17 incorporated into 26 existing tasks; no new IDs, no additional phase or schema. Matrix supplement: F00-01/02/03 RESEARCH — official Docker Compose, Node and PostgreSQL images, native health and networking; exact version/build proof pending. F00-05/F09-02 RESEARCH — conditional worker only. F03-01 CUSTOM — project destination authorization, native transport pinning must be verified. F06-01/02 REUSE — existing Japa/manual acceptance extended to Compose. F11-02 RESEARCH — frontend container only after architecture approval. Static plan review only; no Docker engine/build/runtime tests, version-matched official documentation validation or independent worker review. F00 must resolve workspace build layout, CLI path, image tags and health contract; F03 must prove MCP SSRF-safe transport. No architecture changes.
 
 ## Documentary audit corrections
 59 task sections reviewed mechanically for malformed technical-contract headings, repeated generic checkboxes and listed artifact Quick Contract obligations. D02/D05/D06/D13 explicit closure and dependencies added; F03 real socket SSRF evidence; persistence ownership clarified. Static review only: some task contract clauses remain terse and exact typed signatures/feature paths require pre-dispatch reservation and evidence; no claim of complete runtime verification or independent review. No architecture, code, dependency, task ID or phase changes.
