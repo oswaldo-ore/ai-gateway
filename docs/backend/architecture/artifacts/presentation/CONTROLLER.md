@@ -1,0 +1,57 @@
+# CONTROLLER
+
+## Quick Contract
+- Responsibility: One Action per endpoint; validate, map and serialize; route authorization first.
+- Location: apps/backend/app/controllers
+- Naming: projects_controller.ts / ProjectsController
+
+## Responsibility
+One Action per endpoint; validate, map and serialize; route authorization first.
+
+## Location
+`apps/backend/app/controllers`
+
+## Naming Convention
+projects_controller.ts / ProjectsController
+
+## Dependencies
+Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
+
+## Rules
+One Action per endpoint; validate, map and serialize; route authorization first.
+
+## Forbidden
+Do not violate the layer boundary or bypass trusted identity, validation and authorization.
+
+## Example
+Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
+
+```ts
+import { inject } from '@adonisjs/core'
+import type { HttpContext } from '@adonisjs/core/http'
+import { CreateProjectAction } from '../../src/modules/projects/application/actions/create_project_action.js'
+import { createProjectValidator } from '#validators/project'
+import ProjectTransformer from '#transformers/project_transformer'
+@inject()
+export default class ProjectsController {
+  constructor(private readonly action: CreateProjectAction) {}
+  async store({ request, response }: HttpContext) {
+    const input = await request.validateUsing(createProjectValidator)
+    const result = await this.action.execute({ name: input.name })
+    return response.created(ProjectTransformer.transform(result))
+  }
+}
+```
+
+## Anti-pattern
+
+```ts
+return Project.create(request.all())
+```
+
+## Testing
+Test authorized creation, invalid input and unauthorized requests.
+See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify installed APIs before implementation.
+
+## Naming rule
+Use camelCase for owned TypeScript data fields and API keys. Database tables and columns remain snake_case. Preserve external SDK/protocol keys and map explicitly. See [naming conventions](../../NAMING_CONVENTIONS.md).

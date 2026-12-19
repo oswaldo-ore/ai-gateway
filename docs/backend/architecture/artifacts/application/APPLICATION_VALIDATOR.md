@@ -1,0 +1,19 @@
+# APPLICATION VALIDATOR
+
+## Quick Contract
+- Responsibility: runtime validation and normalization of use-case input, independent of transport.
+- Location: `apps/backend/src/modules/{module}/application/validators`.
+- Naming: `create_project_validator.ts` / `createProjectValidator`.
+
+## Rules
+Use standalone VineJS. One schema per use case when runtime validation is needed; infer input DTO types from it. No HTTP context, database access, authorization, business invariants, provider SDKs or base validator abstractions. Domain stays library-free. Actions owning schemas validate before effects and use normalized results. Transport adapters validate only transport-specific requirements; avoid duplicate validation. Do not trust casts or user-supplied identity. For raw input, accept unknown at the boundary and validate before treating it as a DTO; an Action may accept unknown when it owns that boundary. Internal typed calls need no speculative schemas.
+
+## Example
+Illustrative, not compiled or an approved feature.
+```ts
+import vine from '@vinejs/vine'
+export const createProjectValidator = vine.create({
+  name: vine.string().trim().minLength(1).maxLength(100),
+})
+```
+See [DTO](DTO.md) for inferred types and [ACTION](ACTION.md) for execution. Use Unit tests for meaningful validation failures and Feature tests for transport behavior. No separate trivial schema tests required.

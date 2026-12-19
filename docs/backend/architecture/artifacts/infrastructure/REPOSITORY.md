@@ -1,0 +1,58 @@
+# REPOSITORY
+
+## Quick Contract
+- Responsibility: Lucid persistence; project scope; neutral results; shared transaction connection.
+- Location: apps/backend/src/modules/{module}/infrastructure/repositories
+- Naming: project_repository.ts / ProjectRepository
+
+## Responsibility
+Lucid persistence; project scope; neutral results; shared transaction connection.
+
+## Location
+`apps/backend/src/modules/{module}/infrastructure/repositories`
+
+## Naming Convention
+project_repository.ts / ProjectRepository
+
+## Dependencies
+Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
+
+## Rules
+Lucid persistence; project scope; neutral results; shared transaction connection.
+
+## Forbidden
+Do not violate the layer boundary or bypass trusted identity, validation and authorization.
+
+## Example
+Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
+
+```ts
+import Project from '#models/project'
+import type { ProjectRepositoryContract } from '../../application/contracts/project_repository_contract.js'
+import type { CreateProjectDto, ProjectDto } from '../../application/dtos/create_project_dto.js'
+export class ProjectRepository implements ProjectRepositoryContract {
+  async create(dto: CreateProjectDto): Promise<ProjectDto> {
+    const row = await Project.create({ name: dto.name })
+    return { id: row.id, name: row.name }
+  }
+}
+```
+
+## Anti-pattern
+
+```ts
+return Project.all() // unbounded, unscoped
+```
+
+## Testing
+Use isolated PostgreSQL; test persistence, scope and rollback.
+See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify installed APIs before implementation.
+
+## Naming rule
+Use camelCase for owned TypeScript data fields and API keys. Database tables and columns remain snake_case. Preserve external SDK/protocol keys and map explicitly. See [naming conventions](../../NAMING_CONVENTIONS.md).
+
+```ts
+const rows = await ChannelAccount.query().where('project_id', projectId)
+const account = await ChannelAccount.create({ projectId: dto.projectId, providerId: dto.providerId })
+```
+Illustrative query fragments. Use Lucid and parameterized query builder; raw SQL requires documented justification and parameter binding.

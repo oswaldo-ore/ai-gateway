@@ -1,0 +1,8 @@
+# Backend agent instructions
+Read ../../docs/backend/README.md and relevant architecture rules. For each artifact read Quick Contract and Naming Convention first, then Example and detailed rules when implementing. Do not load every document by default. CreateProject is an illustrative reference, not approved implementation. Verify installed APIs and run targeted tests. Application remains framework-free; bind Actions in providers. PostgreSQL migration is pending.
+
+## Action review
+Apply the responsibility and complexity rules in ../../docs/backend/architecture/artifacts/application/ACTION.md before accepting any Action. Review meaningful decomposition and independent tests, not just line counts.
+
+## Test acceptance
+Use tests/unit for mandatory Action happy-path and relevant edge/failure tests, and tests/feature for Feature behavior. Do not create a separate integration suite by default. Avoid redundant tests of trivial artifacts or minor behavior-preserving edits. Follow ../../docs/backend/architecture/TESTING_STRATEGY.md.
