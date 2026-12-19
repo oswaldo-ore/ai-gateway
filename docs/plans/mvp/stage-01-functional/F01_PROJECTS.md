@@ -120,7 +120,7 @@ Execution authorized for F01-01–05 on `feature/mvp-stage-01`: direct implement
 - `apps/backend/src/modules/projects/application/dtos/revoke_project_token.dto.ts`
 - `apps/backend/tests/unit/projects/revoke_project_token.action.spec.ts`
 - `apps/backend/app/controllers/admin_project_tokens.controller.ts` and `project_identity.controller.ts`
-- Module Actions and DTOs for provisioning, status and authentication; authenticated Inertia token pages and the integrated Japa Feature.
+- Module Actions and DTOs for provisioning, status and authentication; token issuance/revocation controls embedded in the existing Projects view/modal (no Integration Tokens navigation module) and the integrated Japa Feature.
 - `apps/backend/app/middleware/project_auth.middleware.ts`
 - `apps/backend/commands/create_project.ts`
 - `apps/backend/start/routes.ts`
@@ -129,7 +129,7 @@ Execution authorized for F01-01–05 on `feature/mvp-stage-01`: direct implement
 **Ordered implementation steps (substeps, not independent task acceptance):**
 - [x] Run the compiled `node ace.js project:create` through a terminal in the Compose backend; verify REST from a separate local container using the `ai-gateway` network alias.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** Create the project, its initial configuration and the first integration token atomically through the web and CLI entry points. Issue high-entropy tokens without time-based expiry and store only their hashes; rotate and revoke atomically. The administrator manages tokens from the authenticated dashboard; dashboard and CLI reveal the secret only when issued. Project-to-Gateway REST middleware derives trusted project identity from the Bearer token; no `project_id` trust from request input. Do not create administrative REST endpoints solely for dashboard token management.
+**Technical contract:** Create the project, its initial configuration and the first integration token atomically through the web and CLI entry points. Issue high-entropy tokens without time-based expiry and store only their hashes; rotate and revoke atomically. The administrator manages project tokens from within the Projects view/modal; dashboard and CLI reveal the secret only when issued. Do not add a separate Integration Tokens page or navigation module. Project-to-Gateway REST middleware derives trusted project identity from the Bearer token; no `project_id` trust from request input. Do not create administrative REST endpoints solely for dashboard token management.
 **Ordered contract integration:**
 - [x] Issue and reveal a high-entropy token once, and persist its digest only.
 - [x] Atomically rotate and revoke.
