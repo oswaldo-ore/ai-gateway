@@ -1,100 +1,103 @@
 # F03 — MCP_INTEGRATION
 Stage 1 — controlled functional MVP
+
 ## Objective and observable result
-Descubrimiento MCP seguro por proyecto. Initial state: previous phase F02 accepted. Prerequisite: F02-06. Scope is only the tasks below; later stages excluded. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS, docs/backend/architecture/NAMING_CONVENTIONS.md, DEPENDENCY_RULES.md, TESTING_STRATEGY.md and artifact Quick Contracts relevant to listed files. All new paths proposed; existing config paths verified. No code in planning PR.
+
+Una conexión MCP por proyecto, configurada por un administrador desde el dashboard de AI Gateway. Gateway valida el endpoint, permite probar la conectividad y descubre automáticamente las herramientas disponibles. El proyecto consumidor nunca envía ni administra la URL MCP en sus peticiones REST: se autentica con su `PROJECT_TOKEN` y Gateway resuelve internamente la conexión registrada para ese proyecto.
+
+F03 termina en conexión y descubrimiento. No implementa OAuth, sesiones de usuario MCP, ejecución de herramientas ni aprobaciones; esas responsabilidades permanecen en F07 y F05, respectivamente.
+
+Initial state: previous phase F02 accepted; prerequisite F02-06. Scope is only the tasks below. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS, backend architecture and the relevant artifact Quick Contracts. No code in planning PR.
+
+## Shared functional contract
+
+- One `mcp_connections` record per project.
+- The administrator manages the endpoint from the existing project detail page in the authenticated Inertia dashboard. Do not add a separate MCP dashboard or navigation entry.
+- Project REST requests authenticate with `PROJECT_TOKEN`; the project ID comes only from the authenticated principal. The request does not contain an MCP endpoint or select another project's connection.
+- `McpEndpoint` validates an absolute HTTP(S) URL, requires a hostname, rejects embedded userinfo and fragments, permits HTTP only in an explicitly local environment, and requires HTTPS otherwise. Keep valid MCP paths and query strings.
+- No transport credential or custom API-key/Bearer adapter is introduced in F03. User-delegated MCP OAuth belongs to F07.
+- Saving/testing a connection attempts a real MCP connection. On failure, show a bounded message such as: "No pudimos conectar con el servidor MCP. Inténtalo de nuevo más tarde." Do not expose internal IPs, DNS details, credentials or raw transport errors in the dashboard.
+- A connection endpoint change increments `revision`; disabling it also increments `revision`. F05 uses the revision to invalidate pending approvals. F07 may reuse an OAuth session only for its exact MCP resource; a changed endpoint must not reuse a session for the previous resource.
+- No persisted tool catalog. Discovery is refreshed for each new agent turn and immediately before a confirmed execution, as defined by D11.
+- Use native MCP/HTTP transport facilities and their ordinary safety controls. Keep basic SSRF protection; do not build custom DNS pinning, a proxy, a per-project network allowlist or a custom transport solely for this phase. Do not disable native safety controls to make a connection work. If the locked transport exposes a material unsafe redirect or destination behavior that cannot be safely configured, stop and report the limitation rather than inventing a network subsystem.
+
 ## Tasks
 
-### F03-01 — Contrato protección y transporte
+### F03-01 — Validate endpoint and verify MCP transport
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: RESEARCH.** Compare native Mastra MCP transport hooks with official compatible transport options; no blanket private network allowance. Run existing real socket D05/D13 tests; record exact trusted protection declaration, endpoint authorization representation, pinning hook, peer and denial counters. Owner approves exact contract; update F03-02/03 and F05-03.
-**Depends on:** F02-06. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
-- `docs/plans/mvp/DECISIONS.md`
-- `isolated fixture`
-**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
-**Native capability / controlled coupling:** RESEARCH — MCP protocol metadata and native client transport; trusted protection contract. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
-**Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Authorize exact project-scoped MCP origin and configured internal service alias; resolve DNS and validate all resolved addresses, pin approved destination for request, deny redirects and unrelated private/loopback/link-local targets; no blanket private CIDR allowance. Verify actual MCP transport supports pinning; stop if not.
-**Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** Verify locked MCP client transport, pagination, schema, auth headers and trusted public/protected declaration with server owner; unknown protected; no user execution yet.
-**Ordered contract integration:**
-- [ ] Implement or verify: Verify locked MCP client transport, pagination, schema, auth headers and trusted public/protected declaration with server owner.
-- [ ] Apply and verify: unknown protected.
-- [ ] Apply and verify: no user execution yet.
-**Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
-**Tests and acceptance:** D05 approval required; annotations alone not authorization. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
-**Transport evidence (real isolated Compose socket, not mocked fetch):**
-- [ ] Start authorized MCP fixture and unauthorized fixture with distinct aliases; capture actual peer address and request counters for initialize, paginated tools/list and tools/call using harmless fixture tool.
-- [ ] Verify exact project/origin/port/path authorization, reject cross-project alias, userinfo, alternate IP encodings, loopback, link-local, metadata, IPv4-mapped IPv6 and mixed allowed/denied A/AAAA answers before connection.
-- [ ] Change DNS answer between validation and connection; prove actual socket uses validated address, not second resolution; recreate authorized fixture with new IP and revalidate on next request; verify no requests reach denied fixture.
-- [ ] Return 30x to denied origin and verify zero redirected requests; test reconnect/session requests and streaming transport with same controls; preserve TLS hostname verification for HTTPS.
-- [ ] Record locked SDK transport hook/signature, actual peer evidence and failure counters; if pinning cannot be enforced, block D05, do not disable SSRF or substitute fake-only proof.
-**Explicit gate:** D05 closure before F03-02/03 and F05-03.
-**Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
 
-### F03-02 — Configurar conexión única
+**Executability: RESEARCH.** Verify the locked Mastra/MCP client and HTTP transport versions, their connection lifecycle, timeout/error behavior, redirect behavior and available native SSRF protections. Confirm the smallest supported configuration for connecting to an MCP endpoint and listing tools. Do not implement a custom transport or DNS pinning.
+
+**Depends on:** F02-06 and D13 base. **Worker:** medium. **Allowed scope / artifacts:**
+- `apps/backend/src/modules/mcp/domain/value_objects/mcp_endpoint.ts`
+- `docs/plans/mvp/DECISIONS.md`
+- isolated MCP fixture only when needed for reproducible transport evidence
+
+**Ordered implementation steps:**
+- [ ] Implement `McpEndpoint` as a framework-free Value Object: absolute URL, HTTP/HTTPS only, hostname required, no embedded username/password, no fragment; HTTP only in local development and HTTPS otherwise. Do not reject valid path/query components.
+- [ ] Verify the exact installed MCP client and transport API against version-matched official documentation/source. Record package version, signatures, minimal configuration and limitations in the existing decision/checkpoint documentation.
+- [ ] Verify a real connection and `initialize` + `tools/list` against an isolated MCP fixture. Verify an unreachable endpoint produces a bounded failure and no tool execution.
+- [ ] Retain native transport protections and verify the configured redirect behavior does not bypass endpoint safety. No custom DNS pinning, custom IP routing, proxy or project network allowlist.
+
+**Acceptance:** valid local HTTP and remote HTTPS endpoints are accepted; HTTP in non-local environments and malformed/unsafe URL forms are rejected; a reachable fixture connects and lists tools; an unreachable fixture returns a safe connection error. No `tools/call`, OAuth, user session or tool approval is implemented.
+
+**Blockers:** incompatible native API or a material SSRF/redirect weakness that cannot be addressed through supported native configuration. Stop and report; do not add dependencies or custom networking without owner approval.
+
+### F03-02 — Configure one MCP connection per project from dashboard
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** D05 must settle destination authorization persistence/config representation, exact DTO fields, credential replacement, route responses and revision invalidation. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
-**Depends on:** F03-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
-- `apps/backend/database/migrations/ — Ace-generated only: mcp_connections (see DATA_MODEL)`
+
+**Executability: BLOCKED until F03-01 closes.** Confirm the exact existing project-detail web route/controller/page and reserve only the required files. This is authenticated dashboard administration, not project REST configuration.
+
+**Depends on:** F03-01. **Worker:** medium; serial for shared model, migration and dashboard files. **Allowed scope / artifacts:**
+- Ace-generated migration for `mcp_connections` (see DATA_MODEL)
 - `apps/backend/src/modules/mcp/infrastructure/models/mcp_connection.model.ts`
 - `apps/backend/src/modules/mcp/infrastructure/repositories/mcp_connection.repository.ts`
-- `apps/backend/src/modules/mcp/application/actions/update_mcp_connection.action.ts`
-- `apps/backend/src/modules/mcp/application/dtos/update_mcp_connection.dto.ts`
-- `apps/backend/tests/unit/mcp/update_mcp_connection.action.spec.ts`
+- `apps/backend/src/modules/mcp/application/actions/configure_mcp_connection.action.ts`
+- `apps/backend/src/modules/mcp/application/dtos/configure_mcp_connection.dto.ts`
 - `apps/backend/src/modules/mcp/application/actions/get_mcp_connection.action.ts`
 - `apps/backend/src/modules/mcp/application/dtos/get_mcp_connection.dto.ts`
-- `apps/backend/tests/unit/mcp/get_mcp_connection.action.spec.ts`
 - `apps/backend/src/modules/mcp/application/actions/disable_mcp_connection.action.ts`
 - `apps/backend/src/modules/mcp/application/dtos/disable_mcp_connection.dto.ts`
-- `apps/backend/tests/unit/mcp/disable_mcp_connection.action.spec.ts`
-- `apps/backend/app/controllers/mcp_connections.controller.ts`
-- `apps/backend/app/transformers/mcp_connections.resource.ts`
-- `apps/backend/start/routes.ts`
-**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
-**Native capability / controlled coupling:** RESEARCH — Lucid persistence and core encryption; MCP client configuration. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
-**Ordered implementation steps (substeps, not independent task acceptance):**
-**Technical contract:** GET/PUT/DELETE /api/v1/mcp/connection (project token), admin scoped counterpart /projects/:id/mcp/connection; endpoint, credential, enabled; encrypt, revision, SSRF.
-**Ordered contract integration:**
-- [ ] Implement or verify: GET/PUT/DELETE /api/v1/mcp/connection (project token), admin scoped counterpart /projects/:id/mcp/connection.
-- [ ] Apply and verify: endpoint, credential, enabled.
-- [ ] Apply and verify: encrypt, revision, SSRF.
-**Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. REPOSITORY: concrete Lucid methods, explicit mapping, trusted project scope, shared transaction; isolated PG constraint/rollback tests. CONTROLLER: authorize route, validate DTO, invoke one Action, serialize via listed Resource; Feature invalid/unauthorized/success. MODEL: native Lucid mapping of DATA_MODEL columns/relations; no use-case logic. RESOURCE: native transformer, explicit public fields, omit secrets.
-**Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
-**Tests and acceptance:** One connection/project; redacted response; disable invalidates pending. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
-**Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
+- existing `apps/backend/app/controllers/admin_projects.controller.ts` and `apps/backend/start/routes.ts`, only for the authenticated project-detail web flow
+- existing `apps/backend/inertia/pages/admin/projects/show.tsx`
 
-### F03-03 — Descubrimiento automático
+**Ordered implementation steps:**
+- [ ] Create one connection per project with a unique `project_id`; persist endpoint, enabled state and revision only. Do not persist transport credentials or a tool catalog in F03.
+- [ ] Add the MCP endpoint field and connection controls to the existing project detail page. Reuse the current authenticated web session, Inertia flow, project Actions and controller; do not create a separate MCP screen, admin CRUD REST API or project-facing endpoint-management routes.
+- [ ] Allow the administrator to save/update the endpoint, test connectivity, enable and disable the connection. A failed connection test displays the safe message defined above; no raw exception or secret is returned.
+- [ ] Increment revision on endpoint change and disable. Disabling prevents future MCP connection/discovery. Do not physically delete the connection as the normal disable operation.
+- [ ] Keep project isolation derived from the selected project in the authenticated admin route. Never trust a project ID supplied by an unauthenticated or project-facing request to select another tenant.
+
+**Technical contract:** Dashboard web flow only. No `GET/PUT/DELETE /api/v1/mcp/connection` project-token endpoints and no admin REST counterpart. Project-to-Gateway REST remains for project operations and message consumption, not MCP endpoint administration.
+
+**Acceptance:** one connection per project; dashboard saves and reads the endpoint; invalid URL is rejected; successful test confirms connectivity; failed test shows a safe message; disable prevents use; endpoint changes/disable increment revision; another project cannot read or modify this connection. Credentials are never exposed.
+
+### F03-03 — Discover MCP tools automatically
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** D05 must settle native transport and pagination signatures, neutral tool DTO/schema types, caps and exact routes/errors. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
-**Depends on:** F03-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
+
+**Executability: BLOCKED until F03-01/02 close.** Verify the native Mastra MCP discovery API, pagination and neutral schema mapping before reserving any additional artifact. No manual catalog and no execution.
+
+**Depends on:** F03-02. **Worker:** medium. **Allowed scope / artifacts:**
 - `apps/backend/src/modules/mcp/application/actions/discover_mcp_tools.action.ts`
 - `apps/backend/src/modules/mcp/application/dtos/discover_mcp_tools.dto.ts`
-- `apps/backend/tests/unit/mcp/discover_mcp_tools.action.spec.ts`
 - `apps/backend/src/modules/mcp/application/actions/test_mcp_connection.action.ts`
 - `apps/backend/src/modules/mcp/application/dtos/test_mcp_connection.dto.ts`
-- `apps/backend/tests/unit/mcp/test_mcp_connection.action.spec.ts`
 - `apps/backend/src/modules/mcp/infrastructure/adapters/mastra_mcp.adapter.ts`
-- `apps/backend/src/modules/mcp/application/contracts/mcp_client.contract.ts`
-- `apps/backend/app/controllers/mcp_connections.controller.ts`
-- `apps/backend/app/transformers/mcp_connections.resource.ts`
-- `apps/backend/start/routes.ts`
-**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
-**Native capability / controlled coupling:** RESEARCH — Mastra MCP discovery and schema mapping; no manual catalog. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
-**Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Discover on each new agent turn and immediately before confirmed execution; no cache in initial MVP.
-- [ ] Map native name, description, input schema including required fields/types and trusted protection metadata; reject unknown protection as protected.
-- [ ] Inspect initialize instructions support; if exposed natively, include as untrusted context, otherwise defer. No resources/prompts or manual catalog.
-- [ ] Test discovery from independent Compose MCP fixture on shared network and authorized external HTTPS endpoint using fake transport; reject unauthorized internal alias and DNS change to unapproved destination.
-**Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** POST /mcp/connection/test, GET /mcp/tools; use verified Mastra API, paginate tools/list, map names/descriptions/schema/protection, cap response; no persisted catalog.
-**Ordered contract integration:**
-- [ ] Implement or verify: POST /mcp/connection/test, GET /mcp/tools.
-- [ ] Apply and verify: use verified Mastra API, paginate tools/list, map names/descriptions/schema/protection, cap response.
-- [ ] Apply and verify: no persisted catalog.
-**Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. CONTRACT: neutral typed external boundary, abstract runtime DI token only if required; no duplicate interface. ADAPTER: map SDK calls/results/errors to existing neutral contract; no orchestration; fake SDK conformance tests. CONTROLLER: authorize route, validate DTO, invoke one Action, serialize via listed Resource; Feature invalid/unauthorized/success. RESOURCE: native transformer, explicit public fields, omit secrets.
-**Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
-**Tests and acceptance:** Fixture tool list changes reflected; no tools/call; errors bounded and redacted. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
-**Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
+- `apps/backend/src/modules/mcp/application/contracts/mcp_client.contract.ts` only if a real external substitution boundary requires it; do not duplicate native SDK contracts
+- the existing project detail controller/page from F03-02 for the administrator's test-connection interaction
+
+**Ordered implementation steps:**
+- [ ] Use the verified native MCP client to initialize and list tools, following all `tools/list` pagination cursors.
+- [ ] Map only the neutral fields required downstream: tool name, description, input schema (including required fields/types) and trusted protection classification.
+- [ ] Unknown protection is protected. Remote annotations alone do not establish that a tool is public; apply the trusted declaration contract from D05.
+- [ ] Refresh discovery on each new agent turn and immediately before confirmed execution. Do not persist a catalog or cache it across turns.
+- [ ] The dashboard's test-connection action may perform connection + discovery and return a bounded success summary (for example, number of tools discovered). It must not execute a tool.
+- [ ] Do not expose a project-facing `GET /mcp/tools` endpoint. F05 consumes discovery internally.
+
+**Excluded:** `tools/call`, OAuth authorization/callback, Access Token storage, user sessions, tool approvals, resources/prompts, manual tool catalogs, future-phase behavior and custom transport infrastructure.
+
+**Acceptance:** tools added/removed on the fixture are reflected by the next discovery; pagination is complete; schemas and trusted protection are mapped; unknown protection remains protected; connection/discovery errors are bounded and redacted; no `tools/call` is sent and no catalog is persisted.
 
 ## Phase acceptance and manual verification
-Orchestrator reviews each task and phase regression; reproduce observable result above using isolated fixtures, verify negative cases and schema constraints. Real providers only user-authorized. No phase accepted until all task checkboxes and evidence are valid. Rollback own changes only; migrations reverse dependency order in disposable DB. Record blockers in HISTORY.
+
+Orchestrator reviews each task and phase regression using isolated fixtures. Real providers only with explicit user authorization. No phase accepted until task evidence and checkboxes are valid. Roll back own changes only; migrations reverse dependency order in a disposable database. Record exact commands, versions, results, limitations and next task in HISTORY; do not duplicate checklists.
