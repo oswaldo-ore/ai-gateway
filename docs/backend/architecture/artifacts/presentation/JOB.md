@@ -27,11 +27,11 @@ Do not violate the layer boundary or bypass trusted identity, validation and aut
 Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
 
 ```ts
-type Payload = Readonly<{ projectId: string; messageId: string }>
-interface ProcessMessage { execute(payload: Payload): Promise<void> }
+import type { ProcessMessageDto } from '../../src/modules/messaging/application/dtos/process_message_dto.js'
+import { ProcessMessageAction } from '../../src/modules/messaging/application/actions/process_message_action.js'
 export class ProcessMessageJob {
-  constructor(private readonly action: ProcessMessage) {}
-  async handle(payload: Payload) {
+  constructor(private readonly action: ProcessMessageAction) {}
+  async handle(payload: ProcessMessageDto) {
     await this.action.execute(payload)
   }
 }
@@ -49,3 +49,5 @@ See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify instal
 
 ## Naming rule
 Use camelCase for owned TypeScript data fields and API keys. Database tables and columns remain snake_case. Preserve external SDK/protocol keys and map explicitly. See [naming conventions](../../NAMING_CONVENTIONS.md).
+
+One Job per responsibility. Payload DTO and concrete Action live in separate application files; no inline contract for the Action. Queue-specific binding remains deferred.

@@ -27,7 +27,8 @@ Do not violate the layer boundary or bypass trusted identity, validation and aut
 Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
 
 ```ts
-import type { CreateProjectDto, ProjectDto } from '../dtos/create_project_dto.js'
+import type { CreateProjectDto } from '../dtos/create_project_dto.js'
+import type { ProjectDto } from '../dtos/project_dto.js'
 export abstract class ProjectRepositoryContract {
   abstract create(dto: CreateProjectDto): Promise<ProjectDto>
 }

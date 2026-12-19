@@ -27,7 +27,13 @@ Do not violate the layer boundary or bypass trusted identity, validation and aut
 Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
 
 ```ts
-export type CreateProjectDto = Readonly<{ name: string }>
+import type { Infer } from '@vinejs/vine/types'
+import type { createProjectValidator } from '../validators/create_project_validator.js'
+export type CreateProjectDto = Readonly<Infer<typeof createProjectValidator>>
+```
+
+`project_dto.ts` (separate file):
+```ts
 export type ProjectDto = Readonly<{ id: number; name: string }>
 ```
 
@@ -53,6 +59,10 @@ export type CreateChannelAccountDto = Readonly<{
   providerId: string
   instanceName: string
 }>
+```
+
+`channel_account_dto.ts` (separate file):
+```ts
 export type ChannelAccountDto = Readonly<{
   id: string
   projectId: string
@@ -78,3 +88,5 @@ import type { createProjectValidator } from '../validators/create_project_valida
 export type CreateProjectDto = Readonly<Infer<typeof createProjectValidator>>
 ```
 The inferred type is not proof of runtime validation. Never cast untrusted input to bypass validation. Keep trusted identity separate from user-controlled fields. See [APPLICATION_VALIDATOR](APPLICATION_VALIDATOR.md).
+
+Each independent input, output or internal DTO MUST have its own file. Never declare DTOs inside Actions, Jobs, Controllers or repositories. The schema-derived DTO has no executable validation.

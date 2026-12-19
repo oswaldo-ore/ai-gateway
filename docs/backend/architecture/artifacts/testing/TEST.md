@@ -28,7 +28,7 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 
 ```ts
 import { test } from '@japa/runner'
-import { CreateProjectAction } from '../../src/modules/projects/application/actions/create_project_action.js'
+import { CreateProjectAction } from '../../../src/modules/projects/application/actions/create_project_action.js'
 test('creates project through port', async ({ assert }) => {
   const action = new CreateProjectAction({
     async create(dto) { return { id: 1, name: dto.name } },
@@ -62,3 +62,15 @@ test('propagates a persistence failure', async ({ assert }) => {
 })
 ```
 Feature examples should verify observable outcomes, such as authorized creation and persisted data, rejected unauthorized requests, and isolation where applicable. Do not repeat every unit assertion through HTTP. Examples are not compiled.
+
+## Feature example
+`tests/feature/projects/create_project.spec.ts` — illustrative; assumes the API client plugin, protected route, isolated database and authorized fixtures are configured.
+```ts
+import { test } from '@japa/runner'
+
+test('rejects unauthenticated project creation', async ({ client }) => {
+  const response = await client.post('/api/v1/projects').json({ name: 'Demo' })
+  response.assertStatus(401)
+})
+```
+Add authorized creation, persisted result and invalid input scenarios using the actual authentication fixtures and database setup once implemented. Do not invent credentials or weaken authorization. This example has not been executed.

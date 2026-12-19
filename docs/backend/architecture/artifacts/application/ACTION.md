@@ -29,13 +29,14 @@ Do not violate the layer boundary or bypass trusted identity, validation and aut
 Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
 
 ```ts
-import type { CreateProjectDto, ProjectDto } from '../dtos/create_project_dto.js'
+import type { CreateProjectDto } from '../dtos/create_project_dto.js'
+import type { ProjectDto } from '../dtos/project_dto.js'
 import type { ProjectRepositoryContract } from '../contracts/project_repository_contract.js'
 import { createProjectValidator } from '../validators/create_project_validator.js'
 export class CreateProjectAction {
   constructor(private readonly repository: ProjectRepositoryContract) {}
-  async execute(dto: CreateProjectDto): Promise<ProjectDto> {
-    const data = await createProjectValidator.validate(dto)
+  async execute(input: unknown): Promise<ProjectDto> {
+    const data: CreateProjectDto = await createProjectValidator.validate(input)
     return this.repository.create(data)
   }
 }
@@ -64,7 +65,7 @@ See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify instal
 Illustrative application-only composition; not an approved messaging implementation. The steps must enforce trusted identity, durable execution and delivery policies through their own contracts.
 
 ```ts
-type IncomingMessageDto = Readonly<{ messageId: string }>
+import type { IncomingMessageDto } from '../dtos/incoming_message_dto.js'
 
 // Concrete application Actions, imported from their own files.
 import type { ResolveMessageContextAction } from './resolve_message_context_action.js'

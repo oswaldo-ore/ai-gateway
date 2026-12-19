@@ -6,3 +6,5 @@ Apply the responsibility and complexity rules in ../../docs/backend/architecture
 
 ## Test acceptance
 Use tests/unit for mandatory Action happy-path and relevant edge/failure tests, and tests/feature for Feature behavior. Do not create a separate integration suite by default. Avoid redundant tests of trivial artifacts or minor behavior-preserving edits. Follow ../../docs/backend/architecture/TESTING_STRATEGY.md.
+
+Enforce one independent artifact per file; Controllers group related resource endpoints and delegate each to one principal Action. Keep DTOs and schemas separate; use application validation once and HTTP request validators only for transport-specific needs. See DIRECTORY_STRUCTURE.md and artifact contracts.

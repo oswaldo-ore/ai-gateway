@@ -29,7 +29,8 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 ```ts
 import Project from '#models/project'
 import type { ProjectRepositoryContract } from '../../application/contracts/project_repository_contract.js'
-import type { CreateProjectDto, ProjectDto } from '../../application/dtos/create_project_dto.js'
+import type { CreateProjectDto } from '../../application/dtos/create_project_dto.js'
+import type { ProjectDto } from '../../application/dtos/project_dto.js'
 export class ProjectRepository implements ProjectRepositoryContract {
   async create(dto: CreateProjectDto): Promise<ProjectDto> {
     const row = await Project.create({ name: dto.name })

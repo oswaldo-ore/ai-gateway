@@ -6,3 +6,5 @@ Before accepting application changes, read docs/backend/architecture/artifacts/a
 
 ## Test acceptance
 Use Unit and Feature (Japa) suites. Every new Action requires dedicated Unit coverage of happy path and relevant edge cases; every new feature requires meaningful Feature coverage. Do not generate tests for minor behavior-preserving changes or trivial artifacts already covered. Run relevant existing tests. Follow docs/backend/architecture/TESTING_STRATEGY.md; reject redundant or meaningless tests.
+
+Mandatory file boundaries: one independent artifact per file. Controllers group related endpoints, one principal Action per method. DTOs, validators, contracts and Actions must not be co-located. Do not duplicate validation rules; application schemas own use-case input, HTTP validators only transport-specific needs. Review examples against these rules.

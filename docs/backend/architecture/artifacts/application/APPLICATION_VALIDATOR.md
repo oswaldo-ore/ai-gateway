@@ -17,3 +17,5 @@ export const createProjectValidator = vine.create({
 })
 ```
 See [DTO](DTO.md) for inferred types and [ACTION](ACTION.md) for execution. Use Unit tests for meaningful validation failures and Feature tests for transport behavior. No separate trivial schema tests required.
+
+Each independent schema MUST reside in its own `{operation}_{resource}_validator.ts` file. DTOs import its type separately. Never declare schemas in DTOs or Actions. Validate once at the owning boundary; use the normalized result, not the original input.
