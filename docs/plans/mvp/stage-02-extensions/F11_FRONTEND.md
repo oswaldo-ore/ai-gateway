@@ -1,19 +1,19 @@
-# F11 — FRONTEND
+# F11 — ADVANCED ADMINISTRATION SCREENS
 Stage 2
 ## Objective and observable result
-Admin configures project from browser. Initial state: previous phase accepted; prerequisite F10-03. Scope only listed tasks; no future channels or external business logic. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS and applicable architecture NAMING_CONVENTIONS, DEPENDENCY_RULES, TESTING_STRATEGY and artifact Quick Contracts. Proposed paths subject to compatibility gates.
+Extend the F01 administrative dashboard with later-phase operational screens only. The base dashboard, admin login/session, project CRUD, project configuration and project token management belong to F01 and must not be reimplemented here. Initial state: previous phase accepted; prerequisite F10-03. Scope only listed tasks; no future channels or external business logic. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS and applicable architecture NAMING_CONVENTIONS, DEPENDENCY_RULES, TESTING_STRATEGY and artifact Quick Contracts. Proposed paths subject to compatibility gates.
 ## Tasks
 
-### F11-01 — Framework and browser auth gate
+### F11-01 — Advanced dashboard extension compatibility
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: RESEARCH.** Compare compatible frontend options and native Tuyau/session/token browser auth; verify CSRF/CORS, build and typed API in isolated spike. No browser secret persistence; owner must approve frontend architecture and dependency changes separately. Specify exact files/routes/tests in F11-02–06 before dispatch.
+**Executability: DEFERRED.** Reuse the F01-approved AdonisJS + Inertia + React dashboard and D09. No framework reselection, second frontend app, or duplicate login/session work. Before later screen work, verify only the incremental components and backend contracts needed by that phase.
 **Depends on:** F10-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `apps/frontend/README.md`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** RESEARCH — frontend framework, Tuyau and browser session/CSRF compatibility. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-**Technical contract:** Evaluate existing empty workspace, native Tuyau compatibility, framework, session/CSRF/CORS; obtain approval to update frontend architecture and root AGENTS before code.
+**Technical contract:** Reuse the F01 dashboard foundation; reserve only incremental operational page paths when their owning backend phase is accepted.
 **Ordered contract integration:**
 - [ ] Implement or verify: Evaluate existing empty workspace, native Tuyau compatibility, framework, session/CSRF/CORS.
 - [ ] Apply and verify: obtain approval to update frontend architecture and root AGENTS before code.
@@ -21,9 +21,9 @@ Admin configures project from browser. Initial state: previous phase accepted; p
 **Tests and acceptance:** No framework assumption; no browser secret storage by default. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
 
-### F11-02 — Frontend bootstrap and login
+### F11-02 — Advanced dashboard shell extensions
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** D09 must settle framework, browser auth, exact files, commands and frontend container layout. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
+**Executability: DEFERRED.** Base frontend bootstrap and login are implemented in F01-01/F01-04. This task may add only navigation entries and shared shell adjustments required by accepted later-stage screens.
 **Depends on:** F11-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/frontend/package.json`
 - `package-lock.json`
@@ -35,7 +35,7 @@ Admin configures project from browser. Initial state: previous phase accepted; p
 **Ordered implementation steps (substeps, not independent task acceptance):**
 - [ ] After frontend architecture approval, reserve frontend Dockerfile and compose.yaml; add frontend service only now; browser uses reachable API URL, not container-only DNS; verify CORS/CSRF.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** Implement approved framework, native admin login/logout, protected navigation, session expiry; use existing REST contract; no public signup.
+**Technical contract:** Extend the existing protected Inertia shell without changing its authentication or introducing a separate REST-backed admin client.
 **Ordered contract integration:**
 - [ ] Implement or verify: Implement approved framework, native admin login/logout, protected navigation, session expiry.
 - [ ] Apply and verify: use existing REST contract.
@@ -44,15 +44,15 @@ Admin configures project from browser. Initial state: previous phase accepted; p
 **Tests and acceptance:** Unauthorized access denied, logout invalidates session. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
 
-### F11-03 — Projects and tokens screens
+### F11-03 — Projects and token dashboard extensions
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** D09 and F01 contracts must settle exact routes/components, typed API and tests. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
+**Executability: DEFERRED.** Project CRUD, agent configuration and token issue/rotate/revoke screens are delivered by F01-04/F01-05. F11 must not duplicate them; only later-phase fields or status indicators may be added when their contracts are accepted.
 **Depends on:** F11-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/frontend/src/ (reserve exact routes/components after F11-01)`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
-**Native capability / controlled coupling:** REUSE — existing project REST contracts; no duplicate validation. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
+**Native capability / controlled coupling:** REUSE — F01 Inertia project administration and existing project Actions; no duplicate validation or REST admin client. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-**Technical contract:** List/create/update/activate projects, config and token rotate/revoke; one-time token display; validation and loading/error states.
+**Technical contract:** Reuse F01 project/token screens; add only later-phase operational state when a corresponding accepted task requires it.
 **Ordered contract integration:**
 - [ ] Implement or verify: List/create/update/activate projects, config and token rotate/revoke.
 - [ ] Apply and verify: one-time token display.

@@ -71,49 +71,33 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 **Tests and acceptance:** Rollback on partial failure; unique config; no delete. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
 
-### F01-04 — CRUD y configuración REST
+### F01-04 — Dashboard administrativo de proyectos
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: READY after F01-03 acceptance.** REST contract: `POST /api/v1/projects` creates a project and its initial configuration atomically; request requires `name`, `agentName`, `systemPrompt`, `model`. `GET /api/v1/projects` returns stable paginated results; `GET /api/v1/projects/:id` returns project plus configuration; `PATCH /api/v1/projects/:id` updates only project `name`/`isActive`; `PUT /api/v1/projects/:id/config` replaces `agentName`, `systemPrompt`, `model` and increments revision. Bounds: name 1–100 chars, agentName 1–100 chars, model 1–128 chars, systemPrompt non-empty and bounded to 20,000 chars. No defaults. `loginUrl` is excluded; F07 owns OAuth discovery. Response uses camelCase DTO fields and never exposes token hashes/secrets. Orchestrator must reserve any additional exact paths needed by the normative artifacts before dispatch.
-**Depends on:** F01-03. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
-- `apps/backend/src/modules/projects/application/actions/create_project.action.ts`
-- `apps/backend/src/modules/projects/application/dtos/create_project.dto.ts`
-- `apps/backend/tests/unit/projects/create_project.action.spec.ts`
-- `apps/backend/src/modules/projects/application/actions/search_projects.action.ts`
-- `apps/backend/src/modules/projects/application/dtos/search_projects.dto.ts`
-- `apps/backend/tests/unit/projects/search_projects.action.spec.ts`
-- `apps/backend/src/modules/projects/application/actions/get_project.action.ts`
-- `apps/backend/src/modules/projects/application/dtos/get_project.dto.ts`
-- `apps/backend/tests/unit/projects/get_project.action.spec.ts`
-- `apps/backend/src/modules/projects/application/actions/update_project.action.ts`
-- `apps/backend/src/modules/projects/application/dtos/update_project.dto.ts`
-- `apps/backend/tests/unit/projects/update_project.action.spec.ts`
-- `apps/backend/src/modules/projects/application/actions/update_project_config.action.ts`
-- `apps/backend/src/modules/projects/application/dtos/update_project_config.dto.ts`
-- `apps/backend/tests/unit/projects/update_project_config.action.spec.ts`
-- `apps/backend/app/controllers/projects.controller.ts`
-- `apps/backend/app/transformers/projects.resource.ts`
-- `apps/backend/start/routes.ts`
-**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
-**Native capability / controlled coupling:** RESEARCH — native router, Vine, transformers, exception handler and concrete DI. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
-**Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Reuse project_configs agent_name, system_prompt, model and revision; MCP association is project-scoped, not a second config field.
-- [ ] Validate bounded systemPrompt and supported model identifier; update revision atomically; test two independent project configurations and redacted output.
-**Technical contract:** POST/GET /api/v1/projects; GET/PATCH /projects/:id; PUT /projects/:id/config; validated name, isActive, agentName,systemPrompt,model; return redacted ProjectDto; list stable search.
+**Executability: BLOCKED pending D09 compatibility evidence and F01-03 acceptance.** The owner has approved the dashboard direction: AdonisJS + Inertia + React/TypeScript, using shadcn-admin only as a visual/component reference. Verify the exact Inertia adapter, React/Vite/Tailwind versions, current template license and compatibility before adding dependencies. Adapt visual components to Inertia; do not import the template's router, API client, authentication or backend. Do not create a separate frontend workspace unless a reproducible compatibility blocker justifies it and the owner approves.
+**Depends on:** F01-03 and F01-01. **Worker:** medium; serial by default. **Allowed scope / artifacts (reserve exact generated paths after the compatibility spike):**
+- `apps/backend/start/routes.ts` — web route registration, separate from API routes
+- `apps/backend/app/controllers/` — admin web controllers, exact files reserved before dispatch
+- `apps/backend/config/auth.ts` — native web session guard wiring only if required
+- `apps/backend/resources/ or the adapter's verified Inertia page directory` — exact path must follow installed adapter
+- `apps/backend/tests/feature/` — web authentication and project-admin feature tests
+- Existing project Actions/DTOs from F01-03, reused by web controllers
+- Minimal frontend entry/config files required by the verified Inertia adapter
+**Minimum scope control:** The dashboard is an administrative presentation layer, not a second business backend. Web controllers authorize, validate transport-specific input, invoke existing Actions and render Inertia pages. No duplicated project business logic, no CRUD REST API for the dashboard, no separate frontend server, no arbitrary state-management framework, and no changes to the approved Project/ProjectConfig model.
+**Native capability / controlled coupling:** RESEARCH before adoption — exact AdonisJS/Inertia adapter and frontend toolchain. D09 records the approved direction, not proof of compatibility. Verify version-matched official docs/release signatures, server-side page rendering, form validation/errors, redirects, CSRF, asset build and Japa test strategy. Use native Adonis session/web guard; keep project API token auth isolated. If adapter compatibility or template license fails, stop and report a minimal alternative; do not silently change stack.
+**Technical contract:** Authenticated admin visits dashboard and project pages. Dashboard shows project summary/list; project pages create, inspect and update project name/status and agent configuration (`agent_name`, `system_prompt`, `model`). Use stable pagination/search where the shared SearchRepository applies. No API endpoints are created solely for these screens. Public signup remains disabled.
 **Ordered contract integration:**
-- [ ] Implement or verify: POST/GET /api/v1/projects.
-- [ ] Apply and verify: GET/PATCH /projects/:id.
-- [ ] Apply and verify: PUT /projects/:id/config.
-- [ ] Apply and verify: validated name, isActive, agentName,systemPrompt,model.
-- [ ] Apply and verify: return redacted ProjectDto.
-- [ ] Apply and verify: list stable search.
-**Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. CONTROLLER: authorize route, validate DTO, invoke one Action, serialize via listed Resource; Feature invalid/unauthorized/success. RESOURCE: native transformer, explicit public fields, omit secrets.
-**Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
-**Tests and acceptance:** 201/200, 401/403/404/422; no arbitrary config fields. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
-**Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
-
-### F01-05 — Token integración y CLI
+- [ ] Verify adapter/toolchain/template license and reserve exact paths.
+- [ ] Implement protected web routes, native session auth and CSRF.
+- [ ] Implement dashboard and project list/detail/create/edit Inertia pages.
+- [ ] Reuse existing project Actions; do not duplicate business logic.
+- [ ] Verify two projects remain isolated and config updates increment revision.
+**UI baseline:** Reuse shadcn-admin layout/navigation, design tokens and compatible primitives; adapt pages to the installed Inertia integration. Keep UI accessible, responsive, consistent and limited to the F01 workflows. No charts, analytics, conversation screens, Evolution QR, MCP administration or F07 OAuth screens in F01.
+**Tests and acceptance:** Unauthenticated requests redirect to login; authenticated requests can navigate and perform project CRUD/config updates; logout invalidates session; CSRF is enforced; validation errors render correctly; no cross-project data leakage; no secret/hash appears in page props or HTML. Feature tests exercise actual web routes, Actions and isolated PostgreSQL. Run backend typecheck, build and Japa tests plus the verified frontend asset build. No live external calls.
+**Blockers:** incompatible adapter, unverified license, required unapproved dependency, unresolved session/CSRF behavior or any need for a separate frontend service; stop and escalate. **Checkpoint:** pending; record exact versions, sources, commands, exit codes and test counts in HISTORY.
+ 
+### F01-05 — Token de integración, administración web y CLI
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** Resolve token format/entropy/hash, expiry/rotation rules, CLI args, one-time response and middleware registration path; specify transaction and errors. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
+**Executability: BLOCKED.** Resolve token format/entropy/hash, expiry/rotation rules, CLI args, one-time response and middleware registration path; specify transaction and errors. The owner-approved dashboard must expose issue/rotate/revoke actions through authenticated web forms, not admin REST endpoints. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F01-04. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated only: project_tokens (see DATA_MODEL)`
 - `apps/backend/src/modules/projects/infrastructure/models/project_token.model.ts`
@@ -124,8 +108,7 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 - `apps/backend/src/modules/projects/application/actions/revoke_project_token.action.ts`
 - `apps/backend/src/modules/projects/application/dtos/revoke_project_token.dto.ts`
 - `apps/backend/tests/unit/projects/revoke_project_token.action.spec.ts`
-- `apps/backend/app/controllers/project_tokens.controller.ts`
-- `apps/backend/app/transformers/project_tokens.resource.ts`
+- `apps/backend/app/controllers/project_tokens.controller.ts` only if required for project-to-Gateway REST authentication; admin issue/rotate/revoke uses a web controller reserved under F01-04
 - `apps/backend/app/middleware/project_auth.middleware.ts`
 - `apps/backend/commands/create_project.ts`
 - `apps/backend/start/routes.ts`
@@ -134,12 +117,12 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 **Ordered implementation steps (substeps, not independent task acceptance):**
 - [ ] Run actual approved project CLI via docker compose exec backend node ace <verified command>; verify REST from independent Compose fixture using backend network alias ai-gateway.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** Issue high entropy token once, store hash; atomic rotate/revoke; POST/DELETE /projects/:id/token; derive trusted project from Bearer; CLI uses same Actions.
+**Technical contract:** Issue high-entropy token once and store only its hash; atomic rotate/revoke; administrator manages token from the authenticated dashboard (secret shown once, never retrievable later); CLI uses the same Actions. Project-to-Gateway REST middleware derives trusted project identity from Bearer token; no `project_id` trust from request input. Do not create administrative REST endpoints solely for dashboard token management.
 **Ordered contract integration:**
 - [ ] Implement or verify: Issue high entropy token once, store hash.
 - [ ] Apply and verify: atomic rotate/revoke.
-- [ ] Apply and verify: POST/DELETE /projects/:id/token.
-- [ ] Apply and verify: derive trusted project from Bearer.
+- [ ] Apply and verify: authenticated dashboard issue/rotate/revoke actions; no admin CRUD REST endpoints.
+- [ ] Apply and verify: derive trusted project from Bearer on project integration REST routes.
 - [ ] Apply and verify: CLI uses same Actions.
 **Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. REPOSITORY: concrete Lucid methods, explicit mapping, trusted project scope, shared transaction; isolated PG constraint/rollback tests. CONTROLLER: authorize route, validate DTO, invoke one Action, serialize via listed Resource; Feature invalid/unauthorized/success. MODEL: native Lucid mapping of DATA_MODEL columns/relations; no use-case logic. RESOURCE: native transformer, explicit public fields, omit secrets. MIDDLEWARE: trusted authentication context and rejection before controller; no business logic.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
