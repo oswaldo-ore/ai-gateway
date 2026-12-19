@@ -19,3 +19,6 @@ For the MVP, inject concrete repositories (including search repositories) direct
 ## MVP model and naming standard
 MVP target: use snake_case functional names with dot artifact suffixes (`create_project.action.ts`, `project.dto.ts`, `project.model.ts`, `project.repository.ts`, `projects.controller.ts`, `update_project.request.ts`, `project.resource.ts`, `process_message.job.ts`). Classes use PascalCase with artifact suffix except Lucid models (`Project`). Models are the persistent entities; no parallel Entity classes or entity mappers. Place models in `apps/backend/src/modules/{module}/infrastructure/models`. Domain is optional for actual pure business rules. Requests are native Vine validators; Resources are native Adonis Transformers, not custom wrappers. Preserve framework-reserved files. Inject concrete same-module repositories; no repository contracts or dedicated bindings. The shared abstract SearchRepository remains.
 See the architecture NAMING_CONVENTIONS.md compatibility gate before feature adoption.
+
+## Mandatory compatibility checkpoint
+Follow the Agent execution gate in [NAMING_CONVENTIONS](../../docs/backend/architecture/NAMING_CONVENTIONS.md). Do not mark compatibility or documentation consistency complete without evidence.

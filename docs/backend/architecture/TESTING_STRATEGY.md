@@ -37,3 +37,6 @@ Test DTO factories for meaningful normalization, invalid input and custom messag
 Test shared search behavior once: defaults, allowed filters/sorts, false/zero values, stable tie-breaking, paginated metadata, unpaginated overflow (no truncation), and scope isolation even with OR filters. Test resource-specific handlers and actual Lucid/PostgreSQL behavior in Feature coverage; Action Unit tests use fake concrete search repositories. Verify invalid criteria fail at DTO ingress and unsupported registrations fail closed. No extra suite.
 
 For Action Unit tests use typed structural doubles where compatible or native container swaps/mocks of concrete repositories. Restore swaps after each test; never introduce production repository contracts or unsafe casts solely for testing. Verify the installed mocking APIs.
+
+## Mandatory compatibility checkpoint
+Follow the Agent execution gate in [NAMING_CONVENTIONS](NAMING_CONVENTIONS.md). Do not mark compatibility or documentation consistency complete without evidence.
