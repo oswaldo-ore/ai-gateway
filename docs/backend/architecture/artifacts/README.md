@@ -5,6 +5,7 @@ Read Quick Contract and Naming Convention first; full rules when relevant. Archi
 - [DTO](application/DTO.md)
 - [CONTRACT](application/CONTRACT.md)
 - [REPOSITORY](infrastructure/REPOSITORY.md)
+- [SEARCH_REPOSITORY](infrastructure/SEARCH_REPOSITORY.md)
 - [MODEL](infrastructure/MODEL.md)
 - [ADAPTER](infrastructure/ADAPTER.md)
 - [CLIENT](infrastructure/CLIENT.md)

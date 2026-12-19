@@ -59,3 +59,6 @@ const account = await ChannelAccount.create({ projectId: dto.projectId, provider
 Illustrative query fragments. Use Lucid and parameterized query builder; raw SQL requires documented justification and parameter binding.
 
 Repository methods implement concrete typed contracts with explicit input and output types; no any or unknown placeholders or unsafe casts.
+
+## Search separation
+Keep create/update/delete and direct identity lookup in the ordinary repository. Filtered listing, sorting and optional pagination belong to a dedicated [SEARCH_REPOSITORY](SEARCH_REPOSITORY.md), not a generic CRUD base. Both use explicit contracts and preserve trusted scope.

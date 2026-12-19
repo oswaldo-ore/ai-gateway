@@ -12,14 +12,20 @@ apps/backend/
   app/models/project.ts
   app/transformers/project_transformer.ts
   providers/projects_provider.ts
+  src/shared/application/dtos/build.ts
+  src/shared/application/dtos/dto_of.ts
+  src/shared/application/dtos/search_result_dto.ts
+  src/shared/infrastructure/repositories/search_repository.ts
   src/modules/projects/
     application/actions/create_project_action.ts
     application/dtos/create_project_dto.ts
     application/dtos/project_dto.ts
-  src/shared/application/dtos/build.ts
-  src/shared/application/dtos/dto_of.ts
     application/contracts/project_repository_contract.ts
     infrastructure/repositories/project_repository.ts
+    application/actions/search_projects_action.ts
+    application/dtos/search_projects_dto.ts
+    application/contracts/project_search_repository_contract.ts
+    infrastructure/repositories/project_search_repository.ts
     public-api.ts
   tests/unit/projects/create_project_action.spec.ts
   tests/feature/projects/create_project.spec.ts

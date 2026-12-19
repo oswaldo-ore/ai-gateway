@@ -13,3 +13,6 @@ One Action per cohesive use case. Compose independent Actions only when they hav
 
 ## Validation boundaries
 Application owns VineJS input schemas declared inline in input DTOs; Domain remains library-free. Presentation validates transport-specific data only; do not duplicate application rules. DTO factories execute application schemas once before Actions. All ingress paths construct validated DTO values; Actions retain authorization and business invariants.
+
+## Search boundary
+Dedicated search repositories implement read/search contracts; shared abstract SearchRepository coordinates registered filters, sorts, scope and Lucid pagination. Application owns validated search criteria and neutral results. See [SEARCH_REPOSITORY](artifacts/infrastructure/SEARCH_REPOSITORY.md). No generic CRUD base repository.

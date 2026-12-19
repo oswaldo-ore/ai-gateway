@@ -44,3 +44,6 @@ export type ProjectDto = Readonly<{ id: number; name: string }>
 ## Naming Convention
 
 One DTO per snake_case file; PascalCase exported DTO value and type; camelCase fields. No inline DTO declarations in Actions, Controllers, Jobs or repositories. See [APPLICATION_VALIDATOR](APPLICATION_VALIDATOR.md).
+
+## Search input DTOs
+Use the proposed Build.searchDto({ validator, sorts, messages }) specialization for resource-specific filters and shared pagination validation. See [SEARCH_REPOSITORY](../infrastructure/SEARCH_REPOSITORY.md) for its input/output contract and compatibility gate. Do not repeat common pagination rules.

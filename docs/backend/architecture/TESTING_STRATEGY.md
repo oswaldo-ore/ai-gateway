@@ -32,3 +32,6 @@ Test each extracted Action independently using fake ports. Test the coordinator 
 
 ## Validation coverage
 Test DTO factories for meaningful normalization, invalid input and custom messages in focused Unit or Feature coverage. Action tests use validated DTO values and cover business behavior. Feature tests verify observable rejection and absence of side effects; do not duplicate every schema assertion. No mandatory standalone tests for trivial output DTOs.
+
+## Search coverage
+Test shared search behavior once: defaults, allowed filters/sorts, false/zero values, stable tie-breaking, paginated metadata, unpaginated overflow (no truncation), and scope isolation even with OR filters. Test resource-specific handlers and actual Lucid/PostgreSQL behavior in Feature coverage; Action Unit tests use fake search contracts. Verify invalid criteria fail at DTO ingress and unsupported registrations fail closed. No extra suite.
