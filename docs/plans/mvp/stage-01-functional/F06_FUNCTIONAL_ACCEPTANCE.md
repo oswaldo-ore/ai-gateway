@@ -16,7 +16,7 @@ Primera prueba real controlada. Initial state: previous phase F05 accepted. Prer
 - [ ] Verify two projects with distinct instructions/tools, dynamic discovery after tool add/remove, two senders and memory after restart.
 - [ ] Exercise multi-webhook expense fixture: 50 Bs → missing category → lookup approval → create approval → register approval; repeat equivalent inventory fixture.
 - [ ] Verify no repeated valid data request, no fabricated success, independent approvals, modified args invalidate, protected blocked, injected instructions cannot bypass, no secrets in memory, uncertain no replay.
-- [ ] Verify build, compose startup, health, PostgreSQL, migrations, CLI, independent REST, signed webhook, authorized internal MCP, fake Gemini, memory persistence after recreation, secret-free image, no fixed IP/local paths and tenant isolation; record evidence per item.
+- [ ] Verify build, compose startup, health, PostgreSQL, migrations, CLI, independent REST, Evolution webhook using the authentication mechanism confirmed in F02-01, authorized internal MCP, fake Gemini, memory persistence after recreation, secret-free image, no fixed IP/local paths and tenant isolation; record evidence per item.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
 **Technical contract:** Fake Evolution/Gemini/MCP: create two projects, QR, text, discover, approve, cancel, protected blocked, duplicate, cross-project denied; run full backend tests.
 **Ordered contract integration:**
