@@ -11,12 +11,11 @@ Security audit and bounded corrections. Initial state: previous phase accepted; 
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** REUSE — existing audit skill and ingress contracts. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
-- [ ] Trace REST, CLI, webhook, job, MCP, callback and frontend
-- [ ] matrix only findings with exact standard and correction
-- [ ] classify severity.
-- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
 **Technical contract:** Trace REST, CLI, webhook, job, MCP, callback and frontend; matrix only findings with exact standard and correction; classify severity.
+**Ordered contract integration:**
+- [ ] Implement or verify: Trace REST, CLI, webhook, job, MCP, callback and frontend.
+- [ ] Apply and verify: matrix only findings with exact standard and correction.
+- [ ] Apply and verify: classify severity.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** No fixes until findings and reservations approved. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
@@ -29,13 +28,12 @@ Security audit and bounded corrections. Initial state: previous phase accepted; 
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** RESEARCH — native encryption and transport controls; custom SSRF only for gaps. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
-- [ ] Verify DNS pinning, redirect denial, private address policy, TLS, encryption/key rotation, redaction and request caps
-- [ ] apply approved findings.
-- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
 - [ ] Verify network isolation, no DB published port, destination allowlist/pinning and image secret scan; do not disable SSRF for Docker.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract: Verify DNS pinning, redirect denial, private address policy, TLS, encryption/key rotation, redaction and request caps; apply approved findings.
+**Technical contract:** Verify DNS pinning, redirect denial, private address policy, TLS, encryption/key rotation, redaction and request caps; apply approved findings.
+**Ordered contract integration:**
+- [ ] Implement or verify: Verify DNS pinning, redirect denial, private address policy, TLS, encryption/key rotation, redaction and request caps.
+- [ ] Apply and verify: apply approved findings.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Rebinding, redirect, secret leakage tests pass. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
@@ -48,12 +46,11 @@ Security audit and bounded corrections. Initial state: previous phase accepted; 
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** RESEARCH — official limiter compatibility; existing Gateway authorization. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
-- [ ] Approve rate limits, message/tool bounds and retention
-- [ ] revalidate schema/config/session at claim
-- [ ] reject stale approval.
-- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
 **Technical contract:** Approve rate limits, message/tool bounds and retention; revalidate schema/config/session at claim; reject stale approval.
+**Ordered contract integration:**
+- [ ] Implement or verify: Approve rate limits, message/tool bounds and retention.
+- [ ] Apply and verify: revalidate schema/config/session at claim.
+- [ ] Apply and verify: reject stale approval.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** 429 where justified; stale schema no call; negative cases. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.

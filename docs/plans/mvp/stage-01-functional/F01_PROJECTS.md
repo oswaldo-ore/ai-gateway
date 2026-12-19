@@ -14,13 +14,12 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** REUSE — starter admin auth; verify auth 10.1.1 guard and Ace bootstrap. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
-- [ ] Reuse native users/tokens
-- [ ] disable public signup
-- [ ] CLI creates admin via native hashing
-- [ ] verify login/logout and authorization.
-- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
 **Technical contract:** Reuse native users/tokens; disable public signup; CLI creates admin via native hashing; verify login/logout and authorization.
+**Ordered contract integration:**
+- [ ] Implement or verify: Reuse native users/tokens.
+- [ ] Apply and verify: disable public signup.
+- [ ] Apply and verify: CLI creates admin via native hashing.
+- [ ] Apply and verify: verify login/logout and authorization.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Anonymous signup cannot grant admin; invalid token 401. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -35,12 +34,12 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** RESEARCH — Vine 4.4.0 compile/inference and Lucid pagination; retain approved DTO/Search contracts. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
-- [ ] Verify DTO and SEARCH_REPOSITORY gates
-- [ ] implement only shared behavior needed for projects
-- [ ] test distinct brands, normalization, custom messages, scope, stable order, overflow.
-- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
 **Technical contract:** Verify DTO and SEARCH_REPOSITORY gates; implement only shared behavior needed for projects; test distinct brands, normalization, custom messages, scope, stable order, overflow.
+**Ordered contract integration:**
+- [ ] Implement or verify: Verify DTO and SEARCH_REPOSITORY gates.
+- [ ] Apply and verify: implement only shared behavior needed for projects.
+- [ ] Apply and verify: test distinct brands, normalization, custom messages, scope, stable order, overflow.
+**Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. REPOSITORY: concrete Lucid methods, explicit mapping, trusted project scope, shared transaction; isolated PG constraint/rollback tests.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** No unsafe casts; no feature adoption before proof. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -56,15 +55,15 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** RESEARCH — Lucid schema, constraints and transactions. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
-- [ ] Create migrations from DATA_MODEL
-- [ ] implement native models and concrete repositories
-- [ ] atomic create project/config
-- [ ] config revision.
-- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
 - [ ] Run project migrations and persistence Feature tests against container PostgreSQL; recreate backend and verify project/config rows.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract: Create migrations from DATA_MODEL; implement native models and concrete repositories; atomic create project/config; config revision.
+**Technical contract:** Create migrations from DATA_MODEL; implement native models and concrete repositories; atomic create project/config; config revision.
+**Ordered contract integration:**
+- [ ] Implement or verify: Create migrations from DATA_MODEL.
+- [ ] Apply and verify: implement native models and concrete repositories.
+- [ ] Apply and verify: atomic create project/config.
+- [ ] Apply and verify: config revision.
+**Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** REPOSITORY: concrete Lucid methods, explicit mapping, trusted project scope, shared transaction; isolated PG constraint/rollback tests. MODEL: native Lucid mapping of DATA_MODEL columns/relations; no use-case logic.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Rollback on partial failure; unique config; no delete. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -93,17 +92,17 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** RESEARCH — native router, Vine, transformers, exception handler and concrete DI. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
-- [ ] POST/GET /api/v1/projects
-- [ ] GET/PATCH /projects/:id
-- [ ] PUT /projects/:id/config
-- [ ] validated name, isActive, agentName,instructions,model,loginUrl
-- [ ] return redacted ProjectDto
-- [ ] list stable search.
 - [ ] Reuse project_configs agentName, instructions, model and revision; MCP association is project-scoped, not a second config field.
 - [ ] Validate bounded instructions and supported model; update revision atomically; test two independent project configurations and redacted output.
-- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
 **Technical contract:** POST/GET /api/v1/projects; GET/PATCH /projects/:id; PUT /projects/:id/config; validated name, isActive, agentName,instructions,model,loginUrl; return redacted ProjectDto; list stable search.
+**Ordered contract integration:**
+- [ ] Implement or verify: POST/GET /api/v1/projects.
+- [ ] Apply and verify: GET/PATCH /projects/:id.
+- [ ] Apply and verify: PUT /projects/:id/config.
+- [ ] Apply and verify: validated name, isActive, agentName,instructions,model,loginUrl.
+- [ ] Apply and verify: return redacted ProjectDto.
+- [ ] Apply and verify: list stable search.
+**Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. CONTROLLER: authorize route, validate DTO, invoke one Action, serialize via listed Resource; Feature invalid/unauthorized/success. RESOURCE: native transformer, explicit public fields, omit secrets.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** 201/200, 401/403/404/422; no arbitrary config fields. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -128,16 +127,16 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** RESEARCH — auth token provider and Ace; project token semantics separate from admin identity. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
-- [ ] Issue high entropy token once, store hash
-- [ ] atomic rotate/revoke
-- [ ] POST/DELETE /projects/:id/token
-- [ ] derive trusted project from Bearer
-- [ ] CLI uses same Actions.
-- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
 - [ ] Run actual approved project CLI via docker compose exec backend node ace <verified command>; verify REST from independent Compose fixture using backend network alias ai-gateway.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract: Issue high entropy token once, store hash; atomic rotate/revoke; POST/DELETE /projects/:id/token; derive trusted project from Bearer; CLI uses same Actions.
+**Technical contract:** Issue high entropy token once, store hash; atomic rotate/revoke; POST/DELETE /projects/:id/token; derive trusted project from Bearer; CLI uses same Actions.
+**Ordered contract integration:**
+- [ ] Implement or verify: Issue high entropy token once, store hash.
+- [ ] Apply and verify: atomic rotate/revoke.
+- [ ] Apply and verify: POST/DELETE /projects/:id/token.
+- [ ] Apply and verify: derive trusted project from Bearer.
+- [ ] Apply and verify: CLI uses same Actions.
+**Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. REPOSITORY: concrete Lucid methods, explicit mapping, trusted project scope, shared transaction; isolated PG constraint/rollback tests. CONTROLLER: authorize route, validate DTO, invoke one Action, serialize via listed Resource; Feature invalid/unauthorized/success. MODEL: native Lucid mapping of DATA_MODEL columns/relations; no use-case logic. RESOURCE: native transformer, explicit public fields, omit secrets. MIDDLEWARE: trusted authentication context and rejection before controller; no business logic.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** 401 invalid, 403 inactive, 404 cross-project; no token in logs. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.

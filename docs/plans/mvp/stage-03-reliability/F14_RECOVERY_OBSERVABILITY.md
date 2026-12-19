@@ -15,12 +15,12 @@ Restart recovery and operations guide. Initial state: previous phase accepted; p
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** RESEARCH — selected native scheduler/recovery APIs. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
-- [ ] Use selected native scheduler
-- [ ] recover accepted messages, pending delivery and approval
-- [ ] bounded retries only for proven safe cases.
-- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
 **Technical contract:** Use selected native scheduler; recover accepted messages, pending delivery and approval; bounded retries only for proven safe cases.
+**Ordered contract integration:**
+- [ ] Implement or verify: Use selected native scheduler.
+- [ ] Apply and verify: recover accepted messages, pending delivery and approval.
+- [ ] Apply and verify: bounded retries only for proven safe cases.
+**Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. JOB: serialized IDs only, reconstruct DTO, one Action; duplicate delivery test; binding blocked by D02.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Crash at commit/dispatch/result boundaries; no lost messages. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
@@ -33,12 +33,11 @@ Restart recovery and operations guide. Initial state: previous phase accepted; p
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** RESEARCH — core logger and native scheduling; Mastra observability only if needed. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
-- [ ] Correlation/project IDs, redacted logs, counts for failures/lag/uncertain
-- [ ] expire eligible challenges/sessions/approvals
-- [ ] retention D10.
-- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
 **Technical contract:** Correlation/project IDs, redacted logs, counts for failures/lag/uncertain; expire eligible challenges/sessions/approvals; retention D10.
+**Ordered contract integration:**
+- [ ] Implement or verify: Correlation/project IDs, redacted logs, counts for failures/lag/uncertain.
+- [ ] Apply and verify: expire eligible challenges/sessions/approvals.
+- [ ] Apply and verify: retention D10.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** No secrets or raw prompts; uncertain not expired as failed. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
@@ -50,13 +49,12 @@ Restart recovery and operations guide. Initial state: previous phase accepted; p
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** REUSE — existing operational commands and migration tooling. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
-- [ ] Document start/stop, migration status, backup/restore, recovery, rotation and manual reconciliation
-- [ ] verify isolated restart.
-- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
 - [ ] Document actual Compose build/up/exec/migration/status/logs/recreate/backup/restore commands; verify disposable restore, never delete persistent volume by default.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract: Document start/stop, migration status, backup/restore, recovery, rotation and manual reconciliation; verify isolated restart.
+**Technical contract:** Document start/stop, migration status, backup/restore, recovery, rotation and manual reconciliation; verify isolated restart.
+**Ordered contract integration:**
+- [ ] Implement or verify: Document start/stop, migration status, backup/restore, recovery, rotation and manual reconciliation.
+- [ ] Apply and verify: verify isolated restart.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Runbook reproducible; no production deploy. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.

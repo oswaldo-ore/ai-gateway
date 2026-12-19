@@ -32,3 +32,6 @@ Order: native framework capability; compatible official package; existing reposi
 
 ## Docker execution baseline
 F00-02 delivers root Dockerfile, compose.yaml, .dockerignore and runtime env contract; F06 accepts the full Docker vertical slice. Backend + PostgreSQL only initially; external Evolution/MCP projects retain independent Compose. D13 defines network, persistence, commands and security. All subsequent phases preserve Compose compatibility; worker/frontend only when their phase requires them. No new task IDs; F00-02 is serial and owns deployment files.
+
+## Audit correction execution rule
+D02/D05/D06/D13 closure table in DECISIONS is authoritative for dependencies. Read each task's technical contract and ordered integration together; generic preparation/reporting belongs to this execution contract, not repeated checkboxes. Artifact Quick Contracts remain normative. Before dispatch resolve exact typed signatures/fields from listed DTOs, DATA_MODEL and approved protocol evidence; missing signatures block rather than authorize invention. Docker remains mandatory F00–F06.
