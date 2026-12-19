@@ -63,7 +63,7 @@ The reference requests are not treated as a verified contract for the deployed E
 - [ ] Missing configuration logs the unavailable condition and returns a controlled provider-unavailable response.
 - [ ] Validate the URL format as an absolute `http:` or `https:` URL with a hostname; reject malformed/relative/unsupported-protocol values.
 - [ ] Do not require HTTPS or perform DNS, IP, reachability, TLS, or SSRF preflight checks; send the request after syntax validation.
-- [ ] Configure each created Evolution instance with the same Gateway callback URL and only the verified F02 event subscriptions; use one shared callback route (`webhook_by_events: false`) and disable base64 payloads for text-only F02.
+- [ ] Provide the verified per-instance webhook configuration request in the Evolution client; the actual instance-specific configuration call occurs in F02-03 after the instance is created.
 **Tests and acceptance:** valid absolute HTTP and HTTPS URLs are accepted; malformed, relative, missing-host and unsupported-protocol values are rejected before HTTP; a syntactically valid but unreachable hostname proceeds to the HTTP client and its network failure is mapped to a controlled provider error; missing URL/key makes no HTTP call; provider error responses are surfaced as controlled integration errors. No live Evolution call without explicit owner authorization.
 **Excluded:** database settings, provider registry, admin settings routes, HTTPS-only enforcement, DNS/IP/reachability preflight, SSRF destination policy for this operator-configured Evolution URL, Telegram, interactive buttons, and unrelated transport abstractions.
 **Checkpoint:** pending; record exact files, commands/exit/counts, review and next task in HISTORY.
@@ -87,7 +87,7 @@ The reference requests are not treated as a verified contract for the deployed E
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** CUSTOM — project-scoped provisioning via Evolution client; Lucid constraints; no provider engine. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-**Technical contract:** use `POST /api/v1/whatsapp/accounts` to provision an account and `GET /api/v1/whatsapp/accounts/:accountId` to retrieve it. Do not accept a project ID/key or provider instance name from the consumer. Require the F01-05 `PROJECT_TOKEN`; derive the project from the authenticated principal. Gateway generates and stores the Evolution instance name, then asks Evolution to create that instance. Store the Gateway-generated instance name and use it for subsequent Evolution requests; do not require a separate remote instance ID unless F02-01 proves it is necessary. Do not accept a consumer-supplied phone number as the connected WhatsApp identity; `phone_e164` remains null until the connected account number is confirmed from Evolution.
+**Technical contract:** use `POST /api/v1/whatsapp/accounts` to provision an account and `GET /api/v1/whatsapp/accounts/:accountId` to retrieve it. Do not accept a project ID/key or provider instance name from the consumer. Require the F01-05 `PROJECT_TOKEN`; derive the project from the authenticated principal. Gateway generates and stores the Evolution instance name, then asks Evolution to create that instance. After successful instance creation, configure that instance's webhook to the shared Gateway callback URL using the verified F02-01 endpoint and payload. Use one callback URL with `webhook_by_events: false`, `webhook_base64: false`, and only the F02 event allowlist confirmed by F02-01. If webhook configuration fails, do not report the account as fully provisioned/ready; preserve a recoverable provisioning state and return a controlled failure so setup can be retried without creating a second instance. Store the Gateway-generated instance name and use it for subsequent Evolution requests; do not require a separate remote instance ID unless F02-01 proves it is necessary. Do not accept a consumer-supplied phone number as the connected WhatsApp identity; `phone_e164` remains null until the connected account number is confirmed from Evolution.
 **Ordered contract integration:**
 - [ ] Implement or verify: POST /api/v1/whatsapp/accounts and GET /api/v1/whatsapp/accounts/:accountId using the authenticated PROJECT_TOKEN principal; no project selector.
 - [ ] Apply and verify: remove project_id/project_key selectors from path, query and body; tenant comes only from the authenticated principal.
@@ -95,6 +95,8 @@ The reference requests are not treated as a verified contract for the deployed E
 - [ ] Apply and verify: send the verified create-instance request to Evolution.
 - [ ] Apply and verify: store the provider instance reference returned by Evolution when provided.
 - [ ] Apply and verify: handle Evolution's create response; use the optional instance lookup only if F02-01 confirms it is needed to avoid duplicate instance creation.
+- [ ] Apply and verify: configure the instance webhook after creation using the verified callback URL, event allowlist, `webhook_by_events: false`, and `webhook_base64: false`.
+- [ ] Apply and verify: if webhook setup fails, preserve the created instance binding and a recoverable non-ready state; retry webhook setup without creating a duplicate Evolution instance.
 **Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. REPOSITORY: concrete Lucid methods, explicit mapping, trusted project scope, shared transaction; isolated PG constraint/rollback tests. CONTROLLER: authorize route, validate DTO, invoke one Action, serialize via listed Resource; Feature invalid/unauthorized/success. MODEL: native Lucid mapping of DATA_MODEL columns/relations; no use-case logic. RESOURCE: native transformer, explicit public fields, omit secrets.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** one account per project; Gateway-generated instance name is persisted and reused for subsequent QR, status, disconnect, reconnect, and messaging requests. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
@@ -139,7 +141,7 @@ The reference requests are not treated as a verified contract for the deployed E
 
 ### F02-05 — Identity and durable inbound event acceptance
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED until F02-01 confirms webhook event names and payload fields.** D02 selected pg-boss 12.43.0 for durable inbound-message scheduling. Connection events must update the owning WhatsApp account state in Gateway when the webhook is received.
+**Executability: BLOCKED until F02-01 confirms webhook event names, payload fields, authentication and retry behavior.** D02 selected pg-boss 12.43.0 for durable inbound-message scheduling. The webhook receiver is a single ingress point; the event dispatcher delegates each supported event to a focused Action.
 **Depends on:** F02-04. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated only: channel_identities/conversations/messages (see DATA_MODEL)`
 - `apps/backend/src/modules/messaging/infrastructure/models/channel_identity.model.ts`
@@ -150,8 +152,17 @@ The reference requests are not treated as a verified contract for the deployed E
 - `apps/backend/src/modules/messaging/infrastructure/repositories/message.repository.ts`
 - `apps/backend/src/modules/channels/infrastructure/models/whatsapp_account.model.ts`
 - `apps/backend/src/modules/channels/infrastructure/repositories/whatsapp_account.repository.ts`
-- `apps/backend/src/modules/messaging/application/actions/receive_webhook.action.ts`
+- `apps/backend/src/modules/messaging/application/actions/receive_webhook.action.ts` (event ingress and dispatch only)
 - `apps/backend/src/modules/messaging/application/dtos/receive_webhook.dto.ts`
+- `apps/backend/src/modules/channels/application/actions/update_whatsapp_connection.action.ts`
+- `apps/backend/src/modules/channels/application/dtos/update_whatsapp_connection.dto.ts`
+- `apps/backend/tests/unit/channels/update_whatsapp_connection.action.spec.ts`
+- `apps/backend/src/modules/messaging/application/actions/receive_whatsapp_message.action.ts`
+- `apps/backend/src/modules/messaging/application/dtos/receive_whatsapp_message.dto.ts`
+- `apps/backend/tests/unit/messaging/receive_whatsapp_message.action.spec.ts`
+- `apps/backend/src/modules/messaging/application/actions/update_whatsapp_message_status.action.ts`
+- `apps/backend/src/modules/messaging/application/dtos/update_whatsapp_message_status.dto.ts`
+- `apps/backend/tests/unit/messaging/update_whatsapp_message_status.action.spec.ts`
 - `apps/backend/tests/unit/messaging/receive_webhook.action.spec.ts`
 - `apps/backend/app/controllers/evolution_webhooks.controller.ts`
 - `apps/backend/app/transformers/evolution_webhooks.resource.ts`
