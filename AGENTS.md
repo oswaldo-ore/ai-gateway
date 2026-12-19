@@ -1,0 +1,28 @@
+# Agent instructions
+Read [backend standards](docs/backend/README.md). Read relevant Quick Contract and Naming Convention first, then examples and detailed rules. Architecture is authoritative; plans authorize scope, not exceptions. Stop on conflicts. Inspect existing code; no speculative abstractions, empty directories or connected-project business logic. Synthetic fixtures, no secrets or unexpected external calls. At most two independent workers; escalate after three failed attempts. Orchestrator validates evidence and ticks accepted tasks; resume from checkpoints. No remote writes or deployment without authorization. Frontend is not implemented; defer frontend documentation and framework selection.
+
+## Action acceptance
+Before accepting application changes, read docs/backend/architecture/artifacts/application/ACTION.md. Enforce one cohesive use case per Action, one public execute(), meaningful decomposition, no generic complexity dumping or circular dependencies. Review execute() over 40 lines and Actions over 100; require justification or decomposition over 200. Verify security, transaction and idempotency boundaries remain intact.
+
+## Test acceptance
+Use Unit and Feature (Japa) suites. Every new Action requires dedicated Unit coverage of happy path and relevant edge cases; every new feature requires meaningful Feature coverage. Do not generate tests for minor behavior-preserving changes or trivial artifacts already covered. Run relevant existing tests. Follow docs/backend/architecture/TESTING_STRATEGY.md; reject redundant or meaningless tests.
+
+Mandatory file boundaries: one independent artifact per file. Controllers group related endpoints, one principal Action per method. DTOs, HTTP validators, contracts and Actions remain separate; the application schema and messages belong inside their input DTO declaration. Do not duplicate validation rules; application schemas own use-case input, HTTP validators only transport-specific needs. Review examples against these rules.
+
+Mandatory typing gate: all Actions and application contracts use concrete explicitly typed inputs and outputs. Reject execute(input: unknown), any, object, generic untyped dictionaries and unsafe DTO casts. Raw external values may be unknown only at ingress and the DTO.from() validation boundary. Structured Action inputs use the proposed Build.dto({ validator, messages }) factory and DtoOf type, subject to the compatibility gate in DTO.md. DTO.from() executes its schema once; no repeated Action validation or custom HTTP wrappers. Review examples and implementation against this rule.
+
+## Search acceptance
+For filtered/list searches use the dedicated SearchRepository pattern in docs/backend/architecture/artifacts/infrastructure/SEARCH_REPOSITORY.md. Verify registered filters/sorts, stable ordering, trusted scope, bounded unpaginated results and typed neutral outputs. Build.searchDto is subject to the compatibility gate.
+
+## Native framework utilities
+Prefer native AdonisJS and Lucid mechanisms over custom wrappers. Use @inject() for automatic concrete dependency resolution; module Providers bind abstract contracts and special dependencies only. Do not register every Action manually. Preserve Application boundaries and framework-free Domain. See DEPENDENCY_INJECTION.md.
+
+## MVP repository policy
+For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; no direct Lucid/model access in Actions. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain appropriate for real substitution boundaries.
+
+## MVP model and naming standard
+Follow the canonical naming, model location and Request/Resource rules in NAMING_CONVENTIONS.md. No parallel persistent entities or repository contracts.
+See the architecture NAMING_CONVENTIONS.md compatibility gate before feature adoption.
+
+## Mandatory compatibility checkpoint
+Follow the Agent execution gate in [NAMING_CONVENTIONS](docs/backend/architecture/NAMING_CONVENTIONS.md). Do not mark compatibility or documentation consistency complete without evidence.

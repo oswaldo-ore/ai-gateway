@@ -1,0 +1,52 @@
+# DTO
+
+## Quick Contract
+- Location: `apps/backend/src/modules/{module}/application/dtos`.
+- Naming: `create_project.dto.ts` / `CreateProjectDto`.
+- Responsibility: intermediate typed, validated use-case data; the validator is the source of truth for fields, normalization and messages.
+
+## Proposed standard — compatibility gate pending
+
+```ts
+export const CreateProjectDto = Build.dto({
+  validator: {
+    name: vine.string().trim().minLength(3).maxLength(100),
+    description: vine.string().optional(),
+  },
+  messages: {
+    'name.required': 'El nombre es obligatorio.',
+    'name.minLength': 'El nombre es demasiado corto.',
+    'name.maxLength': 'El nombre es demasiado largo.',
+  },
+})
+
+export type CreateProjectDto = DtoOf<typeof CreateProjectDto>
+```
+
+Import VineJS and the shared Build and DtoOf utilities using verified project paths. Build.dto compiles the schema once, configures its messages and exposes async from(). Each from call validates once and returns normalized, shallow-readonly data with direct properties (dto.name), not a class instance. DtoOf infers the output. Do not duplicate fields or use a separate validator file for this input DTO. Raw unknown is allowed at from and external ingress only; Action and repository inputs remain concrete. Do not use Partial of output as a substitute for raw input or assume InferInput exists. A private symbol brand must reject accidental raw literal assignment; it is not a security boundary. Explicitly map fields for persistence and serialization; reconstruct serialized data at ingress. Keep trusted identity separate. No unsafe casts, HTTP, ORM or provider SDK dependencies.
+
+## Validation rules
+The inline VineJS schema is the primary source of fields, inferred types, normalization and custom messages. Build owns schema compilation and validation once per from() call. Reuse the same DTO at HTTP, MCP and Job ingress. Keep HTTP context, database access, authorization, business invariants and provider SDKs out of schemas; Domain remains library-free. HTTP-only validators remain optional independent presentation artifacts. Test meaningful normalization, rejection and custom messages without duplicating assertions.
+
+## Shared utilities
+
+Proposed locations: `apps/backend/src/shared/application/dtos/build.ts` and `dto_of.ts`. Do not introduce an alias until verified/configured. Build is limited to DTO construction, not a generic application service.
+
+## Compatibility gate
+
+Before adopting this standard in feature code, implement a small isolated proof of concept using the repository's locked VineJS and TypeScript versions. Verify schema inference (required/optional fields and normalization), custom messages, exactly one validation per from, direct readonly properties, compile-time rejection of raw literals, native request.all() compatibility, HTTP validation errors and Tuyau inference. Verify distinct DTO contracts where shapes coincide. Run typecheck and focused tests; record evidence. Until this passes, this is an approved design, not a verified implementation. Do not invent library APIs or silently weaken typing to make compilation pass.
+
+## Output DTOs
+
+Output/internal result DTOs may remain explicit readonly type aliases in separate files.
+
+```ts
+export type ProjectDto = Readonly<{ id: number; name: string }>
+```
+
+## Naming Convention
+
+One DTO per `{functional_name}.dto.ts` file (snake_case functional name); PascalCase exported DTO value and type; camelCase fields. No inline DTO declarations in Actions, Controllers, Jobs or repositories.
+
+## Search input DTOs
+Use the proposed Build.searchDto({ validator, sorts, messages }) specialization for resource-specific filters and shared pagination validation. See [SEARCH_REPOSITORY](../infrastructure/SEARCH_REPOSITORY.md) for its input/output contract and compatibility gate. Do not repeat common pagination rules.
