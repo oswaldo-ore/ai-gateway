@@ -3,17 +3,18 @@
 ## Quick Contract
 - Responsibility: Adapt native HTTP context to one principal Action per application operation. Read route params, query and body as needed, build and validate structured input once with `DTO.from()`, and map the result to the HTTP response.
 - Boundaries: Protect routes before dispatch. Keep business rules, repository access and coordination, Lucid and transactions out of Controllers. Translate specific exceptions only when the HTTP contract requires it; otherwise let the standard Adonis exception handler handle them.
-- Location: apps/backend/app/controllers
-- Naming: projects.controller.ts / ProjectsController
+- Location: `apps/backend/app/controllers`.
+- Naming: `projects.controller.ts` / `ProjectsController`.
 
 ## Responsibility
 Group related HTTP endpoints by resource. Each method that performs an application operation delegates to one principal [Action](../application/ACTION.md). A method that only renders a page and performs no application operation does not need an Action.
 
 ## Location
-`apps/backend/app/controllers`
+`apps/backend/app/controllers`.
 
 ## Naming Convention
-projects.controller.ts / ProjectsController
+- File: `{plural_resource}.controller.ts` using snake_case.
+- Export: PascalCase plural resource name plus `Controller`.
 
 ## Dependencies
 Use native `HttpContext`, `Request` and `Response`, and constructor-inject Actions with `@inject()`. Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
@@ -40,18 +41,21 @@ import { CreateProjectDto } from '../../src/modules/projects/application/dtos/cr
 import { SearchProjectsAction } from '../../src/modules/projects/application/actions/search_projects.action.js'
 import { SearchProjectsDto } from '../../src/modules/projects/application/dtos/search_projects.dto.js'
 import ProjectResource from '#transformers/project.resource'
+
 @inject()
 export default class ProjectsController {
   constructor(
     private readonly createAction: CreateProjectAction,
     private readonly searchAction: SearchProjectsAction,
   ) {}
+
   async store(ctx: HttpContext) {
     const dto = await CreateProjectDto.from(ctx.request.body())
     const result = await this.createAction.execute(dto)
     ctx.response.status(201)
     return ctx.serialize(ProjectResource.transform(result))
   }
+
   async index(ctx: HttpContext) {
     const dto = await SearchProjectsDto.from(ctx.request.qs())
     const result = await this.searchAction.execute(dto)
@@ -70,7 +74,4 @@ return Project.create(request.all())
 ```
 
 ## Testing
-Cover authorized success, invalid input, unauthorized requests and any endpoint-specific exception mapping through Feature tests. See [TEST](../testing/TEST.md) for Japa examples. Verify installed APIs, HTTP validation error handling and Tuyau inference before implementation.
-
-## Naming rule
-Use camelCase for owned TypeScript data fields and API keys. Database tables and columns remain snake_case. Preserve external SDK/protocol keys and map explicitly. See [naming conventions](../../NAMING_CONVENTIONS.md).
+Cover authorized success, invalid input, unauthorized requests and endpoint-specific exception mapping through Feature tests. See [TEST](../testing/TEST.md) for Japa examples. Verify installed APIs, HTTP validation error handling and Tuyau inference before implementation.
