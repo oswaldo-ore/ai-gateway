@@ -55,6 +55,24 @@ Initial state: F02-06 accepted; F01 Projects dashboard available. Scope is only 
 
 A future task may connect to the configured endpoint, validate transport safety, discover tools and define OAuth/execution integration. It must reuse `projects.mcp_endpoint` as the sole configured resource and must not introduce a parallel `mcp_connections` table or standalone MCP administration module without explicit owner approval. This future task requires a separate reviewed scope and updated F04/F05/F07 dependencies before implementation.
 
+## F03-02 — MCP transport and automatic discovery (separate subtask; not part of the Project UI)
+
+- [ ] Accepted by orchestrator (PENDING; separate authorization required)
+
+**Executability: DEFERRED.** This task is the remaining MCP runtime integration after F03-01 stores the endpoint. It must be reviewed and explicitly authorized separately before implementation. It does not add an MCP dashboard module, table, model, settings screen or navigation entry.
+
+**Depends on:** F03-01 and the relevant F04/F05 native SDK evidence gates. **Allowed scope:** existing agent/orchestration integration and the smallest required MCP client adapter/actions; exact paths must be audited and reserved before dispatch.
+
+**Contract:**
+- Resolve the endpoint from the authenticated Project record; never accept an MCP URL from the project REST request or an untrusted caller.
+- Verify the exact locked Mastra/MCP client API and native HTTP transport safety, timeout and redirect behavior before making outbound calls. Retain native SSRF protections; do not add custom DNS pinning, proxy, custom IP routing or per-project allowlists without separate approval.
+- Connect and perform `initialize` + paginated `tools/list`; map only tool name, description, input schema and trusted protection classification. Unknown protection remains protected.
+- Refresh discovery for each new agent turn and immediately before confirmed execution. Do not persist a tool catalog.
+- Bind pending proposals to the exact configured MCP endpoint (endpoint fingerprint) so changing the Project URL invalidates stale approvals and cannot reuse a session for a different resource.
+- No MCP UI or separate endpoint management. No `tools/call`, OAuth, user sessions or approvals in this subtask; those remain F05/F07.
+
+**Acceptance:** native transport behavior is evidenced against an isolated fixture; discovery and pagination work; schema/protection mapping is correct; unknown protection remains protected; endpoint changes invalidate stale proposals/sessions; no tool catalog is persisted; no new MCP module/table/UI is introduced.
+
 ## Phase acceptance
 
 Orchestrator reviews the single task and relevant project regression using isolated fixtures. No live MCP endpoint calls without explicit owner authorization. Record exact commands, versions, results and limitations in HISTORY.
