@@ -1,3 +1,5 @@
+- 2026-12-19 — Owner approved moving the initial administrative dashboard into F01. D09 updated: AdonisJS + Inertia + React/TypeScript, shadcn-admin used only as a visual/component reference after license and compatibility verification. F01-04 now specifies authenticated Inertia project administration using existing Actions; no duplicate REST CRUD API for dashboard screens. F01-05 token management is through authenticated dashboard/CLI while project-to-Gateway integration remains Bearer PROJECT_TOKEN over REST. F11 is limited to later advanced operational screens. Updated AGENTS.md, REQUIREMENTS, README, FUNCTIONAL_FLOW, DECISIONS, F01 and F11 in one documentation commit; no implementation, dependencies or tests changed.
+
 # Execution history
 - Planning baseline: main 6e45f013f33d61a6942722796d06b01b1249ec0a. No implementation, migration, runtime test or E2E executed. User authorized documentation PR only. Next F00-01 after explicit execution authorization.
 - Per accepted task append date, ID, files, commands/exit/counts, review evidence, blockers/reservations, next action. Only orchestrator writes. Unchecked tasks remain pending.
