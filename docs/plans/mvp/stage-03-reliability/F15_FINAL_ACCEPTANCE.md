@@ -8,7 +8,14 @@ Full MVP acceptance. Initial state: previous phase accepted; prerequisite F14-03
 - [ ] Accepted by orchestrator (PENDING)
 **Depends on:** F14-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/audits/final.md`
-**Implementation and technical contract:** Run audit over tracked backend and approved frontend standards; only findings, coverage and unknowns; review actual diff and contracts.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Run audit over tracked backend and approved frontend standards
+- [ ] only findings, coverage and unknowns
+- [ ] review actual diff and contracts.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Run audit over tracked backend and approved frontend standards; only findings, coverage and unknowns; review actual diff and contracts.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Critical/medium findings resolved or explicitly approved exceptions. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
@@ -18,7 +25,14 @@ Full MVP acceptance. Initial state: previous phase accepted; prerequisite F14-03
 **Depends on:** F15-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `existing tests`
 - `docs/plans/mvp/stage-03-reliability/F15_FINAL_ACCEPTANCE.md`
-**Implementation and technical contract:** Run actual Unit/Feature, build/typecheck; verify all R01–R12, two projects, private audio, protected login, exact approvals, concurrency/recovery; no live calls.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Run actual Unit/Feature, build/typecheck
+- [ ] verify all R01–R12, two projects, private audio, protected login, exact approvals, concurrency/recovery
+- [ ] no live calls.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Run actual Unit/Feature, build/typecheck; verify all R01–R12, two projects, private audio, protected login, exact approvals, concurrency/recovery; no live calls.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Record counts/exit; no missing mandatory evidence. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
@@ -27,7 +41,13 @@ Full MVP acceptance. Initial state: previous phase accepted; prerequisite F14-03
 - [ ] Accepted by orchestrator (PENDING)
 **Depends on:** F15-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/stage-03-reliability/F15_FINAL_ACCEPTANCE.md`
-**Implementation and technical contract:** Prepare user manual real text/audio, login, MCP public/protected, QR, restart and frontend scenarios; record user results and unresolved risks.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Prepare user manual real text/audio, login, MCP public/protected, QR, restart and frontend scenarios
+- [ ] record user results and unresolved risks.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Prepare user manual real text/audio, login, MCP public/protected, QR, restart and frontend scenarios; record user results and unresolved risks.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** No final acceptance until user verifies or explicitly resolves blockers; no deployment. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.

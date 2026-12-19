@@ -8,7 +8,14 @@ Protected tools enabled only with verified user session. Initial state: previous
 - [ ] Accepted by orchestrator (PENDING)
 **Depends on:** F06-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
-**Implementation and technical contract:** Inspect Gateway/Dios Vivo latest branches and callback tests; settle link, PAT, issuer/subject, assertion and expiry; verify D07 with owner.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Inspect Gateway/Dios Vivo latest branches and callback tests
+- [ ] settle link, PAT, issuer/subject, assertion and expiry
+- [ ] verify D07 with owner.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Inspect Gateway/Dios Vivo latest branches and callback tests; settle link, PAT, issuer/subject, assertion and expiry; verify D07 with owner.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** No stale six-digit or legacy callback assumptions. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
@@ -22,7 +29,14 @@ Protected tools enabled only with verified user session. Initial state: previous
 - `apps/backend/src/modules/auth/application/actions/initiate_login.action.ts`
 - `apps/backend/src/modules/auth/application/dtos/initiate_login.dto.ts`
 - `apps/backend/tests/unit/auth/initiate_login.action.spec.ts`
-**Implementation and technical contract:** Generate high entropy single-use hash-bound challenge, trusted project/identity and expiry; send HTTPS login link outside AI context; no raw token logs.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Generate high entropy single-use hash-bound challenge, trusted project/identity and expiry
+- [ ] send HTTPS login link outside AI context
+- [ ] no raw token logs.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Generate high entropy single-use hash-bound challenge, trusted project/identity and expiry; send HTTPS login link outside AI context; no raw token logs.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Expired, wrong sender and duplicate challenges rejected. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
@@ -39,7 +53,16 @@ Protected tools enabled only with verified user session. Initial state: previous
 - `apps/backend/app/controllers/auth_callbacks.controller.ts`
 - `apps/backend/app/transformers/auth_callbacks.resource.ts`
 - `apps/backend/start/routes.ts`
-**Implementation and technical contract:** POST /api/v1/auth/callbacks with project bearer; exact body per D07; atomically consume challenge and store encrypted credential; exact retry idempotent; no user creation.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] POST /api/v1/auth/callbacks with project bearer
+- [ ] exact body per D07
+- [ ] atomically consume challenge and store encrypted credential
+- [ ] exact retry idempotent
+- [ ] no user creation.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** POST /api/v1/auth/callbacks with project bearer; exact body per D07; atomically consume challenge and store encrypted credential; exact retry idempotent; no user creation.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Wrong project 404, invalid 401/422, expired 410, conflicting replay 409; concurrent callback one session. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
@@ -59,7 +82,16 @@ Protected tools enabled only with verified user session. Initial state: previous
 - `apps/backend/src/modules/messaging/application/actions/process_message.action.ts`
 - `apps/backend/src/modules/messaging/application/dtos/process_message.dto.ts`
 - `apps/backend/tests/unit/messaging/process_message.action.spec.ts`
-**Implementation and technical contract:** Resolve session only for protected tool; verify expiry/revocation before call, propagate signed trusted actor per D07; login never confirms; resume with fresh approval.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Resolve session only for protected tool
+- [ ] verify expiry/revocation before call, propagate signed trusted actor per D07
+- [ ] login never confirms
+- [ ] resume with fresh approval.
+- [ ] Retain original objective and pending context during login; after callback recover context, rediscover tool, revalidate args/session and request fresh approval; login never authorizes execution.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Resolve session only for protected tool; verify expiry/revocation before call, propagate signed trusted actor per D07; login never confirms; resume with fresh approval.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Public tool no login; protected denied without session; expired confirmation invalid. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.

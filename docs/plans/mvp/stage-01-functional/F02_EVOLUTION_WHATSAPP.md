@@ -9,7 +9,13 @@ Conectar WhatsApp y recibir/enviar texto. Initial state: previous phase F01 acce
 **Depends on:** F01-05. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated fixture`
-**Implementation and technical contract:** Inspect actual deployed version/API docs for instance create/find, QR, state, webhook auth, sendText and media; record exact request/response and error mapping before implementation.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Inspect actual deployed version/API docs for instance create/find, QR, state, webhook auth, sendText and media
+- [ ] record exact request/response and error mapping before implementation.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Inspect actual deployed version/API docs for instance create/find, QR, state, webhook auth, sendText and media; record exact request/response and error mapping before implementation.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Unverified webhook authentication blocks external exposure. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -33,7 +39,17 @@ Conectar WhatsApp y recibir/enviar texto. Initial state: previous phase F01 acce
 - `apps/backend/app/transformers/evolution_settings.resource.ts`
 - `apps/backend/src/modules/channels/infrastructure/clients/evolution.client.ts`
 - `apps/backend/start/routes.ts`
-**Implementation and technical contract:** GET/PUT /api/v1/settings/evolution, POST /test; admin only; singleton; encrypted credentials; pinned destination, TLS, no redirects, timeout and response cap; fixture health check.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] GET/PUT /api/v1/settings/evolution, POST /test
+- [ ] admin only
+- [ ] singleton
+- [ ] encrypted credentials
+- [ ] pinned destination, TLS, no redirects, timeout and response cap
+- [ ] fixture health check.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** GET/PUT /api/v1/settings/evolution, POST /test; admin only; singleton; encrypted credentials; pinned destination, TLS, no redirects, timeout and response cap; fixture health check.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Reject SSRF and duplicate singleton; redacted output. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -53,7 +69,15 @@ Conectar WhatsApp y recibir/enviar texto. Initial state: previous phase F01 acce
 - `apps/backend/app/controllers/whatsapp_accounts.controller.ts`
 - `apps/backend/app/transformers/whatsapp_accounts.resource.ts`
 - `apps/backend/start/routes.ts`
-**Implementation and technical contract:** POST/GET /api/v1/projects/:id/whatsapp/account admin; integration alias /api/v1/whatsapp/account derives project; reserve stable instance before remote create; reconcile retry via verified find.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] POST/GET /api/v1/projects/:id/whatsapp/account admin
+- [ ] integration alias /api/v1/whatsapp/account derives project
+- [ ] reserve stable instance before remote create
+- [ ] reconcile retry via verified find.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** POST/GET /api/v1/projects/:id/whatsapp/account admin; integration alias /api/v1/whatsapp/account derives project; reserve stable instance before remote create; reconcile retry via verified find.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Unique project/instance; timeout unknown not create new instance. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -79,7 +103,16 @@ Conectar WhatsApp y recibir/enviar texto. Initial state: previous phase F01 acce
 - `apps/backend/app/controllers/whatsapp_accounts.controller.ts`
 - `apps/backend/app/transformers/whatsapp_accounts.resource.ts`
 - `apps/backend/start/routes.ts`
-**Implementation and technical contract:** Account suffix /qr,/qr/renew,/status,/disconnect,/reconnect; normalize state; no-store QR, no invented expiry; preserve instance; generation rejects stale events.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Account suffix /qr,/qr/renew,/status,/disconnect,/reconnect
+- [ ] normalize state
+- [ ] no-store QR, no invented expiry
+- [ ] preserve instance
+- [ ] generation rejects stale events.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Account suffix /qr,/qr/renew,/status,/disconnect,/reconnect; normalize state; no-store QR, no invented expiry; preserve instance; generation rejects stale events.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Connected renewal no restart; wrong project 404. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -100,7 +133,15 @@ Conectar WhatsApp y recibir/enviar texto. Initial state: previous phase F01 acce
 - `apps/backend/app/controllers/evolution_webhooks.controller.ts`
 - `apps/backend/app/transformers/evolution_webhooks.resource.ts`
 - `apps/backend/start/routes.ts`
-**Implementation and technical contract:** POST /api/v1/webhooks/evolution; verify secret and trusted instance, normalize private inbound text, ignore own/group/unsupported; atomic identity/conversation/message insert and durable scheduling D02; dedup by provider account/event.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] POST /api/v1/webhooks/evolution
+- [ ] verify secret and trusted instance, normalize private inbound text, ignore own/group/unsupported
+- [ ] atomic identity/conversation/message insert and durable scheduling D02
+- [ ] dedup by provider account/event.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** POST /api/v1/webhooks/evolution; verify secret and trusted instance, normalize private inbound text, ignore own/group/unsupported; atomic identity/conversation/message insert and durable scheduling D02; dedup by provider account/event.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** 202 only after durable acceptance; duplicate no new work; bad auth 401; persistence failure 503. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -117,7 +158,16 @@ Conectar WhatsApp y recibir/enviar texto. Initial state: previous phase F01 acce
 - `apps/backend/src/modules/messaging/infrastructure/models/message.model.ts`
 - `apps/backend/src/modules/messaging/infrastructure/repositories/message.repository.ts`
 - `apps/backend/src/modules/channels/infrastructure/clients/evolution.client.ts`
-**Implementation and technical contract:** Persist outbound intent before send; claim once; map provider ID/receipts; reconcile connection events against current state; uncertain send not blind retry.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Persist outbound intent before send
+- [ ] claim once
+- [ ] map provider ID/receipts
+- [ ] reconcile connection events against current state
+- [ ] uncertain send not blind retry.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Persist outbound intent before send; claim once; map provider ID/receipts; reconcile connection events against current state; uncertain send not blind retry.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Fake provider confirms one send; duplicate receipt harmless; manual real QR/send only authorized. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.

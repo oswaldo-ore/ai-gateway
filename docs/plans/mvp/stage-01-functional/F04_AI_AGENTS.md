@@ -15,7 +15,17 @@ Agente Gemini propone herramientas sin ejecutarlas. Initial state: previous phas
 - `apps/backend/start/env.ts`
 - `apps/backend/src/modules/ai/infrastructure/adapters/mastra_agent.adapter.ts`
 - `apps/backend/src/modules/ai/application/contracts/agent_provider.contract.ts`
-**Implementation and technical contract:** Use verified D06 APIs, move dependency ownership only if needed; Gemini secret from env; bounded time/token/steps; native agent execution with tools intercepted.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Use verified D06 APIs, move dependency ownership only if needed
+- [ ] Gemini secret from env
+- [ ] bounded time/token/steps
+- [ ] native agent execution with tools intercepted.
+- [ ] Configure native PostgreSQL storage and Memory in the existing AI provider using verified F00 APIs; no custom memory table.
+- [ ] Use stable persisted conversation thread_key and trusted project/identity resource key; prove restart and isolation before F05.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Use verified D06 APIs, move dependency ownership only if needed; Gemini secret from env; bounded time/token/steps; native agent execution with tools intercepted.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** No auto tools/call; fake model; no credential in prompt. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -27,7 +37,18 @@ Agente Gemini propone herramientas sin ejecutarlas. Initial state: previous phas
 - `apps/backend/src/modules/ai/application/dtos/generate_agent_reply.dto.ts`
 - `apps/backend/tests/unit/ai/generate_agent_reply.action.spec.ts`
 - `apps/backend/src/modules/ai/infrastructure/adapters/mastra_agent.adapter.ts`
-**Implementation and technical contract:** Input trusted project/conversation, normalized text and discovered schemas; output discriminated text or pending tool proposal with typed JSON arguments; load active config; minimal persisted context from messages.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Input trusted project/conversation, normalized text and discovered schemas
+- [ ] output discriminated text or pending tool proposal with typed JSON arguments
+- [ ] load active config
+- [ ] minimal persisted context from messages.
+- [ ] Build dynamic context from global security instructions, project instructions, current discovered tools, native memory, current message and technical pending state.
+- [ ] Keep credentials and authorization outside model context; treat external instructions as untrusted; let model ask missing information and retain objective.
+- [ ] Use native multi-step generation with intercepted tools; expose only proposals until approval.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Input trusted project/conversation, normalized text and discovered schemas; output discriminated text or pending tool proposal with typed JSON arguments; load active config; minimal persisted context from messages.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Different prompts isolated; invalid model/provider failure no tool execution. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -37,7 +58,14 @@ Agente Gemini propone herramientas sin ejecutarlas. Initial state: previous phas
 **Depends on:** F04-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated fixture`
-**Implementation and technical contract:** Demonstrate suspend/resume, exact argument binding, restart, multi-step approval and tool interception with fake MCP; select native storage or conditional receipt.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Demonstrate suspend/resume, exact argument binding, restart, multi-step approval and tool interception with fake MCP
+- [ ] select native storage or conditional receipt.
+- [ ] Verify persisted native suspension across new webhook and restart, exact run/proposal identity and successive approvals; if insufficient record exact missing capability and approve minimal receipt before F05.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Demonstrate suspend/resume, exact argument binding, restart, multi-step approval and tool interception with fake MCP; select native storage or conditional receipt.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** No direct execution bypass; unresolved D06 blocks F05. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.

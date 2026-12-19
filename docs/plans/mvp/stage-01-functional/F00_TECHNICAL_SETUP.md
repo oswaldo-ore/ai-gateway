@@ -11,7 +11,14 @@ Backend operativo y gates de compatibilidad. Initial state: starter baseline in 
 - `package-lock.json`
 - `apps/backend/package.json`
 - `apps/backend/adonisrc.ts`
-**Implementation and technical contract:** Verify Node >=24, npm version, npm ci in isolated checkout; inspect actual locked packages and scripts; record baseline build/typecheck and installed APIs.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Verify Node >=24, npm version, npm ci in isolated checkout
+- [ ] inspect actual locked packages and scripts
+- [ ] record baseline build/typecheck and installed APIs.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Verify Node >=24, npm version, npm ci in isolated checkout; inspect actual locked packages and scripts; record baseline build/typecheck and installed APIs.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Runtime/version mismatch blocks; no feature code. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -25,7 +32,15 @@ Backend operativo y gates de compatibilidad. Initial state: starter baseline in 
 - `package.json`
 - `package-lock.json`
 - `apps/backend/package.json`
-**Implementation and technical contract:** Install pg in owning workspace; validate DB host/port/name/user/password; migrate existing users/tokens on disposable PostgreSQL 17; verify schema generation and rollback/reapply.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Install pg in owning workspace
+- [ ] validate DB host/port/name/user/password
+- [ ] migrate existing users/tokens on disposable PostgreSQL 17
+- [ ] verify schema generation and rollback/reapply.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Install pg in owning workspace; validate DB host/port/name/user/password; migrate existing users/tokens on disposable PostgreSQL 17; verify schema generation and rollback/reapply.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** No SQLite data migration without approval; DB credentials not logged. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -36,7 +51,14 @@ Backend operativo y gates de compatibilidad. Initial state: starter baseline in 
 - `apps/backend/tests/bootstrap.ts`
 - `apps/backend/.env.test.example`
 - `apps/backend/tests/feature/setup/database.spec.ts`
-**Implementation and technical contract:** Reject non-test DB before migration; verify Unit/Feature discovery and fake transport; prove isolated migration and rollback.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Reject non-test DB before migration
+- [ ] verify Unit/Feature discovery and fake transport
+- [ ] prove isolated migration and rollback.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Reject non-test DB before migration; verify Unit/Feature discovery and fake transport; prove isolated migration and rollback.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Wrong database rejected before mutation; no live network. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -47,7 +69,14 @@ Backend operativo y gates de compatibilidad. Initial state: starter baseline in 
 - `isolated temporary proof of concept only`
 - `apps/backend/adonisrc.ts`
 - `apps/backend/package.json`
-**Implementation and technical contract:** Run native Ace help; verify dot names, module-local Lucid model, generated schema, relations, auth, Request/Resource, Tuyau, concrete DI; remove temporary fixture.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Run native Ace help
+- [ ] verify dot names, module-local Lucid model, generated schema, relations, auth, Request/Resource, Tuyau, concrete DI
+- [ ] remove temporary fixture.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Run native Ace help; verify dot names, module-local Lucid model, generated schema, relations, auth, Request/Resource, Tuyau, concrete DI; remove temporary fixture.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Record typecheck/build/test evidence; incompatibility blocks F01. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -57,7 +86,14 @@ Backend operativo y gates de compatibilidad. Initial state: starter baseline in 
 **Depends on:** F00-04. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated temporary spike`
-**Implementation and technical contract:** Compare native facilities and durable PostgreSQL options; simulate crash between commit and scheduling, duplicate claim and restart; select D02 with approval.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Compare native facilities and durable PostgreSQL options
+- [ ] simulate crash between commit and scheduling, duplicate claim and restart
+- [ ] select D02 with approval.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Compare native facilities and durable PostgreSQL options; simulate crash between commit and scheduling, duplicate claim and restart; select D02 with approval.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** No in-memory-only acceptance; no custom engine without approval. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -67,7 +103,18 @@ Backend operativo y gates de compatibilidad. Initial state: starter baseline in 
 **Depends on:** F00-05. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated temporary spike`
-**Implementation and technical contract:** Inspect locked Mastra packages and types; verify Gemini model API, MCP discovery, tool approval interception, persistence/resume, native storage isolation; no real provider calls.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Inspect locked Mastra packages and types
+- [ ] verify Gemini model API, MCP discovery, tool approval interception, persistence/resume, native storage isolation
+- [ ] no real provider calls.
+- [ ] Inspect locked Agent/Memory/PostgresStore/MCPClient exports and Gemini model integration; record exact signatures and source locations.
+- [ ] Prove dynamic project instructions and tool sets, stable resource/thread IDs and restart persistence with two projects and two senders.
+- [ ] Prove approval/suspend/resume across separate webhook invocations and process restart; test multiple sequential tools, changed arguments and uncertain dispatch.
+- [ ] Record native gaps and proposed minimal complement in D06; stop dependent tasks until approved.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Inspect locked Mastra packages and types; verify Gemini model API, MCP discovery, tool approval interception, persistence/resume, native storage isolation; no real provider calls.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Record supported signatures and gaps; D06 unresolved blocks execution. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.

@@ -9,7 +9,14 @@ Descubrimiento MCP seguro por proyecto. Initial state: previous phase F02 accept
 **Depends on:** F02-06. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated fixture`
-**Implementation and technical contract:** Verify locked MCP client transport, pagination, schema, auth headers and trusted public/protected declaration with server owner; unknown protected; no user execution yet.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Verify locked MCP client transport, pagination, schema, auth headers and trusted public/protected declaration with server owner
+- [ ] unknown protected
+- [ ] no user execution yet.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Verify locked MCP client transport, pagination, schema, auth headers and trusted public/protected declaration with server owner; unknown protected; no user execution yet.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** D05 approval required; annotations alone not authorization. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -32,7 +39,14 @@ Descubrimiento MCP seguro por proyecto. Initial state: previous phase F02 accept
 - `apps/backend/app/controllers/mcp_connections.controller.ts`
 - `apps/backend/app/transformers/mcp_connections.resource.ts`
 - `apps/backend/start/routes.ts`
-**Implementation and technical contract:** GET/PUT/DELETE /api/v1/mcp/connection (project token), admin scoped counterpart /projects/:id/mcp/connection; endpoint, credential, enabled; encrypt, revision, SSRF.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] GET/PUT/DELETE /api/v1/mcp/connection (project token), admin scoped counterpart /projects/:id/mcp/connection
+- [ ] endpoint, credential, enabled
+- [ ] encrypt, revision, SSRF.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** GET/PUT/DELETE /api/v1/mcp/connection (project token), admin scoped counterpart /projects/:id/mcp/connection; endpoint, credential, enabled; encrypt, revision, SSRF.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** One connection/project; redacted response; disable invalidates pending. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -51,7 +65,17 @@ Descubrimiento MCP seguro por proyecto. Initial state: previous phase F02 accept
 - `apps/backend/app/controllers/mcp_connections.controller.ts`
 - `apps/backend/app/transformers/mcp_connections.resource.ts`
 - `apps/backend/start/routes.ts`
-**Implementation and technical contract:** POST /mcp/connection/test, GET /mcp/tools; use verified Mastra API, paginate tools/list, map names/descriptions/schema/protection, cap response; no persisted catalog.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] POST /mcp/connection/test, GET /mcp/tools
+- [ ] use verified Mastra API, paginate tools/list, map names/descriptions/schema/protection, cap response
+- [ ] no persisted catalog.
+- [ ] Discover on each new agent turn and immediately before confirmed execution; no cache in initial MVP.
+- [ ] Map native name, description, input schema including required fields/types and trusted protection metadata; reject unknown protection as protected.
+- [ ] Inspect initialize instructions support; if exposed natively, include as untrusted context, otherwise defer. No resources/prompts or manual catalog.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** POST /mcp/connection/test, GET /mcp/tools; use verified Mastra API, paginate tools/list, map names/descriptions/schema/protection, cap response; no persisted catalog.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Fixture tool list changes reflected; no tools/call; errors bounded and redacted. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.

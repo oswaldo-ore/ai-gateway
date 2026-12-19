@@ -13,7 +13,18 @@ Flujo texto público completo. Initial state: previous phase F04 accepted. Prere
 - `apps/backend/app/jobs/process_message.job.ts`
 - `apps/backend/src/modules/messaging/infrastructure/models/message.model.ts`
 - `apps/backend/src/modules/messaging/infrastructure/repositories/message.repository.ts`
-**Implementation and technical contract:** Claim pending message/conversation atomically; call agent; text response or proposal; block protected tools; persist result/outbound before processed marker.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Claim pending message/conversation atomically
+- [ ] call agent
+- [ ] text response or proposal
+- [ ] block protected tools
+- [ ] persist result/outbound before processed marker.
+- [ ] Load native memory and current technical pending state; retain objective even when a different intermediate tool is needed.
+- [ ] Distinguish confirmation/cancel/change/new intent; ambiguous text never authorizes. Replace pending proposal only after invalidation; one outstanding approval, not one business objective.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Claim pending message/conversation atomically; call agent; text response or proposal; block protected tools; persist result/outbound before processed marker.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Concurrent duplicate only one claim; crash recovery D02. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -30,7 +41,17 @@ Flujo texto público completo. Initial state: previous phase F04 accepted. Prere
 - `apps/backend/src/modules/mcp/application/actions/cancel_tool_confirmation.action.ts`
 - `apps/backend/src/modules/mcp/application/dtos/cancel_tool_confirmation.dto.ts`
 - `apps/backend/tests/unit/mcp/cancel_tool_confirmation.action.spec.ts`
-**Implementation and technical contract:** Use D06 native storage or approved receipt; bind project/conversation/sender/tool/schema/args/config/connection revision and expiry; present exact summary and explicit confirmation; one pending operation.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Use D06 native storage or approved receipt
+- [ ] bind project/conversation/sender/tool/schema/args/config/connection revision and expiry
+- [ ] present exact summary and explicit confirmation
+- [ ] one pending operation.
+- [ ] Bind exact canonical arguments, tool/schema/config/connection revision and trusted identity; store only minimal technical state not already native.
+- [ ] Allow intermediate tools after prior proposal is invalidated or completed; no business-specific state machine.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Use D06 native storage or approved receipt; bind project/conversation/sender/tool/schema/args/config/connection revision and expiry; present exact summary and explicit confirmation; one pending operation.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Ambiguous reply no approval; modification invalidates; cancellation before claim. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -45,7 +66,17 @@ Flujo texto público completo. Initial state: previous phase F04 accepted. Prere
 - `apps/backend/src/modules/mcp/application/dtos/execute_mcp_tool.dto.ts`
 - `apps/backend/tests/unit/mcp/execute_mcp_tool.action.spec.ts`
 - `apps/backend/src/modules/mcp/infrastructure/adapters/mastra_mcp.adapter.ts`
-**Implementation and technical contract:** Verify trusted sender, current revision, schema, protection, expiry and exact approval; atomic claim before tools/call; public only; persist result or uncertain; never auto retry ambiguous effects.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Verify trusted sender, current revision, schema, protection, expiry and exact approval
+- [ ] atomic claim before tools/call
+- [ ] public only
+- [ ] persist result or uncertain
+- [ ] never auto retry ambiguous effects.
+- [ ] Resume only matching suspended run; re-discover and revalidate before atomic claim; persist actual outcome; never replay uncertain dispatch.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Verify trusted sender, current revision, schema, protection, expiry and exact approval; atomic claim before tools/call; public only; persist result or uncertain; never auto retry ambiguous effects.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Two simultaneous confirms one call; protected denied; changed args require new approval. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -59,7 +90,18 @@ Flujo texto público completo. Initial state: previous phase F04 accepted. Prere
 - `apps/backend/src/modules/messaging/infrastructure/models/message.model.ts`
 - `apps/backend/src/modules/messaging/infrastructure/repositories/message.repository.ts`
 - `apps/backend/app/jobs/deliver_message.job.ts`
-**Implementation and technical contract:** Resume agent with sanitized result; each subsequent tool requires fresh approval; persist outbound and schedule delivery; cancel response; bounded steps.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Resume agent with sanitized result
+- [ ] each subsequent tool requires fresh approval
+- [ ] persist outbound and schedule delivery
+- [ ] cancel response
+- [ ] bounded steps.
+- [ ] Feed actual result to native agent and continue original objective; ask only missing information; each subsequent tool requires new approval.
+- [ ] Verify category lookup/create/expense fixture and equivalent inventory-domain fixture, including error, change and cancel; no business logic in Gateway.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Resume agent with sanitized result; each subsequent tool requires fresh approval; persist outbound and schedule delivery; cancel response; bounded steps.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** End-to-end fixture text, public tool, cancel, modify, uncertain; no success before reliable result. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.

@@ -9,7 +9,13 @@ Ordered debounce and durable processing. Initial state: previous phase accepted;
 **Depends on:** F08-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated fixture`
-**Implementation and technical contract:** Recheck D02 with real F05 workloads, delayed jobs, crash, stale worker, retry and bounded batches; approve extension.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Recheck D02 with real F05 workloads, delayed jobs, crash, stale worker, retry and bounded batches
+- [ ] approve extension.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Recheck D02 with real F05 workloads, delayed jobs, crash, stale worker, retry and bounded batches; approve extension.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** No queue replacement without evidence. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
@@ -26,7 +32,14 @@ Ordered debounce and durable processing. Initial state: previous phase accepted;
 - `apps/backend/src/modules/messaging/application/dtos/schedule_conversation_batch.dto.ts`
 - `apps/backend/tests/unit/messaging/schedule_conversation_batch.action.spec.ts`
 - `apps/backend/app/jobs/process_message.job.ts`
-**Implementation and technical contract:** Configurable proposed 2s debounce; versioned scheduling, stale job no-op, stable order, bounded batch; native delayed jobs if verified.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Configurable proposed 2s debounce
+- [ ] versioned scheduling, stale job no-op, stable order, bounded batch
+- [ ] native delayed jobs if verified.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Configurable proposed 2s debounce; versioned scheduling, stale job no-op, stable order, bounded batch; native delayed jobs if verified.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Three rapid messages one batch; arrivals during processing next batch. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
@@ -41,7 +54,15 @@ Ordered debounce and durable processing. Initial state: previous phase accepted;
 - `apps/backend/src/modules/messaging/infrastructure/repositories/conversation.repository.ts`
 - `apps/backend/src/modules/messaging/infrastructure/models/message.model.ts`
 - `apps/backend/src/modules/messaging/infrastructure/repositories/message.repository.ts`
-**Implementation and technical contract:** Use native exclusive claim or verified lease/fence; atomic processed markers and outbound intent; stale writer cannot commit; recover expired claims.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Use native exclusive claim or verified lease/fence
+- [ ] atomic processed markers and outbound intent
+- [ ] stale writer cannot commit
+- [ ] recover expired claims.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Use native exclusive claim or verified lease/fence; atomic processed markers and outbound intent; stale writer cannot commit; recover expired claims.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Concurrent workers one batch; no message loss on restart. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.

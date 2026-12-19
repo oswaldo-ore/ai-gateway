@@ -10,3 +10,5 @@ D07 F07: inspect latest Gateway/Dios Vivo callback implementation and PRs; agree
 D08 F10: verify Evolution media retrieval and Gemini audio MIME/size support; no second transcription provider without approval.
 D09 F11: select frontend framework and admin browser auth; root AGENTS currently defers frontend, so obtain explicit architecture update approval before frontend implementation. No skill changes.
 D10 retention, limits, credential rotation and uncertain remote reconciliation: agree values/contract before relevant phase; no unsupported retries. Proposed data schema in DATA_MODEL; no migrations executed.
+
+D11 F00/F04: verify exact locked native memory, resource/thread identity, dynamic agent/tool APIs, durable suspension and restart across webhooks. Basic memory mandatory before F05; no custom memory fallback without approval. F03 refresh per turn and pre-call, no cache; initialize instructions only if supported, untrusted. F08 optimization conditional on measured need. SDK runtime/API proof remains pending, not inferred from installed version numbers.

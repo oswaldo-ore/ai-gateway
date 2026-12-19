@@ -9,7 +9,14 @@ Private voice note to text reply. Initial state: previous phase accepted; prereq
 **Depends on:** F09-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated fixture`
-**Implementation and technical contract:** Verify Evolution media retrieval, supported Gemini audio formats/limits and SDK; approve D08; no separate transcription provider by default.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Verify Evolution media retrieval, supported Gemini audio formats/limits and SDK
+- [ ] approve D08
+- [ ] no separate transcription provider by default.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Verify Evolution media retrieval, supported Gemini audio formats/limits and SDK; approve D08; no separate transcription provider by default.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Unsupported format has explicit user-facing failure. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
@@ -23,7 +30,15 @@ Private voice note to text reply. Initial state: previous phase accepted; prereq
 - `apps/backend/src/modules/channels/infrastructure/clients/evolution.client.ts`
 - `apps/backend/src/modules/messaging/infrastructure/models/message.model.ts`
 - `apps/backend/src/modules/messaging/infrastructure/repositories/message.repository.ts`
-**Implementation and technical contract:** Resolve media only from verified provider message; bounded bytes/MIME/time, no arbitrary URL; temporary storage cleanup; no raw audio logs.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Resolve media only from verified provider message
+- [ ] bounded bytes/MIME/time, no arbitrary URL
+- [ ] temporary storage cleanup
+- [ ] no raw audio logs.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Resolve media only from verified provider message; bounded bytes/MIME/time, no arbitrary URL; temporary storage cleanup; no raw audio logs.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Reject oversized, invalid or cross-project media. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
@@ -38,7 +53,14 @@ Private voice note to text reply. Initial state: previous phase accepted; prereq
 - `apps/backend/src/modules/messaging/application/dtos/process_message.dto.ts`
 - `apps/backend/tests/unit/messaging/process_message.action.spec.ts`
 - `apps/backend/src/modules/ai/infrastructure/adapters/mastra_agent.adapter.ts`
-**Implementation and technical contract:** Map validated audio to verified Gemini input; preserve ordered text/audio context and same tool approval; outbound text only.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Map validated audio to verified Gemini input
+- [ ] preserve ordered text/audio context and same tool approval
+- [ ] outbound text only.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Map validated audio to verified Gemini input; preserve ordered text/audio context and same tool approval; outbound text only.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Fake audio success/failure; no tool bypass; manual real audio authorized. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.

@@ -9,7 +9,16 @@ Primera prueba real controlada. Initial state: previous phase F05 accepted. Prer
 **Depends on:** F05-04. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/tests/feature/messaging/functional_flow.spec.ts`
 - `apps/backend/tests/feature/projects/isolation.spec.ts`
-**Implementation and technical contract:** Fake Evolution/Gemini/MCP: create two projects, QR, text, discover, approve, cancel, protected blocked, duplicate, cross-project denied; run full backend tests.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Fake Evolution/Gemini/MCP: create two projects, QR, text, discover, approve, cancel, protected blocked, duplicate, cross-project denied
+- [ ] run full backend tests.
+- [ ] Verify two projects with distinct instructions/tools, dynamic discovery after tool add/remove, two senders and memory after restart.
+- [ ] Exercise multi-webhook expense fixture: 50 Bs → missing category → lookup approval → create approval → register approval; repeat equivalent inventory fixture.
+- [ ] Verify no repeated valid data request, no fabricated success, independent approvals, modified args invalidate, protected blocked, injected instructions cannot bypass, no secrets in memory, uncertain no replay.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Fake Evolution/Gemini/MCP: create two projects, QR, text, discover, approve, cancel, protected blocked, duplicate, cross-project denied; run full backend tests.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** All required checks pass; no live traffic. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -18,7 +27,14 @@ Primera prueba real controlada. Initial state: previous phase F05 accepted. Prer
 - [ ] Accepted by orchestrator (PENDING)
 **Depends on:** F06-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/stage-01-functional/F06_FUNCTIONAL_ACCEPTANCE.md`
-**Implementation and technical contract:** Prepare isolated real Evolution/Gemini/MCP public harmless tool scenario, exact config placeholders, expected outputs, cleanup; user executes and records evidence.
+**Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
+**Ordered implementation steps (substeps, not independent task acceptance):**
+- [ ] Inspect only listed artifacts and their Quick Contracts; verify existing native APIs and reserve exact files before writing.
+- [ ] Prepare isolated real Evolution/Gemini/MCP public harmless tool scenario, exact config placeholders, expected outputs, cleanup
+- [ ] user executes and records evidence.
+- [ ] User manual E2E includes multi-turn memory, restart and three separately confirmed tools; record evidence for each scenario.
+- [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
+**Technical contract:** Prepare isolated real Evolution/Gemini/MCP public harmless tool scenario, exact config placeholders, expected outputs, cleanup; user executes and records evidence.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** No stage 2 without user validation or explicit recorded blocker/approval. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.

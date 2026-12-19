@@ -10,7 +10,7 @@ Previous IDs refer to the conversation proposal, not an existing committed plan.
 | F05-01–06 | Messaging | F02-05–06; F05-01–04 | Split minimum/flow |
 | F06-01–05 | Identity/conversations/debounce | F02-05; F08-01–02; F09-01–03 | Split minimum/extension |
 | F07-01–05 | Delegated auth | F07-01–04 | Conserved |
-| F08-01–05 | Mastra/Gemini/memory | F04-01–03; F08-01–02 | Native reuse |
+| F08-01–05 | Mastra/Gemini/memory | F04-01–03 (basic memory); F08-01–02 (optional optimization) | Native reuse |
 | F09-01–06 | MCP | F03-01–03; F07-04 | Reorganized |
 | F10-01–06 | Confirmation/execution | F04-03; F05-02–04; F13-02–03 | Split minimum/hardening |
 | F11-01–05 | Orchestration | F05-01–04 | Conserved |
@@ -20,3 +20,5 @@ Previous IDs refer to the conversation proposal, not an existing committed plan.
 | F15-01–04 | Acceptance | F06-01–02; F12-01–03; F15-01–03 | Split early/final |
 
 Requirements mapping: R01 F01/F06/F15; R02 F02; R03 F03; R04 F04/F08; R05 F03/F07; R06 F05/F13; R07 F02/F10; R08 F01/F11; R09 F00/F09; R10 F02/F05; R11 all phases; R12 F02/F05/F12–F15. No requirements removed. Native capability decisions remain D02/D06/D08/D09.
+
+R13 F01/F03/F04/F06; R14 F00/F04/F05/F06; R15 F04/F05/F06; R16 F07-04. Existing IDs retained; F08 basic memory responsibilities moved to F04 without adding duplicate tasks.
