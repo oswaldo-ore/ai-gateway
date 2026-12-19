@@ -1,5 +1,5 @@
 # Backend agent instructions
-Read ../../docs/backend/README.md and relevant architecture rules. For each artifact read Quick Contract and Naming Convention first, then Example and detailed rules when implementing. Do not load every document by default. CreateProject is an illustrative reference, not approved implementation. Verify installed APIs and run targeted tests. Application remains framework-free; bind Actions in providers. PostgreSQL migration is pending.
+Read ../../docs/backend/README.md and relevant architecture rules. For each artifact read Quick Contract and Naming Convention first, then Example and detailed rules when implementing. Do not load every document by default. CreateProject is an illustrative reference, not approved implementation. Verify installed APIs and run targeted tests. Use native Adonis @inject() for automatic constructor injection in Actions; bind only abstract contracts or special dependencies in module Providers. Application permits native DI and VineJS, not HTTP or ORM; Domain remains framework-free. PostgreSQL migration is pending.
 
 ## Action review
 Apply the responsibility and complexity rules in ../../docs/backend/architecture/artifacts/application/ACTION.md before accepting any Action. Review meaningful decomposition and independent tests, not just line counts.

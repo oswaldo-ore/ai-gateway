@@ -1,14 +1,14 @@
 # ACTION
 
 ## Quick Contract
-- Responsibility: One cohesive use case; one public execute(); constructor-injected ports; no framework or ORM.
+- Responsibility: One cohesive use case; one public execute(); constructor-injected ports; native DI allowed; no HTTP or ORM.
 - Testing: dedicated Unit spec; happy path and relevant edge/failure cases mandatory.
 - Complexity: private methods for internal steps; dedicated Actions for independent responsibilities; review 40/100/200-line thresholds below.
 - Location: apps/backend/src/modules/{module}/application/actions
 - Naming: create_project_action.ts / CreateProjectAction / execute()
 
 ## Responsibility
-One use case; constructor-injected ports; no framework or ORM.
+One use case; constructor-injected ports; native DI allowed; no HTTP or ORM.
 
 ## Location
 `apps/backend/src/modules/{module}/application/actions`
@@ -20,7 +20,7 @@ create_project_action.ts / CreateProjectAction / execute()
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
 
 ## Rules
-One use case; constructor-injected ports; no framework or ORM.
+One use case; constructor-injected ports; native DI allowed; no HTTP or ORM.
 
 ## Forbidden
 Do not violate the layer boundary or bypass trusted identity, validation and authorization.
@@ -31,7 +31,9 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 ```ts
 import type { CreateProjectDto } from '../dtos/create_project_dto.js'
 import type { ProjectDto } from '../dtos/project_dto.js'
-import type { ProjectRepositoryContract } from '../contracts/project_repository_contract.js'
+import { inject } from '@adonisjs/core'
+import { ProjectRepositoryContract } from '../contracts/project_repository_contract.js'
+@inject()
 export class CreateProjectAction {
   constructor(private readonly repository: ProjectRepositoryContract) {}
   async execute(dto: CreateProjectDto): Promise<ProjectDto> {

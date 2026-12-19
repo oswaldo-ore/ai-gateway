@@ -1,12 +1,12 @@
 # PROVIDER
 
 ## Quick Contract
-- Responsibility: Composition root; explicit factory bindings; no use-case execution.
+- Responsibility: Composition root; bindings for abstract contracts and special construction; no use-case execution.
 - Location: apps/backend/providers
 - Naming: projects_provider.ts / ProjectsProvider
 
 ## Responsibility
-Composition root; explicit factory bindings; no use-case execution.
+Composition root; bindings for abstract contracts and special construction; no use-case execution.
 
 ## Location
 `apps/backend/providers`
@@ -18,7 +18,9 @@ projects_provider.ts / ProjectsProvider
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
 
 ## Rules
-Composition root; explicit factory bindings; no use-case execution.
+Composition root; bindings for abstract contracts and special construction; no use-case execution.
+
+Use one Provider per module when needed. Register it once in adonisrc.ts. Concrete Actions are resolved automatically via native @inject(); do not bind each Action. For implementations with injected dependencies use native resolver.make rather than manually rebuilding dependency chains. See DI rules.
 
 ## Forbidden
 Do not violate the layer boundary or bypass trusted identity, validation and authorization.
@@ -28,15 +30,12 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 
 ```ts
 import type { ApplicationService } from '@adonisjs/core/types'
-import { CreateProjectAction } from '../src/modules/projects/application/actions/create_project_action.js'
 import { ProjectRepositoryContract } from '../src/modules/projects/application/contracts/project_repository_contract.js'
 import { ProjectRepository } from '../src/modules/projects/infrastructure/repositories/project_repository.js'
 export default class ProjectsProvider {
   constructor(private app: ApplicationService) {}
   register() {
     this.app.container.bind(ProjectRepositoryContract, () => new ProjectRepository())
-    this.app.container.bind(CreateProjectAction, async (resolver) =>
-      new CreateProjectAction(await resolver.make(ProjectRepositoryContract)))
   }
 }
 ```

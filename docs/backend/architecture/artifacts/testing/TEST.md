@@ -59,7 +59,8 @@ test('propagates a persistence failure', async ({ assert }) => {
   const action = new CreateProjectAction({
     async create() { throw failure },
   })
-  await assert.rejects(() => action.execute({ name: 'Demo' }), 'Persistence unavailable')
+  const dto = await CreateProjectDto.from({ name: 'Demo' })
+  await assert.rejects(() => action.execute(dto), 'Persistence unavailable')
 })
 ```
 Feature examples should verify observable outcomes, such as authorized creation and persisted data, rejected unauthorized requests, and isolation where applicable. Do not repeat every unit assertion through HTTP. Examples are not compiled.

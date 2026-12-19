@@ -13,3 +13,6 @@ Mandatory typing gate: all Actions and application contracts use concrete explic
 
 ## Search acceptance
 For filtered/list searches use the dedicated SearchRepository pattern in docs/backend/architecture/artifacts/infrastructure/SEARCH_REPOSITORY.md. Verify registered filters/sorts, stable ordering, trusted scope, bounded unpaginated results and typed neutral outputs. Build.searchDto is subject to the compatibility gate.
+
+## Native framework utilities
+Prefer native AdonisJS and Lucid mechanisms over custom wrappers. Use @inject() for automatic concrete dependency resolution; module Providers bind abstract contracts and special dependencies only. Do not register every Action manually. Preserve Application boundaries and framework-free Domain. See DEPENDENCY_INJECTION.md.
