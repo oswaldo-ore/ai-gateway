@@ -1,0 +1,68 @@
+# F07 — DELEGATED_AUTH
+Stage 2
+## Objective and observable result
+Protected tools enabled only with verified user session. Initial state: previous phase accepted; prerequisite F06-02. Scope only listed tasks; no future channels or external business logic. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS and applicable architecture NAMING_CONVENTIONS, DEPENDENCY_RULES, TESTING_STRATEGY and artifact Quick Contracts. Proposed paths subject to compatibility gates.
+## Tasks
+
+### F07-01 — Recover latest callback contract
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F06-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
+- `docs/plans/mvp/DECISIONS.md`
+**Implementation and technical contract:** Inspect Gateway/Dios Vivo latest branches and callback tests; settle link, PAT, issuer/subject, assertion and expiry; verify D07 with owner.
+**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
+**Tests and acceptance:** No stale six-digit or legacy callback assumptions. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
+**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+
+### F07-02 — Issue challenge
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F07-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
+- `apps/backend/database/migrations/ — Ace-generated auth_challenges per DATA_MODEL`
+- `apps/backend/src/modules/auth/infrastructure/models/auth_challenge.model.ts`
+- `apps/backend/src/modules/auth/infrastructure/repositories/auth_challenge.repository.ts`
+- `apps/backend/src/modules/auth/application/actions/initiate_login.action.ts`
+- `apps/backend/src/modules/auth/application/dtos/initiate_login.dto.ts`
+- `apps/backend/tests/unit/auth/initiate_login.action.spec.ts`
+**Implementation and technical contract:** Generate high entropy single-use hash-bound challenge, trusted project/identity and expiry; send HTTPS login link outside AI context; no raw token logs.
+**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
+**Tests and acceptance:** Expired, wrong sender and duplicate challenges rejected. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
+**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+
+### F07-03 — Consume callback and session
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F07-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
+- `apps/backend/database/migrations/ — Ace-generated auth_sessions per DATA_MODEL`
+- `apps/backend/src/modules/auth/infrastructure/models/auth_session.model.ts`
+- `apps/backend/src/modules/auth/infrastructure/repositories/auth_session.repository.ts`
+- `apps/backend/src/modules/auth/application/actions/accept_auth_callback.action.ts`
+- `apps/backend/src/modules/auth/application/dtos/accept_auth_callback.dto.ts`
+- `apps/backend/tests/unit/auth/accept_auth_callback.action.spec.ts`
+- `apps/backend/app/controllers/auth_callbacks.controller.ts`
+- `apps/backend/app/transformers/auth_callbacks.resource.ts`
+- `apps/backend/start/routes.ts`
+**Implementation and technical contract:** POST /api/v1/auth/callbacks with project bearer; exact body per D07; atomically consume challenge and store encrypted credential; exact retry idempotent; no user creation.
+**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
+**Tests and acceptance:** Wrong project 404, invalid 401/422, expired 410, conflicting replay 409; concurrent callback one session. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
+**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+
+### F07-04 — Protected tool authorization
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F07-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
+- `apps/backend/src/modules/auth/application/actions/resolve_auth_session.action.ts`
+- `apps/backend/src/modules/auth/application/dtos/resolve_auth_session.dto.ts`
+- `apps/backend/tests/unit/auth/resolve_auth_session.action.spec.ts`
+- `apps/backend/src/modules/auth/application/actions/revoke_auth_session.action.ts`
+- `apps/backend/src/modules/auth/application/dtos/revoke_auth_session.dto.ts`
+- `apps/backend/tests/unit/auth/revoke_auth_session.action.spec.ts`
+- `apps/backend/src/modules/mcp/application/actions/execute_mcp_tool.action.ts`
+- `apps/backend/src/modules/mcp/application/dtos/execute_mcp_tool.dto.ts`
+- `apps/backend/tests/unit/mcp/execute_mcp_tool.action.spec.ts`
+- `apps/backend/src/modules/messaging/application/actions/process_message.action.ts`
+- `apps/backend/src/modules/messaging/application/dtos/process_message.dto.ts`
+- `apps/backend/tests/unit/messaging/process_message.action.spec.ts`
+**Implementation and technical contract:** Resolve session only for protected tool; verify expiry/revocation before call, propagate signed trusted actor per D07; login never confirms; resume with fresh approval.
+**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
+**Tests and acceptance:** Public tool no login; protected denied without session; expired confirmation invalid. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
+**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+
+## Phase acceptance and manual verification
+Review all task evidence, run applicable regression, reproduce objective with synthetic fixtures; user performs real E2E only when authorized. Rollback own changes only, migrations reverse dependency order in disposable DB. No phase acceptance without valid evidence and all task checkboxes. Record blockers in HISTORY.

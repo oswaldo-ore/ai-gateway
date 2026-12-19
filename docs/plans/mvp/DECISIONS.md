@@ -1,0 +1,12 @@
+# Decisions and gates
+Approved functional decisions: REQUIREMENTS.md. Proposed implementation choices below require plan approval; unresolved gates block affected work.
+D01 F00: Node >=24, npm 10.9.4; PostgreSQL 17; locked core 7.7.2, Lucid 22.5.1, auth 10.1.1, Vine 4.4.0, TS 6.0.3, Japa 5.4.0, Tuyau 1.3.1, Mastra core 1.91.0, MCP 2.13.2, memory 1.45.0, pg 1.41.1. Installed runtime not verified. Root owns Mastra deps currently; verify workspace ownership.
+D02 F00: compare native durable job facilities and PostgreSQL-backed options against crash acceptance, atomic enqueue or recovery, ordering, bounded retry, leases and deployment cost. Select minimum viable mechanism before F02 webhook acceptance; F09 extends it. No custom queue engine by default.
+D03 F00/F01: verify dot filenames, native generation, DTO and search compatibility before feature use. Stop on incompatibility; propose minimal native exception.
+D04 F01: reuse starter users/auth_access_tokens for Gateway admins only; disable public signup and bootstrap via CLI. Native browser session vs token choice and CSRF/CORS contract before F11; no external business users.
+D05 F03: trusted public/protected declaration contract with MCP owner; unknown defaults protected, not public; remote annotations alone insufficient. No per-tool admin approval. Verify transport and SSRF with pinned DNS and no redirects.
+D06 F04/F05: verify native Mastra approval, durable resume, tool interception and restart behavior; use native storage where adequate. If insufficient, approve minimal Gateway execution receipt/pending record before dispatch. No duplicate engine.
+D07 F07: inspect latest Gateway/Dios Vivo callback implementation and PRs; agree exact token, claims, expiry, PAT and actor assertion contract before coding. Prior docs may be stale. Proposed absolute 24h session, no sliding, single-use challenge; not final protocol.
+D08 F10: verify Evolution media retrieval and Gemini audio MIME/size support; no second transcription provider without approval.
+D09 F11: select frontend framework and admin browser auth; root AGENTS currently defers frontend, so obtain explicit architecture update approval before frontend implementation. No skill changes.
+D10 retention, limits, credential rotation and uncertain remote reconciliation: agree values/contract before relevant phase; no unsupported retries. Proposed data schema in DATA_MODEL; no migrations executed.

@@ -1,0 +1,93 @@
+# F01 — PROJECTS
+Stage 1 — controlled functional MVP
+## Objective and observable result
+Dos proyectos independientes administrables. Initial state: previous phase F00 accepted. Prerequisite: F00-06. Scope is only the tasks below; later stages excluded. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS, docs/backend/architecture/NAMING_CONVENTIONS.md, DEPENDENCY_RULES.md, TESTING_STRATEGY.md and artifact Quick Contracts relevant to listed files. All new paths proposed; existing config paths verified. No code in planning PR.
+## Tasks
+
+### F01-01 — Bootstrap administrador
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F00-06. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
+- `apps/backend/start/routes.ts`
+- `apps/backend/app/controllers/new_account_controller.ts`
+- `apps/backend/commands/create_admin.ts`
+- `apps/backend/config/auth.ts`
+**Implementation and technical contract:** Reuse native users/tokens; disable public signup; CLI creates admin via native hashing; verify login/logout and authorization.
+**Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
+**Tests and acceptance:** Anonymous signup cannot grant admin; invalid token 401. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
+**Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
+
+### F01-02 — DTO y búsqueda con primer consumidor
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F01-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
+- `apps/backend/src/shared/application/dtos/build.ts`
+- `apps/backend/src/shared/application/dtos/dto_of.ts`
+- `apps/backend/src/shared/application/dtos/search_result.dto.ts`
+- `apps/backend/src/shared/infrastructure/repositories/search.repository.ts`
+**Implementation and technical contract:** Verify DTO and SEARCH_REPOSITORY gates; implement only shared behavior needed for projects; test distinct brands, normalization, custom messages, scope, stable order, overflow.
+**Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
+**Tests and acceptance:** No unsafe casts; no feature adoption before proof. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
+**Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
+
+### F01-03 — Persistencia proyectos y configuración
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F01-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
+- `apps/backend/database/migrations/ — Ace-generated only: projects/project_configs (see DATA_MODEL)`
+- `apps/backend/src/modules/projects/infrastructure/models/project.model.ts`
+- `apps/backend/src/modules/projects/infrastructure/repositories/project.repository.ts`
+- `apps/backend/src/modules/projects/infrastructure/models/project_config.model.ts`
+- `apps/backend/src/modules/projects/infrastructure/repositories/project_config.repository.ts`
+**Implementation and technical contract:** Create migrations from DATA_MODEL; implement native models and concrete repositories; atomic create project/config; config revision.
+**Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
+**Tests and acceptance:** Rollback on partial failure; unique config; no delete. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
+**Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
+
+### F01-04 — CRUD y configuración REST
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F01-03. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
+- `apps/backend/src/modules/projects/application/actions/create_project.action.ts`
+- `apps/backend/src/modules/projects/application/dtos/create_project.dto.ts`
+- `apps/backend/tests/unit/projects/create_project.action.spec.ts`
+- `apps/backend/src/modules/projects/application/actions/search_projects.action.ts`
+- `apps/backend/src/modules/projects/application/dtos/search_projects.dto.ts`
+- `apps/backend/tests/unit/projects/search_projects.action.spec.ts`
+- `apps/backend/src/modules/projects/application/actions/get_project.action.ts`
+- `apps/backend/src/modules/projects/application/dtos/get_project.dto.ts`
+- `apps/backend/tests/unit/projects/get_project.action.spec.ts`
+- `apps/backend/src/modules/projects/application/actions/update_project.action.ts`
+- `apps/backend/src/modules/projects/application/dtos/update_project.dto.ts`
+- `apps/backend/tests/unit/projects/update_project.action.spec.ts`
+- `apps/backend/src/modules/projects/application/actions/update_project_config.action.ts`
+- `apps/backend/src/modules/projects/application/dtos/update_project_config.dto.ts`
+- `apps/backend/tests/unit/projects/update_project_config.action.spec.ts`
+- `apps/backend/app/controllers/projects.controller.ts`
+- `apps/backend/app/transformers/projects.resource.ts`
+- `apps/backend/start/routes.ts`
+**Implementation and technical contract:** POST/GET /api/v1/projects; GET/PATCH /projects/:id; PUT /projects/:id/config; validated name, isActive, agentName,instructions,model,loginUrl; return redacted ProjectDto; list stable search.
+**Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
+**Tests and acceptance:** 201/200, 401/403/404/422; no arbitrary config fields. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
+**Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
+
+### F01-05 — Token integración y CLI
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F01-04. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
+- `apps/backend/database/migrations/ — Ace-generated only: project_tokens (see DATA_MODEL)`
+- `apps/backend/src/modules/projects/infrastructure/models/project_token.model.ts`
+- `apps/backend/src/modules/projects/infrastructure/repositories/project_token.repository.ts`
+- `apps/backend/src/modules/projects/application/actions/issue_project_token.action.ts`
+- `apps/backend/src/modules/projects/application/dtos/issue_project_token.dto.ts`
+- `apps/backend/tests/unit/projects/issue_project_token.action.spec.ts`
+- `apps/backend/src/modules/projects/application/actions/revoke_project_token.action.ts`
+- `apps/backend/src/modules/projects/application/dtos/revoke_project_token.dto.ts`
+- `apps/backend/tests/unit/projects/revoke_project_token.action.spec.ts`
+- `apps/backend/app/controllers/project_tokens.controller.ts`
+- `apps/backend/app/transformers/project_tokens.resource.ts`
+- `apps/backend/app/middleware/project_auth.middleware.ts`
+- `apps/backend/commands/create_project.ts`
+- `apps/backend/start/routes.ts`
+**Implementation and technical contract:** Issue high entropy token once, store hash; atomic rotate/revoke; POST/DELETE /projects/:id/token; derive trusted project from Bearer; CLI uses same Actions.
+**Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
+**Tests and acceptance:** 401 invalid, 403 inactive, 404 cross-project; no token in logs. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
+**Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
+
+## Phase acceptance and manual verification
+Orchestrator reviews each task and phase regression; reproduce observable result above using isolated fixtures, verify negative cases and schema constraints. Real providers only user-authorized. No phase accepted until all task checkboxes and evidence are valid. Rollback own changes only; migrations reverse dependency order in disposable DB. Record blockers in HISTORY.

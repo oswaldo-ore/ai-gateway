@@ -1,0 +1,26 @@
+# AI Gateway MVP — incremental execution plan
+Status: proposed for review; execution authorization: none. Baseline main 6e45f013f33d61a6942722796d06b01b1249ec0a.
+Read [requirements](REQUIREMENTS.md), [flow](FUNCTIONAL_FLOW.md), [data model](DATA_MODEL.md), [decisions](DECISIONS.md), [traceability](TRACEABILITY.md) and [history](HISTORY.md). Architecture and AGENTS.md remain authoritative. First eligible task F00-01 after authorization. No implementation is accepted.
+## Stages
+- Stage 1: F00–F06, controlled text/public-tool vertical slice, user manual E2E at F06.
+- Stage 2: F07–F11, protected tools, native memory, debounce, audio, administration UI.
+- Stage 3: F12–F15, hardening and final acceptance.
+## Execution contract
+Use create-plan, execute-plan, resume-plan, testing, review, audit and atomic-commits as applicable. Orchestrator alone accepts tasks and updates the single task checkbox and HISTORY. Maximum two workers, verified low/medium profiles, three attempts total before escalation. All tasks default serial until exact disjoint file reservations and isolated mutable resources are verified; no concurrent writes to routes, migrations, lockfile, generated schemas or shared test DB. No execution beyond authorized scope. No live calls except user-authorized manual E2E. Use actual backend scripts from apps/backend: npm run typecheck, npm run build, npm test, npm run codegen; inspect Ace help before filtered test/generator commands. Every new Action has Unit coverage; every feature has Feature coverage. Record exact commands, exit codes, counts, blockers and next eligible task in HISTORY, not separate checkpoints. Roll back only own unaccepted changes; migration rollback only isolated DB, never shared data. No remote implementation commits without approval.
+## Phase index
+- [F00 TECHNICAL_SETUP](stage-01-functional/F00_TECHNICAL_SETUP.md)
+- [F01 PROJECTS](stage-01-functional/F01_PROJECTS.md)
+- [F02 EVOLUTION_WHATSAPP](stage-01-functional/F02_EVOLUTION_WHATSAPP.md)
+- [F03 MCP_INTEGRATION](stage-01-functional/F03_MCP_INTEGRATION.md)
+- [F04 AI_AGENTS](stage-01-functional/F04_AI_AGENTS.md)
+- [F05 ORCHESTRATION](stage-01-functional/F05_ORCHESTRATION.md)
+- [F06 FUNCTIONAL_ACCEPTANCE](stage-01-functional/F06_FUNCTIONAL_ACCEPTANCE.md)
+- [F07 DELEGATED_AUTH](stage-02-extensions/F07_DELEGATED_AUTH.md)
+- [F08 CONVERSATIONS_MEMORY](stage-02-extensions/F08_CONVERSATIONS_MEMORY.md)
+- [F09 ASYNC_PROCESSING](stage-02-extensions/F09_ASYNC_PROCESSING.md)
+- [F10 AUDIO](stage-02-extensions/F10_AUDIO.md)
+- [F11 FRONTEND](stage-02-extensions/F11_FRONTEND.md)
+- [F12 VALIDATION_SECURITY](stage-03-reliability/F12_VALIDATION_SECURITY.md)
+- [F13 IDEMPOTENCY_CONCURRENCY](stage-03-reliability/F13_IDEMPOTENCY_CONCURRENCY.md)
+- [F14 RECOVERY_OBSERVABILITY](stage-03-reliability/F14_RECOVERY_OBSERVABILITY.md)
+- [F15 FINAL_ACCEPTANCE](stage-03-reliability/F15_FINAL_ACCEPTANCE.md)

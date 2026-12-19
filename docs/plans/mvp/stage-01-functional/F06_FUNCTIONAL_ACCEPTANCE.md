@@ -1,0 +1,27 @@
+# F06 — FUNCTIONAL_ACCEPTANCE
+Stage 1 — controlled functional MVP
+## Objective and observable result
+Primera prueba real controlada. Initial state: previous phase F05 accepted. Prerequisite: F05-04. Scope is only the tasks below; later stages excluded. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS, docs/backend/architecture/NAMING_CONVENTIONS.md, DEPENDENCY_RULES.md, TESTING_STRATEGY.md and artifact Quick Contracts relevant to listed files. All new paths proposed; existing config paths verified. No code in planning PR.
+## Tasks
+
+### F06-01 — Regresión vertical y aislamiento
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F05-04. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
+- `apps/backend/tests/feature/messaging/functional_flow.spec.ts`
+- `apps/backend/tests/feature/projects/isolation.spec.ts`
+**Implementation and technical contract:** Fake Evolution/Gemini/MCP: create two projects, QR, text, discover, approve, cancel, protected blocked, duplicate, cross-project denied; run full backend tests.
+**Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
+**Tests and acceptance:** All required checks pass; no live traffic. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
+**Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
+
+### F06-02 — Procedimiento E2E manual
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F06-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
+- `docs/plans/mvp/stage-01-functional/F06_FUNCTIONAL_ACCEPTANCE.md`
+**Implementation and technical contract:** Prepare isolated real Evolution/Gemini/MCP public harmless tool scenario, exact config placeholders, expected outputs, cleanup; user executes and records evidence.
+**Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
+**Tests and acceptance:** No stage 2 without user validation or explicit recorded blocker/approval. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
+**Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
+
+## Phase acceptance and manual verification
+Orchestrator reviews each task and phase regression; reproduce observable result above using isolated fixtures, verify negative cases and schema constraints. Real providers only user-authorized. No phase accepted until all task checkboxes and evidence are valid. Rollback own changes only; migrations reverse dependency order in disposable DB. Record blockers in HISTORY.

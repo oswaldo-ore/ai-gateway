@@ -1,0 +1,50 @@
+# F09 — ASYNC_PROCESSING
+Stage 2
+## Objective and observable result
+Ordered debounce and durable processing. Initial state: previous phase accepted; prerequisite F08-02. Scope only listed tasks; no future channels or external business logic. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS and applicable architecture NAMING_CONVENTIONS, DEPENDENCY_RULES, TESTING_STRATEGY and artifact Quick Contracts. Proposed paths subject to compatibility gates.
+## Tasks
+
+### F09-01 — Validate selected native mechanism
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F08-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
+- `docs/plans/mvp/DECISIONS.md`
+- `isolated fixture`
+**Implementation and technical contract:** Recheck D02 with real F05 workloads, delayed jobs, crash, stale worker, retry and bounded batches; approve extension.
+**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
+**Tests and acceptance:** No queue replacement without evidence. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
+**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+
+### F09-02 — Debounce and scheduling
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F09-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
+- `apps/backend/database/migrations/ — Ace-generated alter_conversations_processing (conditional) per DATA_MODEL`
+- `apps/backend/src/modules/messaging/infrastructure/models/conversation.model.ts`
+- `apps/backend/src/modules/messaging/infrastructure/repositories/conversation.repository.ts`
+- `apps/backend/src/modules/messaging/infrastructure/models/message.model.ts`
+- `apps/backend/src/modules/messaging/infrastructure/repositories/message.repository.ts`
+- `apps/backend/src/modules/messaging/application/actions/schedule_conversation_batch.action.ts`
+- `apps/backend/src/modules/messaging/application/dtos/schedule_conversation_batch.dto.ts`
+- `apps/backend/tests/unit/messaging/schedule_conversation_batch.action.spec.ts`
+- `apps/backend/app/jobs/process_message.job.ts`
+**Implementation and technical contract:** Configurable proposed 2s debounce; versioned scheduling, stale job no-op, stable order, bounded batch; native delayed jobs if verified.
+**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
+**Tests and acceptance:** Three rapid messages one batch; arrivals during processing next batch. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
+**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+
+### F09-03 — Lease and batch processing
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F09-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
+- `apps/backend/src/modules/messaging/application/actions/process_message.action.ts`
+- `apps/backend/src/modules/messaging/application/dtos/process_message.dto.ts`
+- `apps/backend/tests/unit/messaging/process_message.action.spec.ts`
+- `apps/backend/src/modules/messaging/infrastructure/models/conversation.model.ts`
+- `apps/backend/src/modules/messaging/infrastructure/repositories/conversation.repository.ts`
+- `apps/backend/src/modules/messaging/infrastructure/models/message.model.ts`
+- `apps/backend/src/modules/messaging/infrastructure/repositories/message.repository.ts`
+**Implementation and technical contract:** Use native exclusive claim or verified lease/fence; atomic processed markers and outbound intent; stale writer cannot commit; recover expired claims.
+**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
+**Tests and acceptance:** Concurrent workers one batch; no message loss on restart. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
+**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+
+## Phase acceptance and manual verification
+Review all task evidence, run applicable regression, reproduce objective with synthetic fixtures; user performs real E2E only when authorized. Rollback own changes only, migrations reverse dependency order in disposable DB. No phase acceptance without valid evidence and all task checkboxes. Record blockers in HISTORY.

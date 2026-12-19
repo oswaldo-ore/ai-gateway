@@ -1,0 +1,37 @@
+# F12 — VALIDATION_SECURITY
+Stage 3
+## Objective and observable result
+Security audit and bounded corrections. Initial state: previous phase accepted; prerequisite F11-06. Scope only listed tasks; no future channels or external business logic. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS and applicable architecture NAMING_CONVENTIONS, DEPENDENCY_RULES, TESTING_STRATEGY and artifact Quick Contracts. Proposed paths subject to compatibility gates.
+## Tasks
+
+### F12-01 — Audit ingress and authorization
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F11-06. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
+- `docs/plans/mvp/audits/security.md`
+**Implementation and technical contract:** Trace REST, CLI, webhook, job, MCP, callback and frontend; matrix only findings with exact standard and correction; classify severity.
+**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
+**Tests and acceptance:** No fixes until findings and reservations approved. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
+**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+
+### F12-02 — Harden network and credentials
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F12-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
+- `bounded discovery from approved security audit`
+- `existing clients/config only`
+**Implementation and technical contract:** Verify DNS pinning, redirect denial, private address policy, TLS, encryption/key rotation, redaction and request caps; apply approved findings.
+**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
+**Tests and acceptance:** Rebinding, redirect, secret leakage tests pass. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
+**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+
+### F12-03 — Harden limits and revalidation
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F12-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
+- `bounded discovery from approved security audit`
+- `existing middleware/actions only`
+**Implementation and technical contract:** Approve rate limits, message/tool bounds and retention; revalidate schema/config/session at claim; reject stale approval.
+**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
+**Tests and acceptance:** 429 where justified; stale schema no call; negative cases. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
+**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+
+## Phase acceptance and manual verification
+Review all task evidence, run applicable regression, reproduce objective with synthetic fixtures; user performs real E2E only when authorized. Rollback own changes only, migrations reverse dependency order in disposable DB. No phase acceptance without valid evidence and all task checkboxes. Record blockers in HISTORY.

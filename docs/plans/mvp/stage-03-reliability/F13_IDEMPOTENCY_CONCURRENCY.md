@@ -1,0 +1,43 @@
+# F13 — IDEMPOTENCY_CONCURRENCY
+Stage 3
+## Objective and observable result
+Concurrent operations safe. Initial state: previous phase accepted; prerequisite F12-03. Scope only listed tasks; no future channels or external business logic. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS and applicable architecture NAMING_CONVENTIONS, DEPENDENCY_RULES, TESTING_STRATEGY and artifact Quick Contracts. Proposed paths subject to compatibility gates.
+## Tasks
+
+### F13-01 — Audit durable claims
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F12-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
+- `docs/plans/mvp/audits/concurrency.md`
+**Implementation and technical contract:** Trace webhook dedup, instance provisioning, callback, confirmation, message delivery and queue; identify transaction gaps.
+**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
+**Tests and acceptance:** Findings with reproducible races; no speculative tables. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
+**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+
+### F13-02 — Correct confirmed races
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F13-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
+- `bounded discovery from approved concurrency audit`
+- `existing repositories/actions`
+- `new corrective migrations only if approved`
+**Implementation and technical contract:** Use native transactions, unique constraints, conditional claims/fencing; test parallel requests and crash boundaries.
+**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
+**Tests and acceptance:** One remote call per approval; duplicate callback and webhook safe. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
+**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+
+### F13-03 — Uncertain outcomes
+- [ ] Accepted by orchestrator (PENDING)
+**Depends on:** F13-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
+- `apps/backend/src/modules/mcp/application/actions/execute_mcp_tool.action.ts`
+- `apps/backend/src/modules/mcp/application/dtos/execute_mcp_tool.dto.ts`
+- `apps/backend/tests/unit/mcp/execute_mcp_tool.action.spec.ts`
+- `apps/backend/src/modules/messaging/application/actions/send_message.action.ts`
+- `apps/backend/src/modules/messaging/application/dtos/send_message.dto.ts`
+- `apps/backend/tests/unit/messaging/send_message.action.spec.ts`
+- `existing repositories`
+**Implementation and technical contract:** Verify remote reconciliation contract if supported; otherwise retain uncertain and require review; no automatic replay.
+**Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
+**Tests and acceptance:** Timeout after dispatch remains uncertain; no duplicate write. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
+**Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.
+
+## Phase acceptance and manual verification
+Review all task evidence, run applicable regression, reproduce objective with synthetic fixtures; user performs real E2E only when authorized. Rollback own changes only, migrations reverse dependency order in disposable DB. No phase acceptance without valid evidence and all task checkboxes. Record blockers in HISTORY.
