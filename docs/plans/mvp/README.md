@@ -1,0 +1,40 @@
+# AI Gateway MVP — incremental execution plan
+Status: proposed for review; execution authorization: none. Baseline main 6e45f013f33d61a6942722796d06b01b1249ec0a.
+Read [requirements](REQUIREMENTS.md), [flow](FUNCTIONAL_FLOW.md), [data model](DATA_MODEL.md), [decisions](DECISIONS.md), [traceability](TRACEABILITY.md) and [history](HISTORY.md). Architecture and AGENTS.md remain authoritative. First eligible task F00-01 after authorization. No implementation is accepted.
+## Stages
+- Stage 1: F00–F06, controlled text/public-tool vertical slice, user manual E2E at F06.
+- Stage 2: F07–F11, protected tools, optional advanced memory, debounce, audio, administration UI.
+- Stage 3: F12–F15, hardening and final acceptance.
+## Minimum scope per task
+Each task has ordered implementation substeps. The task acceptance checkbox remains the sole scheduling authority; only the orchestrator checks verified substeps and accepts the task, using one HISTORY event per task. Workers report evidence, never edit progress. Before dispatch identify minimum outcome, native reuse, necessary artifacts, deferred capabilities and verification; reserve exact files and resolve material contract gaps first. Basic native memory is mandatory in F04–F06; F08 is optional measured optimization.
+## Execution contract
+Use create-plan, execute-plan, resume-plan, testing, review, audit and atomic-commits as applicable. Orchestrator alone accepts tasks and updates the single task checkbox and HISTORY. Maximum two workers, verified low/medium profiles, three attempts total before escalation. All tasks default serial until exact disjoint file reservations and isolated mutable resources are verified; no concurrent writes to routes, migrations, lockfile, generated schemas or shared test DB. No execution beyond authorized scope. No live calls except user-authorized manual E2E. Use actual backend scripts from apps/backend: npm run typecheck, npm run build, npm test, npm run codegen; inspect Ace help before filtered test/generator commands. Every new Action has Unit coverage; every feature has Feature coverage. Record exact commands, exit codes, counts, blockers and next eligible task in HISTORY, not separate checkpoints. Roll back only own unaccepted changes; migration rollback only isolated DB, never shared data. No remote implementation commits without approval.
+## Phase index
+- [F00 TECHNICAL_SETUP](stage-01-functional/F00_TECHNICAL_SETUP.md)
+- [F01 PROJECTS](stage-01-functional/F01_PROJECTS.md)
+- [F02 EVOLUTION_WHATSAPP](stage-01-functional/F02_EVOLUTION_WHATSAPP.md)
+- [F03 MCP_INTEGRATION](stage-01-functional/F03_MCP_INTEGRATION.md)
+- [F04 AI_AGENTS](stage-01-functional/F04_AI_AGENTS.md)
+- [F05 ORCHESTRATION](stage-01-functional/F05_ORCHESTRATION.md)
+- [F06 FUNCTIONAL_ACCEPTANCE](stage-01-functional/F06_FUNCTIONAL_ACCEPTANCE.md)
+- [F07 DELEGATED_AUTH](stage-02-extensions/F07_DELEGATED_AUTH.md)
+- [F08 CONVERSATIONS_MEMORY](stage-02-extensions/F08_CONVERSATIONS_MEMORY.md)
+- [F09 ASYNC_PROCESSING](stage-02-extensions/F09_ASYNC_PROCESSING.md)
+- [F10 AUDIO](stage-02-extensions/F10_AUDIO.md)
+- [F11 FRONTEND](stage-02-extensions/F11_FRONTEND.md)
+- [F12 VALIDATION_SECURITY](stage-03-reliability/F12_VALIDATION_SECURITY.md)
+- [F13 IDEMPOTENCY_CONCURRENCY](stage-03-reliability/F13_IDEMPOTENCY_CONCURRENCY.md)
+- [F14 RECOVERY_OBSERVABILITY](stage-03-reliability/F14_RECOVERY_OBSERVABILITY.md)
+- [F15 FINAL_ACCEPTANCE](stage-03-reliability/F15_FINAL_ACCEPTANCE.md)
+
+## Native-first, controlled coupling (mandatory)
+Order: native framework capability; compatible official package; existing repository component; justified external dependency; custom implementation last. No new dependency or architecture exception without owner approval. Preserve all normative artifact boundaries, Quick Contracts, naming, shared DTO/Search foundations and approved concrete repository/DI/Vine exceptions. SDK-specific types stay at infrastructure integration boundaries; no speculative portability wrappers. Before assigning each task resolve D12 evidence and exact file reservations; workers do not choose architecture. If a native facility conflicts with a standard, cite the exact section, compare compatible alternatives, propose minimum change and stop for approval. Future channels/providers are extension points, not MVP implementations.
+
+## Docker execution baseline
+F00-02 delivers root Dockerfile, compose.yaml, .dockerignore and runtime env contract; F06 accepts the full Docker vertical slice. Backend + PostgreSQL only initially; external Evolution/MCP projects retain independent Compose. D13 defines network, persistence, commands and security. All subsequent phases preserve Compose compatibility; worker/frontend only when their phase requires them. No new task IDs; F00-02 is serial and owns deployment files.
+
+## Audit correction execution rule
+D02/D05/D06/D13 closure table in DECISIONS is authoritative for dependencies. Read each task's technical contract and ordered integration together; generic preparation/reporting belongs to this execution contract, not repeated checkboxes. Artifact Quick Contracts remain normative. Before dispatch resolve exact typed signatures/fields from listed DTOs, DATA_MODEL and approved protocol evidence; missing signatures block rather than authorize invention. Docker remains mandatory F00–F06.
+
+## Final executability classification
+READY means specification requires no new design decision, not that predecessors are accepted. RESEARCH authorizes only specified investigation after predecessors and execution approval; no implementation until owner/orchestrator records accepted result and concrete dependent contracts. BLOCKED means no implementation assignment until named gaps are resolved in the existing task, including exact paths, signatures, validation, transactions and test cases as applicable. Orchestrator alone changes classifications and records evidence in HISTORY. Existing serial chain remains. First eligible investigation F00-01 only after execution authorization. No further integral review without new finding.

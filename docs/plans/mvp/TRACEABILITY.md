@@ -1,0 +1,28 @@
+# Traceability
+Previous IDs refer to the conversation proposal, not an existing committed plan. All ranges inclusive.
+| Previous ID | Function | New phase/task | Classification / rationale |
+|---|---|---|---|
+| F00-01–06 | Technical setup | F00-01–06 | Conserved |
+| F01-01–04 | Shared foundations | F01-02 | Introduced with consumer |
+| F02-01–06 | Projects/admin/tokens | F01-01–05 | Reorganized |
+| F03-01–04 | Evolution global | F02-01–02 | Reorganized |
+| F04-01–05 | WhatsApp account/QR | F02-03–04 | Conserved |
+| F05-01–06 | Messaging | F02-05–06; F05-01–04 | Split minimum/flow |
+| F06-01–05 | Identity/conversations/debounce | F02-05; F08-01–02; F09-01–03 | Split minimum/extension |
+| F07-01–05 | Delegated auth | F07-01–04 | Conserved |
+| F08-01–05 | Mastra/Gemini/memory | F04-01–03 (basic memory); F08-01–02 (optional optimization) | Native reuse |
+| F09-01–06 | MCP | F03-01–03; F07-04 | Reorganized |
+| F10-01–06 | Confirmation/execution | F04-03; F05-02–04; F13-02–03 | Split minimum/hardening |
+| F11-01–05 | Orchestration | F05-01–04 | Conserved |
+| F12-01–04 | Audio | F10-01–03 | Conserved |
+| F13-01–05 | Recovery | F09-03; F13-01–03; F14-01–03 | Split |
+| F14-01–07 | Frontend | F11-01–06 | Conserved |
+| F15-01–04 | Acceptance | F06-01–02; F12-01–03; F15-01–03 | Split early/final |
+
+Requirements mapping: R01 F01/F06/F15; R02 F02; R03 F03; R04 F04/F08; R05 F03/F07; R06 F05/F13; R07 F02/F10; R08 F01/F11; R09 F00/F09; R10 F02/F05; R11 all phases; R12 F02/F05/F12–F15. No requirements removed. Native capability decisions remain D02/D06/D08/D09.
+
+R13 F01/F03/F04/F06; R14 F00/F04/F05/F06; R15 F04/F05/F06; R16 F07-04. Existing IDs retained; F08 basic memory responsibilities moved to F04 without adding duplicate tasks.
+
+R17: F00-01/02/03/05/06 foundations; F01-03/05 persistence and CLI; F02-01/05 Evolution and webhook; F03-01/03 authorized MCP; F04-01/03 native persistent memory; F05-01/04 orchestration; F06-01/02 functional acceptance; F07-03/F08-02/F09-02/F10-02/F11-02/F12-02/F13-02/F14-03/F15-02 incremental extensions. Existing IDs/dependencies retained.
+
+Audit closure dependencies: D02 F00-05 → F02-05/F05/F09; D05 F03-01 → F03-02/03/F05-03; D06 F04-03 → F05; D13 base F00-02 → F01, transport F03-01 → F03-02, functional F06 → F07. Existing serial task chain retained.

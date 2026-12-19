@@ -1,0 +1,18 @@
+# Functional flow
+Admin bootstrap via CLI → native admin login → create project and token → configure agent → global Evolution config → provision account → QR → verified connected status → MCP config/test/discover.
+Private text webhook → authenticate provider → resolve account from persisted instance → normalize sender/event → durable message acceptance → ordered conversation claim → Mastra proposal or response → resolve discovered tool and trusted protection policy → protected without session: block (F05), issue link (F07) → explicit approval bound to sender/project/tool/schema/arguments/revision → atomic claim → MCP call → durable result → agent interprets → outbound persisted → Evolution delivery. Every subsequent tool call repeats approval. Modification invalidates prior approval; cancellation before claim only; ambiguous reply never approves. Timeout after dispatch is uncertain, not retryable by default. No credentials in prompts. F04 supplies native persistent memory before first functional orchestration. Stage 2 adds optional advanced memory, debounce and audio. Each turn loads project instructions, current MCP discovery, native history and technical pending state; external instructions cannot override security. Intermediate tools may advance the same objective; changing a proposal invalidates its approval. After delegated login recover objective and revalidate before fresh approval. New arrivals during execution remain pending. No AI-controlled identity or business authorization.
+```mermaid
+flowchart TD
+ A[Verified webhook] --> B[Durable message]
+ B --> C[Mastra]
+ C --> D{Tool?}
+ D -->|No| H[Persist response]
+ D -->|Yes| E[Protection and schema]
+ E --> F[Exact confirmation]
+ F --> G[Atomic claim and MCP]
+ G --> H
+ H --> I[Evolution]
+```
+
+## Container topology
+Independent Evolution and MCP project Compose services communicate with backend via authorized DNS aliases on shared integration network. Backend alone joins private PostgreSQL network; native Mastra storage persists in PostgreSQL. Webhook and REST authentication remain mandatory; MCP internal destination authorization and pinned transport remain mandatory. Browser login URLs must be browser-reachable, not container aliases. Gemini uses outbound HTTPS. No fixed IPs or host filesystem dependency.
