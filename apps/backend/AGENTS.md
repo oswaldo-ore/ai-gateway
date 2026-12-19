@@ -1,10 +1,13 @@
 # Backend agent instructions
+
 Read ../../docs/backend/README.md and relevant architecture rules. For each artifact read Quick Contract and Naming Convention first, then Example and detailed rules when implementing. Do not load every document by default. CreateProject is an illustrative reference, not approved implementation. Verify installed APIs and run targeted tests. Use native Adonis @inject() for automatic constructor injection in Actions; bind only abstract contracts or special dependencies in module Providers. Application permits native DI and VineJS, not HTTP or ORM; Domain remains framework-free. PostgreSQL migration is pending.
 
 ## Action review
+
 Apply the responsibility and complexity rules in ../../docs/backend/architecture/artifacts/application/ACTION.md before accepting any Action. Review meaningful decomposition and independent tests, not just line counts.
 
 ## Test acceptance
+
 Use tests/unit for mandatory Action happy-path and relevant edge/failure tests, and tests/feature for Feature behavior. Do not create a separate integration suite by default. Avoid redundant tests of trivial artifacts or minor behavior-preserving edits. Follow ../../docs/backend/architecture/TESTING_STRATEGY.md.
 
 Enforce one independent artifact per file; Controllers group related resource endpoints and delegate each to one principal Action. Keep DTOs separate from Actions and HTTP validators; declare application schemas and messages inline in their DTO; use application validation once and HTTP request validators only for transport-specific needs. See DIRECTORY_STRUCTURE.md and artifact contracts.
@@ -14,11 +17,14 @@ Every Action execute signature uses its concrete DTO (or no parameter) and expli
 For search features follow ../../docs/backend/architecture/artifacts/infrastructure/SEARCH_REPOSITORY.md: dedicated search repository, registered typed handlers, stable sorting, trusted scope and bounded results. Use Build.searchDto only after compatibility verification.
 
 ## MVP repository policy
+
 For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; no direct Lucid/model access in Actions. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain appropriate for real substitution boundaries.
 
 ## MVP model and naming standard
+
 Follow the canonical naming, model location and Request/Resource rules in NAMING_CONVENTIONS.md. No parallel persistent entities or repository contracts.
 See the architecture NAMING_CONVENTIONS.md compatibility gate before feature adoption.
 
 ## Mandatory compatibility checkpoint
+
 Follow the Agent execution gate in [NAMING_CONVENTIONS](../../docs/backend/architecture/NAMING_CONVENTIONS.md). Do not mark compatibility or documentation consistency complete without evidence.

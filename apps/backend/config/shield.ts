@@ -1,4 +1,5 @@
 import { defineConfig } from '@adonisjs/shield'
+import app from '@adonisjs/core/services/app'
 
 const shieldConfig = defineConfig({
   /**
@@ -30,18 +31,19 @@ const shieldConfig = defineConfig({
     /**
      * Enable CSRF token verification for state-changing requests.
      */
-    enabled: false,
+    enabled: true,
 
     /**
      * Route patterns to exclude from CSRF checks.
      * Useful for external webhooks or API endpoints.
      */
-    exceptRoutes: [],
+    exceptRoutes: ['/api/v1/auth/login', '/api/v1/account/logout'],
 
     /**
      * Expose an encrypted XSRF-TOKEN cookie for frontend HTTP clients.
      */
     enableXsrfCookie: true,
+    cookieOptions: { path: '/', sameSite: 'lax', secure: app.inProduction },
 
     /**
      * HTTP methods protected by CSRF validation.

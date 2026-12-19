@@ -4,6 +4,7 @@
 - Responsibility: Lucid persistence; project scope; neutral results; shared transaction connection.
 - Location: apps/backend/src/modules/{module}/infrastructure/repositories
 - Naming: project.repository.ts / ProjectRepository
+- Testing: verify actual persistence through Feature tests of the consuming use case; no standalone Repository specs.
 
 ## Responsibility
 Lucid persistence; project scope; neutral results; shared transaction connection.
@@ -45,7 +46,7 @@ return Project.all() // unbounded, unscoped
 ```
 
 ## Testing
-Use isolated PostgreSQL; test persistence, scope and rollback.
+Use the consuming use-case Feature tests with isolated PostgreSQL; see [Testing Strategy](../../TESTING_STRATEGY.md#mvp-testing-policy).
 See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify installed APIs before implementation.
 
 ## Naming rule

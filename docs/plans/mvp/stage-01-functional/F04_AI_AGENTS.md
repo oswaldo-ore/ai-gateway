@@ -6,7 +6,7 @@ Agente Gemini propone herramientas sin ejecutarlas. Initial state: previous phas
 
 ### F04-01 — Composición Mastra y Gemini
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** F00-06 must settle native composition, model identifier, env names, limits, store initialization and exact adapter signatures; D06 final closure belongs to F04-03, not prerequisite here. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
+**Executability: BLOCKED.** F00-06 verified native `Agent`, `Memory` and `PostgresStore`, model `google/gemini-2.5-flash` with `GOOGLE_API_KEY` and a fake transport, without a separate Google adapter. Before dispatch, reserve exact paths and settle operational limits, deployment storage permissions and typed adapter contracts. D06 final closure belongs to F04-03.
 **Depends on:** F03-03. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/package.json`
 - `package-lock.json`
@@ -36,7 +36,7 @@ Agente Gemini propone herramientas sin ejecutarlas. Initial state: previous phas
 
 ### F04-02 — Agente por proyecto
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** F00-06 must settle dynamic agent input/output discriminant, resource/thread mapping, context limits and config validation; do not duplicate native history from messages. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
+**Executability: BLOCKED.** F00-06 verified dynamic instructions/tools through `RequestContext` and persistent memory keyed by trusted project resource and conversation thread. Before dispatch, settle concrete IDs, typed output discriminants, context limits, config validation, affected paths and tests. Do not duplicate native history from messages.
 **Depends on:** F04-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/ai/application/actions/generate_agent_reply.action.ts`
 - `apps/backend/src/modules/ai/application/dtos/generate_agent_reply.dto.ts`
@@ -61,7 +61,7 @@ Agente Gemini propone herramientas sin ejecutarlas. Initial state: previous phas
 
 ### F04-03 — Aprobación nativa spike
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: RESEARCH.** Compare native approval/run persistence against conditional tool_executions receipt, never duplicate memory; run D06 restart, concurrent confirmation, invalidation and uncertain outcome tests. Record exact signatures and atomicity evidence; owner approves minimum gap remedy; update F05-01–04 and F07-04.
+**Executability: RESEARCH.** Reuse native approval/run persistence verified in F00-06. Its `recoverResume()` replayed an uncertain effect; test the Gateway guard for concurrent confirmation, exact actor/proposal/arguments, invalidation, durable uncertainty and reconciliation without automatic replay. Prefer existing pending state; if insufficient, obtain owner approval for the minimal `tool_executions` receipt. D06 remains open and blocks dependent execution. Update F05-01–04 and F07-04 once verified.
 **Depends on:** F04-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated fixture`

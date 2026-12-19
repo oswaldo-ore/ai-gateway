@@ -1,6 +1,8 @@
 import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import { defineConfig, stores } from '@adonisjs/session'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const sessionConfig = defineConfig({
   /**
@@ -63,15 +65,8 @@ const sessionConfig = defineConfig({
    * list of available stores and their config.
    */
   stores: {
-    /**
-     * Store session data inside encrypted cookies.
-     */
     cookie: stores.cookie(),
-
-    /**
-     * Store session data inside the configured database.
-     */
-    database: stores.database(),
+    file: stores.file({ location: join(tmpdir(), 'ai-gateway-sessions') }),
   },
 })
 

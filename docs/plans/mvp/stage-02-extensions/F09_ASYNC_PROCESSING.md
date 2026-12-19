@@ -6,7 +6,7 @@ Ordered debounce and durable processing. Initial state: previous phase accepted;
 
 ### F09-01 — Validate selected native mechanism
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: RESEARCH.** Compare accepted D02 mechanism with its native delayed scheduling/claim facilities against measured F05 workload; prove ordering, stale jobs, crash/restart and bounded batch; no replacement without evidence. Owner approves exact debounce/lease values and schema gap; update F09-02/03 and F14-01.
+**Executability: RESEARCH.** Evaluate the selected pg-boss 12.43.0 delayed scheduling/claim facilities against measured F05 workload; prove ordering, stale jobs, crash/restart and bounded batch; no replacement without evidence. Owner approves exact debounce/lease values and schema gap; update F09-02/03 and F14-01.
 **Depends on:** F08-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated fixture`
