@@ -6,6 +6,7 @@ Descubrimiento MCP seguro por proyecto. Initial state: previous phase F02 accept
 
 ### F03-01 — Contrato protección y transporte
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Compare native Mastra MCP transport hooks with official compatible transport options; no blanket private network allowance. Run existing real socket D05/D13 tests; record exact trusted protection declaration, endpoint authorization representation, pinning hook, peer and denial counters. Owner approves exact contract; update F03-02/03 and F05-03.
 **Depends on:** F02-06. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated fixture`
@@ -32,6 +33,7 @@ Descubrimiento MCP seguro por proyecto. Initial state: previous phase F02 accept
 
 ### F03-02 — Configurar conexión única
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D05 must settle destination authorization persistence/config representation, exact DTO fields, credential replacement, route responses and revision invalidation. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F03-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated only: mcp_connections (see DATA_MODEL)`
 - `apps/backend/src/modules/mcp/infrastructure/models/mcp_connection.model.ts`
@@ -63,6 +65,7 @@ Descubrimiento MCP seguro por proyecto. Initial state: previous phase F02 accept
 
 ### F03-03 — Descubrimiento automático
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D05 must settle native transport and pagination signatures, neutral tool DTO/schema types, caps and exact routes/errors. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F03-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/mcp/application/actions/discover_mcp_tools.action.ts`
 - `apps/backend/src/modules/mcp/application/dtos/discover_mcp_tools.dto.ts`

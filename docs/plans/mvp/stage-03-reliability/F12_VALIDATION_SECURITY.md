@@ -6,6 +6,7 @@ Security audit and bounded corrections. Initial state: previous phase accepted; 
 
 ### F12-01 — Audit ingress and authorization
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Use audit skill to compare actual tracked ingress/authorization with normative rules and accepted contracts; reproduce findings with isolated fixtures, distinguish confirmed vs unknown. Record exact file/line, correction, test and severity in existing phase evidence; no fixes. Owner approves exact reservations and limits for F12-02/03.
 **Depends on:** F11-06. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/audits/security.md`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
@@ -22,6 +23,7 @@ Security audit and bounded corrections. Initial state: previous phase accepted; 
 
 ### F12-02 — Harden network and credentials
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F12-01 must provide confirmed findings, exact existing files and failing tests; no speculative hardening. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F12-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `bounded discovery from approved security audit`
 - `existing clients/config only`
@@ -40,6 +42,7 @@ Security audit and bounded corrections. Initial state: previous phase accepted; 
 
 ### F12-03 — Harden limits and revalidation
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F12-01/D10 must settle numeric limits, retention, exact middleware/action paths and error mapping. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F12-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `bounded discovery from approved security audit`
 - `existing middleware/actions only`

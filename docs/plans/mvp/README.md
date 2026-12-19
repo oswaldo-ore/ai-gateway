@@ -35,3 +35,6 @@ F00-02 delivers root Dockerfile, compose.yaml, .dockerignore and runtime env con
 
 ## Audit correction execution rule
 D02/D05/D06/D13 closure table in DECISIONS is authoritative for dependencies. Read each task's technical contract and ordered integration together; generic preparation/reporting belongs to this execution contract, not repeated checkboxes. Artifact Quick Contracts remain normative. Before dispatch resolve exact typed signatures/fields from listed DTOs, DATA_MODEL and approved protocol evidence; missing signatures block rather than authorize invention. Docker remains mandatory F00–F06.
+
+## Final executability classification
+READY means specification requires no new design decision, not that predecessors are accepted. RESEARCH authorizes only specified investigation after predecessors and execution approval; no implementation until owner/orchestrator records accepted result and concrete dependent contracts. BLOCKED means no implementation assignment until named gaps are resolved in the existing task, including exact paths, signatures, validation, transactions and test cases as applicable. Orchestrator alone changes classifications and records evidence in HISTORY. Existing serial chain remains. First eligible investigation F00-01 only after execution authorization. No further integral review without new finding.

@@ -9,3 +9,5 @@
 - Planning revision: Docker baseline D13/R17 integrated in 26 existing tasks from F00 to F15; first full Compose acceptance F06. No implementation, dependency changes or accepted tasks.
 
 - Documentary audit correction: explicit open gates, real MCP transport evidence, task contract cleanup and persistence boundary; no tasks accepted or runtime checks executed.
+
+- Final executability pass: 59 classified (3 READY, 16 RESEARCH, 40 BLOCKED); first eligible research F00-01 after execution authorization. No acceptance ticks, source changes or new documents.

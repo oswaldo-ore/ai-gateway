@@ -6,6 +6,7 @@ Advanced memory optimization only. Initial state: previous phase accepted; prere
 
 ### F08-01 — Evaluate advanced native memory
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Compare unchanged basic native memory with native working/semantic memory or summarization only if measured need. Record token/context measurements, isolation/restart and cost; no new vector service by default. Accept no-change if no demonstrated benefit; owner approves any optimization and updates F08-02.
 **Depends on:** F07-04. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/backend/providers/ai.provider.ts`
 - `apps/backend/src/modules/ai/infrastructure/adapters/mastra_agent.adapter.ts`
@@ -25,6 +26,7 @@ Advanced memory optimization only. Initial state: previous phase accepted; prere
 
 ### F08-02 — Apply justified context optimization
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F08-01 must select no-change or exact native optimization/config, test and artifact scope. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F08-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/backend/src/modules/ai/application/actions/generate_agent_reply.action.ts`
 - `apps/backend/src/modules/ai/application/dtos/generate_agent_reply.dto.ts`

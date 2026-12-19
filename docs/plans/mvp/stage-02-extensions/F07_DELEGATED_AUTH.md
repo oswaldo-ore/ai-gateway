@@ -6,6 +6,7 @@ Protected tools enabled only with verified user session. Initial state: previous
 
 ### F07-01 — Recover latest callback contract
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Inspect latest actual Gateway/Dios Vivo PR branches and tests; compare current callback contract with proposed D07, not legacy docs. Record exact link, route, request/response, errors, PAT/assertion, expiry, retry and browser URL; owner approves compatibility; update F07-02–04 before dispatch.
 **Depends on:** F06-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
@@ -22,6 +23,7 @@ Protected tools enabled only with verified user session. Initial state: previous
 
 ### F07-02 — Issue challenge
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D07 must settle challenge token format, expiry, browser URL and replacement rules, DTO and repository signatures. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F07-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated auth_challenges per DATA_MODEL`
 - `apps/backend/src/modules/auth/infrastructure/models/auth_challenge.model.ts`
@@ -44,6 +46,7 @@ Protected tools enabled only with verified user session. Initial state: previous
 
 ### F07-03 — Consume callback and session
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D07 must settle exact callback route (including integration identifier if required), body, status mapping, atomic receipt/session replacement and credential format. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F07-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated auth_sessions per DATA_MODEL`
 - `apps/backend/src/modules/auth/infrastructure/models/auth_session.model.ts`
@@ -73,6 +76,7 @@ Protected tools enabled only with verified user session. Initial state: previous
 
 ### F07-04 — Protected tool authorization
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D07/D06 must settle actor assertion claims, session lookup, protected tool gating and fresh approval resume contract. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F07-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/backend/src/modules/auth/application/actions/resolve_auth_session.action.ts`
 - `apps/backend/src/modules/auth/application/dtos/resolve_auth_session.dto.ts`

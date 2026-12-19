@@ -6,6 +6,7 @@ Conectar WhatsApp y recibir/enviar texto. Initial state: previous phase F01 acce
 
 ### F02-01 — Verificar contrato Evolution
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Compare actual deployed Evolution API/version and official matching docs, including supported webhook authentication and instance lookup semantics; isolated fixture captures exact routes, headers, bodies, statuses and event IDs. Reject unverified authentication or unsafe transport. Owner approves contract; update F02-02–06 and F10-01.
 **Depends on:** F01-05. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated fixture`
@@ -24,6 +25,7 @@ Conectar WhatsApp y recibir/enviar texto. Initial state: previous phase F01 acce
 
 ### F02-02 — Servidor global y transporte
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F02-01 must settle transport signatures, exact settings/test route, credential replacement semantics, destination authorization and redacted response. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F02-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated only: evolution_settings (see DATA_MODEL)`
 - `apps/backend/src/modules/channels/infrastructure/models/evolution_setting.model.ts`
@@ -59,6 +61,7 @@ Conectar WhatsApp y recibir/enviar texto. Initial state: previous phase F01 acce
 
 ### F02-03 — Aprovisionamiento cuenta
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F02-01 must settle instance naming, remote create/find contract and state transitions; specify DTO/response and transaction before remote call. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F02-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated only: whatsapp_accounts (see DATA_MODEL)`
 - `apps/backend/src/modules/channels/infrastructure/models/whatsapp_account.model.ts`
@@ -88,6 +91,7 @@ Conectar WhatsApp y recibir/enviar texto. Initial state: previous phase F01 acce
 
 ### F02-04 — QR y estado
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F02-01 must settle HTTP methods, QR response/expiry, status mapping, generation evidence and reconnect/renew transitions. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F02-03. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/channels/application/actions/request_whatsapp_qr.action.ts`
 - `apps/backend/src/modules/channels/application/dtos/request_whatsapp_qr.dto.ts`
@@ -124,6 +128,7 @@ Conectar WhatsApp y recibir/enviar texto. Initial state: previous phase F01 acce
 
 ### F02-05 — Identidad y recepción durable
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D02 and F02-01 must settle webhook auth/event schema, dedup key, atomic scheduling, ignored event response and exact repository methods. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F02-04. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated only: channel_identities/conversations/messages (see DATA_MODEL)`
 - `apps/backend/src/modules/messaging/infrastructure/models/channel_identity.model.ts`
@@ -156,6 +161,7 @@ Conectar WhatsApp y recibir/enviar texto. Initial state: previous phase F01 acce
 
 ### F02-06 — Entrega texto y eventos estado
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F02-01/D02 must settle send/receipt signatures, claim/result transitions, uncertain status and retry rules. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F02-05. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/messaging/application/actions/send_message.action.ts`
 - `apps/backend/src/modules/messaging/application/dtos/send_message.dto.ts`

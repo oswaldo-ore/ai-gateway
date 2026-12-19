@@ -6,6 +6,7 @@ Full MVP acceptance. Initial state: previous phase accepted; prerequisite F14-03
 
 ### F15-01 — Architecture audit
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Use audit/review skills against actual tracked code and approved standards; compare observed artifacts with Quick Contracts and accepted task evidence; findings only with exact paths/lines and reproducible verification. Owner resolves critical/medium findings or exceptions before F15-02/03.
 **Depends on:** F14-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/audits/final.md`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
@@ -22,6 +23,7 @@ Full MVP acceptance. Initial state: previous phase accepted; prerequisite F14-03
 
 ### F15-02 — Regression and security acceptance
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: READY.** Verification-only task; use accepted dependency evidence and existing tests/phase document; no design or code changes. Record exact commands/results or user evidence; stop on failure.
 **Depends on:** F15-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `existing tests`
 - `docs/plans/mvp/stage-03-reliability/F15_FINAL_ACCEPTANCE.md`
@@ -30,10 +32,10 @@ Full MVP acceptance. Initial state: previous phase accepted; prerequisite F14-03
 **Ordered implementation steps (substeps, not independent task acceptance):**
 - [ ] Repeat F06 Compose acceptance plus protected callback, audio, frontend and selected worker/recovery; record actual commands and results.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** Run actual Unit/Feature, build/typecheck; verify all R01–R12, two projects, private audio, protected login, exact approvals, concurrency/recovery; no live calls.
+**Technical contract:** Run actual Unit/Feature, build/typecheck; verify all R01–R17, two projects, private audio, protected login, exact approvals, concurrency/recovery; no live calls.
 **Ordered contract integration:**
 - [ ] Implement or verify: Run actual Unit/Feature, build/typecheck.
-- [ ] Apply and verify: verify all R01–R12, two projects, private audio, protected login, exact approvals, concurrency/recovery.
+- [ ] Apply and verify: verify all R01–R17, two projects, private audio, protected login, exact approvals, concurrency/recovery.
 - [ ] Apply and verify: no live calls.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Record counts/exit; no missing mandatory evidence. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
@@ -41,6 +43,7 @@ Full MVP acceptance. Initial state: previous phase accepted; prerequisite F14-03
 
 ### F15-03 — Manual E2E and release gate
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: READY.** Verification-only task; use accepted dependency evidence and existing tests/phase document; no design or code changes. Record exact commands/results or user evidence; stop on failure.
 **Depends on:** F15-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/stage-03-reliability/F15_FINAL_ACCEPTANCE.md`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.

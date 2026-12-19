@@ -6,6 +6,7 @@ Concurrent operations safe. Initial state: previous phase accepted; prerequisite
 
 ### F13-01 — Audit durable claims
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Compare actual transaction/claim behavior with D02/D06 and protocol contracts; reproduce races and crash boundaries in isolated PG; record exact files, state transitions and failing tests, no speculative tables. Owner approves correction scope for F13-02/03.
 **Depends on:** F12-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/audits/concurrency.md`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
@@ -21,6 +22,7 @@ Concurrent operations safe. Initial state: previous phase accepted; prerequisite
 
 ### F13-02 — Correct confirmed races
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F13-01 must supply reproducible races, exact transaction changes and approved migration if necessary. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F13-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `bounded discovery from approved concurrency audit`
 - `existing repositories/actions`
@@ -40,6 +42,7 @@ Concurrent operations safe. Initial state: previous phase accepted; prerequisite
 
 ### F13-03 — Uncertain outcomes
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F13-01 and external contracts must settle reconciliation availability; default retain uncertain, no replay; exact method/state changes required. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F13-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/backend/src/modules/mcp/application/actions/execute_mcp_tool.action.ts`
 - `apps/backend/src/modules/mcp/application/dtos/execute_mcp_tool.dto.ts`

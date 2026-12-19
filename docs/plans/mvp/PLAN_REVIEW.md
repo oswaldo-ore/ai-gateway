@@ -81,3 +81,6 @@ D13/R17 incorporated into 26 existing tasks; no new IDs, no additional phase or 
 
 ## Documentary audit corrections
 59 task sections reviewed mechanically for malformed technical-contract headings, repeated generic checkboxes and listed artifact Quick Contract obligations. D02/D05/D06/D13 explicit closure and dependencies added; F03 real socket SSRF evidence; persistence ownership clarified. Static review only: some task contract clauses remain terse and exact typed signatures/feature paths require pre-dispatch reservation and evidence; no claim of complete runtime verification or independent review. No architecture, code, dependency, task ID or phase changes.
+
+## Final executability pass
+59 task sections classified: READY 3 (F06-02, F15-02, F15-03), RESEARCH 16, BLOCKED 40. Classification is conservative: remaining contract gaps explicitly block dispatch, not delegated to workers. Research sections define alternatives, evidence, acceptance and downstream updates. Corrected unauthorized pg install wording, circular D06 prerequisite in F04-01 and final regression scope R01–R17. No runtime evidence, no independent reviewer, no implementation. Exact external contracts and typed signatures remain open where identified; do not treat plan as fully executable.

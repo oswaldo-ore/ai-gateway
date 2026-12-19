@@ -6,6 +6,7 @@ Backend operativo y gates de compatibilidad. Initial state: starter baseline in 
 
 ### F00-01 — Inventario runtime y lockfile
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Compare actual Node/npm with engines/packageManager and lockfile, not upgrades; inspect workspace ownership and installed versions with npm ci/npm ls in isolated checkout; record Node/npm versions, lockfile integrity, build/typecheck baseline and exact failures. Accept only reproducible matching runtime or owner-approved correction. Unblocks F00-02 onward.
 **Depends on:** none. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `package.json`
 - `package-lock.json`
@@ -27,6 +28,7 @@ Backend operativo y gates de compatibilidad. Initial state: starter baseline in 
 
 ### F00-02 — PostgreSQL y Lucid
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Compare official Node 24 multi-stage workspace build vs retaining workspace runtime layout; compare existing pg availability vs approved official driver installation; verify Compose/PG17 tags, CLI path, env and health route contract. D13 base evidence is mandatory; no dependency install or production Docker files until owner approves exact layout/driver and health contract. Then orchestrator specifies implementation steps in this same task. Blocks F00-03 and F01 onward.
 **Depends on:** F00-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/config/database.ts`
 - `apps/backend/start/env.ts`
@@ -51,9 +53,9 @@ Backend operativo y gates de compatibilidad. Initial state: starter baseline in 
 - [ ] Verify docker compose config --quiet; docker network create ai-gateway-integration only if absent; docker compose build backend; docker compose up -d postgres; docker compose run --rm backend node ace migration:run (verify production flags and CLI path via help); docker compose up -d backend; docker compose ps; docker compose exec backend node ace migration:status. Explicit migrations, not automatic per replica.
 - [ ] Recreate backend and postgres without deleting volumes; verify existing rows persist. Never use down -v on shared data; rollback only disposable test DB.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** Install pg in owning workspace; validate DB host/port/name/user/password; migrate existing users/tokens on disposable PostgreSQL 17; verify schema generation and rollback/reapply.
+**Technical contract:** Verify pg availability; installation requires owner approval; validate DB host/port/name/user/password; migrate existing users/tokens on disposable PostgreSQL 17; verify schema generation and rollback/reapply.
 **Ordered contract integration:**
-- [ ] Implement or verify: Install pg in owning workspace.
+- [ ] Implement or verify: Verify pg availability; installation requires owner approval.
 - [ ] Apply and verify: validate DB host/port/name/user/password.
 - [ ] Apply and verify: migrate existing users/tokens on disposable PostgreSQL 17.
 - [ ] Apply and verify: verify schema generation and rollback/reapply.
@@ -64,6 +66,7 @@ Backend operativo y gates de compatibilidad. Initial state: starter baseline in 
 
 ### F00-03 — Japa aislado
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F00-02 must settle exact test DB env names, test database guard and Compose test command; specify rejected/accepted DB names and fake transport binding before dispatch. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F00-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/tests/bootstrap.ts`
 - `apps/backend/.env.test.example`
@@ -84,6 +87,7 @@ Backend operativo y gates de compatibilidad. Initial state: starter baseline in 
 
 ### F00-04 — Compatibilidad naming y DI
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Compare native generated naming/layout with approved dot filenames/module-local models; test DI, schema generation, auth, Vine, Transformer, Tuyau and Japa in disposable fixture. Accept only passing build/typecheck/tests or owner-approved minimal exception. Blocks F01-02 and feature artifacts.
 **Depends on:** F00-03. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `isolated temporary proof of concept only`
 - `apps/backend/adonisrc.ts`
@@ -102,6 +106,7 @@ Backend operativo y gates de compatibilidad. Initial state: starter baseline in 
 
 ### F00-05 — Selección asíncrona mínima
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Compare native durable jobs, official compatible package, PostgreSQL recovery using existing records; reject memory-only scheduling and custom engine by default. Run D02 crash/duplicate/order/restart tests; record exact APIs, atomicity, worker command and cost. Owner approves selection; update F02-05/F05/F09 before dispatch.
 **Depends on:** F00-04. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated temporary spike`
@@ -122,6 +127,7 @@ Backend operativo y gates de compatibilidad. Initial state: starter baseline in 
 
 ### F00-06 — Compatibilidad Mastra
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Compare native Mastra agent/tool/memory/storage APIs and supported Gemini model integration against locked packages; fake model/MCP, isolated PG; record exact signatures, dynamic context, isolation, interception and restart evidence. No live calls or custom engine. Accept only compatible minimal composition; update F04-01/02/03.
 **Depends on:** F00-05. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated temporary spike`

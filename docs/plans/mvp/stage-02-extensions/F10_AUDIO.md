@@ -6,6 +6,7 @@ Private voice note to text reply. Initial state: previous phase accepted; prereq
 
 ### F10-01 — Verify media and Gemini support
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Compare verified Evolution media API and installed Gemini audio input formats; direct native audio vs unsupported rejection, no separate transcription provider by default. Record exact MIME/byte/time limits, request shape and fake success/failure; owner approves D08 and updates F10-02/03.
 **Depends on:** F09-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated fixture`
@@ -23,6 +24,7 @@ Private voice note to text reply. Initial state: previous phase accepted; prereq
 
 ### F10-02 — Retrieve and validate audio
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D08 must settle media API, byte/MIME/time limits, DTO and temporary storage cleanup contract. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F10-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/backend/src/modules/messaging/application/actions/retrieve_audio.action.ts`
 - `apps/backend/src/modules/messaging/application/dtos/retrieve_audio.dto.ts`
@@ -48,6 +50,7 @@ Private voice note to text reply. Initial state: previous phase accepted; prereq
 
 ### F10-03 — Integrate audio with agent
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D08 must settle native audio input type, ordering, error response and agent adapter signature. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F10-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/backend/src/modules/ai/application/actions/generate_agent_reply.action.ts`
 - `apps/backend/src/modules/ai/application/dtos/generate_agent_reply.dto.ts`

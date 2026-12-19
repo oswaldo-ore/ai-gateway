@@ -6,6 +6,7 @@ Ordered debounce and durable processing. Initial state: previous phase accepted;
 
 ### F09-01 — Validate selected native mechanism
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Compare accepted D02 mechanism with its native delayed scheduling/claim facilities against measured F05 workload; prove ordering, stale jobs, crash/restart and bounded batch; no replacement without evidence. Owner approves exact debounce/lease values and schema gap; update F09-02/03 and F14-01.
 **Depends on:** F08-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated fixture`
@@ -22,6 +23,7 @@ Ordered debounce and durable processing. Initial state: previous phase accepted;
 
 ### F09-02 — Debounce and scheduling
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F09-01 must settle debounce value, bounds, job payload/version, scheduler API and conditional migration. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F09-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated alter_conversations_processing (conditional) per DATA_MODEL`
 - `apps/backend/src/modules/messaging/infrastructure/models/conversation.model.ts`
@@ -49,6 +51,7 @@ Ordered debounce and durable processing. Initial state: previous phase accepted;
 
 ### F09-03 — Lease and batch processing
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F09-01 must settle claim/lease/fence API, duration and atomic processed/outbound transaction. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F09-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/backend/src/modules/messaging/application/actions/process_message.action.ts`
 - `apps/backend/src/modules/messaging/application/dtos/process_message.dto.ts`

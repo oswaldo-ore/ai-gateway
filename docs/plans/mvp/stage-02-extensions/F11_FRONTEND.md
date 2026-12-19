@@ -6,6 +6,7 @@ Admin configures project from browser. Initial state: previous phase accepted; p
 
 ### F11-01 — Framework and browser auth gate
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Compare compatible frontend options and native Tuyau/session/token browser auth; verify CSRF/CORS, build and typed API in isolated spike. No browser secret persistence; owner must approve frontend architecture and dependency changes separately. Specify exact files/routes/tests in F11-02–06 before dispatch.
 **Depends on:** F10-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `apps/frontend/README.md`
@@ -22,6 +23,7 @@ Admin configures project from browser. Initial state: previous phase accepted; p
 
 ### F11-02 — Frontend bootstrap and login
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D09 must settle framework, browser auth, exact files, commands and frontend container layout. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F11-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/frontend/package.json`
 - `package-lock.json`
@@ -44,6 +46,7 @@ Admin configures project from browser. Initial state: previous phase accepted; p
 
 ### F11-03 — Projects and tokens screens
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D09 and F01 contracts must settle exact routes/components, typed API and tests. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F11-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/frontend/src/ (reserve exact routes/components after F11-01)`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
@@ -60,6 +63,7 @@ Admin configures project from browser. Initial state: previous phase accepted; p
 
 ### F11-04 — Evolution and QR screens
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D09 and F02 contracts must settle exact routes/components, polling and QR state tests. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F11-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/frontend/src/ (reserve exact routes/components after F11-01)`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
@@ -76,6 +80,7 @@ Admin configures project from browser. Initial state: previous phase accepted; p
 
 ### F11-05 — Agent, MCP and delegated auth screens
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D09 and F03/F07 contracts must settle exact routes/components, credential replacement and validation. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F11-04. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/frontend/src/ (reserve exact routes/components after F11-01)`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
@@ -93,6 +98,7 @@ Admin configures project from browser. Initial state: previous phase accepted; p
 
 ### F11-06 — Conversation and operation views
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D09/D06 must settle read-view DTOs, pagination filters, response fields and exact frontend/backend paths. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F11-05. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/frontend/src/ (reserve exact routes/components after F11-01)`
 - `apps/backend/src/modules/messaging/application/actions/search_conversations.action.ts`

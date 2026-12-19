@@ -6,6 +6,7 @@ Flujo texto público completo. Initial state: previous phase F04 accepted. Prere
 
 ### F05-01 — Procesar mensaje y propuesta
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D02/D06 must settle claim/processing transaction, proposal result types, pending lookup and atomic outbound/processed transition. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F04-03. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/messaging/application/actions/process_message.action.ts`
 - `apps/backend/src/modules/messaging/application/dtos/process_message.dto.ts`
@@ -34,6 +35,7 @@ Flujo texto público completo. Initial state: previous phase F04 accepted. Prere
 
 ### F05-02 — Persistir aprobación exacta
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D06 must settle authoritative approval storage, exact nonce/expiry and canonical binding, cancellation/modify transitions and DTO signatures. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F05-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated only: tool_executions (conditional) (see DATA_MODEL)`
 - `apps/backend/src/modules/mcp/infrastructure/models/tool_execution (conditional).model.ts`
@@ -62,6 +64,7 @@ Flujo texto público completo. Initial state: previous phase F04 accepted. Prere
 
 ### F05-03 — Confirmar y ejecutar
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D05/D06 must settle atomic claim API, current schema/config checks, actual result/uncertain mapping and no-replay transaction boundary. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F05-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/mcp/application/actions/confirm_tool_execution.action.ts`
 - `apps/backend/src/modules/mcp/application/dtos/confirm_tool_execution.dto.ts`
@@ -88,6 +91,7 @@ Flujo texto público completo. Initial state: previous phase F04 accepted. Prere
 
 ### F05-04 — Responder y continuar
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D02/D06 must settle resume result contract, bounded steps, outbound scheduling and cancellation behavior. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F05-03. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/messaging/application/actions/complete_message_processing.action.ts`
 - `apps/backend/src/modules/messaging/application/dtos/complete_message_processing.dto.ts`

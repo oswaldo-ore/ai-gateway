@@ -6,6 +6,7 @@ Agente Gemini propone herramientas sin ejecutarlas. Initial state: previous phas
 
 ### F04-01 — Composición Mastra y Gemini
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F00-06 must settle native composition, model identifier, env names, limits, store initialization and exact adapter signatures; D06 final closure belongs to F04-03, not prerequisite here. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F03-03. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/package.json`
 - `package-lock.json`
@@ -22,9 +23,9 @@ Agente Gemini propone herramientas sin ejecutarlas. Initial state: previous phas
 - [ ] Use stable persisted conversation thread_key and trusted project/identity resource key; prove restart and isolation before F05.
 - [ ] Configure native Mastra PostgreSQL store against persistent DB volume using isolated schema/database and least privilege; verify workspace runtime imports and outbound Gemini access without baked secrets.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** Use verified D06 APIs, move dependency ownership only if needed; Gemini secret from env; bounded time/token/steps; native agent execution with tools intercepted.
+**Technical contract:** Use verified F00-06 APIs; D06 closure follows in F04-03, move dependency ownership only if needed; Gemini secret from env; bounded time/token/steps; native agent execution with tools intercepted.
 **Ordered contract integration:**
-- [ ] Implement or verify: Use verified D06 APIs, move dependency ownership only if needed.
+- [ ] Implement or verify: Use verified F00-06 APIs; D06 closure follows in F04-03, move dependency ownership only if needed.
 - [ ] Apply and verify: Gemini secret from env.
 - [ ] Apply and verify: bounded time/token/steps.
 - [ ] Apply and verify: native agent execution with tools intercepted.
@@ -35,6 +36,7 @@ Agente Gemini propone herramientas sin ejecutarlas. Initial state: previous phas
 
 ### F04-02 — Agente por proyecto
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F00-06 must settle dynamic agent input/output discriminant, resource/thread mapping, context limits and config validation; do not duplicate native history from messages. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F04-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/ai/application/actions/generate_agent_reply.action.ts`
 - `apps/backend/src/modules/ai/application/dtos/generate_agent_reply.dto.ts`
@@ -59,6 +61,7 @@ Agente Gemini propone herramientas sin ejecutarlas. Initial state: previous phas
 
 ### F04-03 — Aprobación nativa spike
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: RESEARCH.** Compare native approval/run persistence against conditional tool_executions receipt, never duplicate memory; run D06 restart, concurrent confirmation, invalidation and uncertain outcome tests. Record exact signatures and atomicity evidence; owner approves minimum gap remedy; update F05-01–04 and F07-04.
 **Depends on:** F04-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - `isolated fixture`

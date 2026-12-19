@@ -6,6 +6,7 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 
 ### F01-01 — Bootstrap administrador
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** Specify existing login/logout routes and exact CLI arguments, duplicate email behavior, native hashing and admin bootstrap authorization after F00-04. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F00-06. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/start/routes.ts`
 - `apps/backend/app/controllers/new_account_controller.ts`
@@ -26,6 +27,7 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 
 ### F01-02 — DTO y búsqueda con primer consumidor
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D03 must prove distinct DTO brands, typed heterogeneous search dispatch and native paginator; reserve exact Unit/Feature paths and signatures from DTO/SEARCH_REPOSITORY standards. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F01-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/shared/application/dtos/build.ts`
 - `apps/backend/src/shared/application/dtos/dto_of.ts`
@@ -46,6 +48,7 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 
 ### F01-03 — Persistencia proyectos y configuración
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** Specify concrete repository method signatures and shared transaction boundary for project/config creation; initial agent config values required by DATA_MODEL must be decided before migration/use. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F01-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated only: projects/project_configs (see DATA_MODEL)`
 - `apps/backend/src/modules/projects/infrastructure/models/project.model.ts`
@@ -70,6 +73,7 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 
 ### F01-04 — CRUD y configuración REST
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** Resolve exact project/config DTO fields, optional PATCH fields, validation bounds, response shape, search repository path and full route prefixes; no invented defaults. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F01-03. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/projects/application/actions/create_project.action.ts`
 - `apps/backend/src/modules/projects/application/dtos/create_project.dto.ts`
@@ -109,6 +113,7 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 
 ### F01-05 — Token integración y CLI
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** Resolve token format/entropy/hash, expiry/rotation rules, CLI args, one-time response and middleware registration path; specify transaction and errors. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F01-04. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated only: project_tokens (see DATA_MODEL)`
 - `apps/backend/src/modules/projects/infrastructure/models/project_token.model.ts`

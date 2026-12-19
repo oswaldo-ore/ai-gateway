@@ -6,6 +6,7 @@ Primera prueba real controlada. Initial state: previous phase F05 accepted. Prer
 
 ### F06-01 — Regresión vertical y aislamiento
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** F02-01/D05/D06 must supply exact fixture payloads, expected states and test paths; enumerate R13–R17 as well as R01–R12. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F05-04. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/tests/feature/messaging/functional_flow.spec.ts`
 - `apps/backend/tests/feature/projects/isolation.spec.ts`
@@ -27,6 +28,7 @@ Primera prueba real controlada. Initial state: previous phase F05 accepted. Prer
 
 ### F06-02 — Procedimiento E2E manual
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: READY.** Verification-only task; use accepted dependency evidence and existing tests/phase document; no design or code changes. Record exact commands/results or user evidence; stop on failure.
 **Depends on:** F06-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/stage-01-functional/F06_FUNCTIONAL_ACCEPTANCE.md`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.

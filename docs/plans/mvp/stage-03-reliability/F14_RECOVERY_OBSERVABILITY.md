@@ -6,6 +6,7 @@ Restart recovery and operations guide. Initial state: previous phase accepted; p
 
 ### F14-01 — Recover pending work
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D02/D06/F09 must settle scheduler, recoverable states, retry bounds and exact repository methods. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F13-03. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/backend/src/modules/messaging/application/actions/recover_pending_messages.action.ts`
 - `apps/backend/src/modules/messaging/application/dtos/recover_pending_messages.dto.ts`
@@ -27,6 +28,7 @@ Restart recovery and operations guide. Initial state: previous phase accepted; p
 
 ### F14-02 — Structured logging and maintenance
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** D10 must settle retention/expiry/rotation and log fields, exact existing job/action paths. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F14-01. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `apps/backend/config/logger.ts`
 - `bounded discovery existing jobs/actions`
@@ -44,6 +46,7 @@ Restart recovery and operations guide. Initial state: previous phase accepted; p
 
 ### F14-03 — Operational verification
 - [ ] Accepted by orchestrator (PENDING)
+**Executability: BLOCKED.** Accepted deployment and recovery tasks must supply exact commands, backup/restore and rotation procedure; no production mutation. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F14-02. **Worker:** medium; serial default due to shared resources; parallel only after explicit disjoint reservations. **Allowed scope / artifacts:**
 - `docs/plans/mvp/stage-03-reliability/F14_RECOVERY_OBSERVABILITY.md`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
