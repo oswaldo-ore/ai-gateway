@@ -24,6 +24,6 @@ Requirements mapping: R01 F01/F06/F15; R02 F01-05/F02-01–06/F15 (PROJECT_TOKEN
 
 R13 F01/F03/F04/F06; R14 F00/F04/F05/F06; R15 F04/F05/F06; R16 F07-04. Existing IDs retained; F08 basic memory responsibilities moved to F04 without adding duplicate tasks.
 
-R17: F00-01/02/03/05/06 foundations; F01-03/05 persistence and CLI; F02-01/05 Evolution and webhook; F03-01/03 authorized MCP; F04-01/03 native persistent memory; F05-01/04 orchestration; F06-01/02 functional acceptance; F07-03/F08-02/F09-02/F10-02/F11-02/F12-02/F13-02/F14-03/F15-02 incremental extensions. Existing IDs/dependencies retained.
+R17: F00-01/02/03/05/06 foundations; F01-03/05 persistence and CLI; F02-01–06 Evolution account provisioning, QR/connection lifecycle, webhooks, phone identity and text messaging; F03-01/03 authorized MCP; F04-01/03 native persistent memory; F05-01/04 orchestration; F06-01/02 functional acceptance; F07-03/F08-02/F09-02/F10-02/F11-02/F12-02/F13-02/F14-03/F15-02 incremental extensions. Existing IDs/dependencies retained.
 
 Audit closure dependencies: D02 F00-05 → F02-05/F05/F09; D05 F03-01 → F03-02/03/F05-03; D06 F04-03 → F05; D13 base F00-02 → F01, transport F03-01 → F03-02, functional F06 → F07. Existing serial task chain retained.
