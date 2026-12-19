@@ -23,72 +23,39 @@ Readonly neutral data; explicit mapping; no transport types.
 ## Forbidden
 Do not violate the layer boundary or bypass trusted identity, validation and authorization.
 
-## Example
-Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
+## Mandatory DTO contract
+Structured Action inputs are concrete DTO classes, not interfaces or type aliases. Use a private constructor, readonly fields, a private nominal member, and a static async from() factory. The factory is the sole execution point for the independent application schema and constructs the DTO from normalized data. Use unknown only at this explicit raw-input validation boundary, never for Action signatures or DTO fields. This exception is intentional: untrusted input cannot honestly be typed as validated data. No unsafe casts, BaseDto, ORM, HTTP or provider SDK dependencies. Keep trusted identity separate from user-controlled input. Reuse an existing validated instance; serialized data must be reconstructed at ingress. Readonly is shallow; protect nested data where needed.
 
+## Example
+Illustrative target code, not compiled.
 ```ts
 import type { Infer } from '@vinejs/vine/types'
-import type { createProjectValidator } from '../validators/create_project_validator.js'
-export type CreateProjectDto = Readonly<Infer<typeof createProjectValidator>>
-```
+import { createProjectValidator } from '../validators/create_project_validator.js'
 
-`project_dto.ts` (separate file):
+export class CreateProjectDto {
+  private constructor(
+    private readonly data: Readonly<Infer<typeof createProjectValidator>>,
+  ) {}
+
+  get name(): string {
+    return this.data.name
+  }
+
+  static async from(input: unknown): Promise<CreateProjectDto> {
+    const data = await createProjectValidator.validate(input)
+    return new CreateProjectDto(Object.freeze(data))
+  }
+}
+```
+The private data member prevents structural assignment of plain objects; the factory validates once. Do not bypass it with assertions. Explicitly map DTO fields when persisting or serializing; do not spread class instances.
+
+Output and internal result DTOs that do not represent validated Action inputs may remain explicit Readonly type aliases, in separate files:
 ```ts
 export type ProjectDto = Readonly<{ id: number; name: string }>
 ```
 
-## Anti-pattern
-
-```ts
-type CreateProjectDto = HttpContext
-```
-
 ## Testing
-Cover meaningful mapping and optional fields through existing Unit or Feature tests; no standalone DTO tests required.
-See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify installed APIs before implementation.
+Cover normalization, meaningful rejection and custom messages through focused Unit or Feature tests without duplicating schema assertions. Every Action test constructs its input through the DTO factory.
 
-## Naming rule
-Use camelCase for owned TypeScript data fields and API keys. Database tables and columns remain snake_case. Preserve external SDK/protocol keys and map explicitly. See [naming conventions](../../NAMING_CONVENTIONS.md).
-
-## Mandatory DTO contract
-Use exported type aliases with Readonly and camelCase fields. Input DTOs with application schemas derive their types via VineJS Infer; internal and output DTOs use explicit field types. Separate input/output when responsibilities differ. Readonly is shallow and compile-time only; use readonly nested types where needed. No any, BaseDto, decorators, framework/ORM/provider SDK types, executable validation, database access, automatic mass assignment or generic from() factories. Controllers map transport input explicitly; application schemas validate use-case inputs; trusted identity comes from authenticated context, not request fields. Repositories return neutral DTOs, never Lucid models.
-
-```ts
-export type CreateChannelAccountDto = Readonly<{
-  projectId: string
-  providerId: string
-  instanceName: string
-}>
-```
-
-`channel_account_dto.ts` (separate file):
-```ts
-export type ChannelAccountDto = Readonly<{
-  id: string
-  projectId: string
-  providerId: string
-  instanceName: string
-}>
-```
-
-```ts
-// Explicit mapping after validation and authentication
-const dto: CreateChannelAccountDto = {
-  projectId: trustedProjectId,
-  providerId: input.providerId,
-  instanceName: input.instanceName,
-}
-```
-The example assumes trustedProjectId has already been resolved. It is not an approved feature implementation.
-
-## Schema-derived input DTO
-```ts
-import type { Infer } from '@vinejs/vine/types'
-import type { createProjectValidator } from '../validators/create_project_validator.js'
-export type CreateProjectDto = Readonly<Infer<typeof createProjectValidator>>
-```
-The inferred type is not proof of runtime validation. Never cast untrusted input to bypass validation. Keep trusted identity separate from user-controlled fields. See [APPLICATION_VALIDATOR](APPLICATION_VALIDATOR.md).
-
-Each independent input, output or internal DTO MUST have its own file. Never declare DTOs inside Actions, Jobs, Controllers or repositories. The schema-derived DTO has no executable validation.
-
-DTO fields and public contracts must have concrete types. No any, unknown, object or untyped dictionaries as placeholders. Use explicit unions or structured types for supported variants. Do not cast raw external data into DTOs.
+## Naming and file boundaries
+One DTO per file, camelCase fields, PascalCase class, snake_case filename. No inline DTO declarations in Actions, Controllers, Jobs or repositories. See [APPLICATION_VALIDATOR](APPLICATION_VALIDATOR.md).

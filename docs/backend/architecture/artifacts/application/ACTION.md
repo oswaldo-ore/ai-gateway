@@ -32,12 +32,10 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 import type { CreateProjectDto } from '../dtos/create_project_dto.js'
 import type { ProjectDto } from '../dtos/project_dto.js'
 import type { ProjectRepositoryContract } from '../contracts/project_repository_contract.js'
-import { createProjectValidator } from '../validators/create_project_validator.js'
 export class CreateProjectAction {
   constructor(private readonly repository: ProjectRepositoryContract) {}
   async execute(dto: CreateProjectDto): Promise<ProjectDto> {
-    const data: CreateProjectDto = await createProjectValidator.validate(dto)
-    return this.repository.create(data)
+    return this.repository.create(dto)
   }
 }
 ```
@@ -62,32 +60,7 @@ See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify instal
 - Persistence belongs in repositories; external protocol mechanics belong in adapters/clients.
 
 ## Decomposition example
-Illustrative application-only composition; not an approved messaging implementation. The steps must enforce trusted identity, durable execution and delivery policies through their own contracts.
-
-```ts
-import type { IncomingMessageDto } from '../dtos/incoming_message_dto.js'
-
-// Concrete application Actions, imported from their own files.
-import type { ResolveMessageContextAction } from './resolve_message_context_action.js'
-import type { ExecuteAgentAction } from './execute_agent_action.js'
-import type { QueueReplyAction } from './queue_reply_action.js'
-
-export class ProcessIncomingMessageAction {
-  constructor(
-    private readonly resolveContext: ResolveMessageContextAction,
-    private readonly executeAgent: ExecuteAgentAction,
-    private readonly queueReply: QueueReplyAction,
-  ) {}
-
-  async execute(dto: IncomingMessageDto): Promise<void> {
-    const context = await this.resolveContext.execute(dto)
-    const reply = await this.executeAgent.execute({ ...context, messageId: dto.messageId })
-    await this.queueReply.execute({ ...context, messageId: dto.messageId, text: reply.text })
-  }
-}
-```
-
-Each independent Action owns its responsibility; the coordinator owns sequencing. Define actual DTOs in their own files. Inject concrete Actions directly; do not create a contract for each Action. Use a separate contract only for a genuine architectural or substitution boundary. Bind runtime dependencies explicitly in providers. QueueReply must use durable idempotency; the example alone does not implement it.
+A coordinator injects concrete Actions and invokes each with its own validated DTO. Reuse an existing instance when the contract matches; otherwise construct the target DTO via its from() factory with explicitly mapped fields. Never spread DTO instances or pass raw object literals to execute(). Preserve transaction ownership and durable idempotency.
 
 ## Complexity anti-pattern
 ```ts
@@ -108,7 +81,7 @@ Test each extracted Action independently; test coordinator order, argument mappi
 Every Action, including simple delegating, extracted and coordinating Actions, MUST have a dedicated Unit spec covering its happy path and relevant edge/failure cases. Test execute() behavior with fake ports, not private methods. Do not invent branches or duplicate assertions for coverage. Existing Action tests must be maintained when behavior changes; minor behavior-preserving edits do not require new tests. Feature coverage is additionally required for new features. See [testing strategy](../../TESTING_STRATEGY.md).
 
 ## Input validation
-Actions with application input schemas MUST validate before side effects and use the returned normalized data. Standalone VineJS is allowed; HTTP context and ORM remain forbidden. Internal typed inputs without runtime validation needs need no schema. Enforce authorization and use-case invariants independently. Cover relevant invalid input in the Action Unit spec. See [APPLICATION_VALIDATOR](APPLICATION_VALIDATOR.md).
+The input DTO factory owns schema execution. Actions consume validated instances and never repeat VineJS validation. Authorization, business invariants and state-dependent checks remain in Actions. See [APPLICATION_VALIDATOR](APPLICATION_VALIDATOR.md).
 
 ## Mandatory typed signature
-Every Action declares explicit input and return types. Use a dedicated DTO for structured input; no input parameter for parameterless use cases. Never use unknown, any, object, Function, or generic dictionaries as substitutes for an Action contract. No unsafe assertions to manufacture DTOs. Runtime validation of a typed DTO remains mandatory when a schema exists. Raw external data must be narrowed and mapped at the transport boundary before calling the Action.
+Every Action declares explicit input and return types. Use a dedicated DTO for structured input; no input parameter for parameterless use cases. Never use unknown, any, object, Function, or generic dictionaries as substitutes for an Action contract. No unsafe assertions to manufacture DTOs. Construct structured inputs through their DTO factory before execute(); never cast raw input into a DTO.

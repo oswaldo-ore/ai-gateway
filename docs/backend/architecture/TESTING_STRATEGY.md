@@ -31,4 +31,4 @@ Test each extracted Action independently using fake ports. Test the coordinator 
 - Run targeted checks per task and broader regression checks before phase acceptance. Orchestrator verifies meaningful coverage and rejects redundant or empty tests.
 
 ## Validation coverage
-For Actions owning runtime input validation, Unit tests cover valid normalized input and relevant invalid inputs, including absence of side effects on rejection. Feature tests cover transport mapping and externally observable validation errors; do not repeat every schema rule at both levels. No standalone tests for inferred DTOs or trivial schemas.
+Test DTO factories for meaningful normalization, invalid input and custom messages in focused Unit or Feature coverage. Action tests use validated DTO instances and cover business behavior. Feature tests verify observable rejection and absence of side effects; do not duplicate every schema assertion. No mandatory standalone tests for trivial output DTOs.

@@ -28,12 +28,13 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 
 ```ts
 import { test } from '@japa/runner'
+import { CreateProjectDto } from '../../../src/modules/projects/application/dtos/create_project_dto.js'
 import { CreateProjectAction } from '../../../src/modules/projects/application/actions/create_project_action.js'
 test('creates project through port', async ({ assert }) => {
   const action = new CreateProjectAction({
     async create(dto) { return { id: 1, name: dto.name } },
   })
-  assert.deepEqual(await action.execute({ name: 'Demo' }), { id: 1, name: 'Demo' })
+  assert.deepEqual(await action.execute(await CreateProjectDto.from({ name: 'Demo' })), { id: 1, name: 'Demo' })
 })
 ```
 
