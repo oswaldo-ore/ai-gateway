@@ -2,32 +2,30 @@
 
 ## Quick Contract
 - Responsibility: VineJS transport validation; no business authorization.
-- Location: apps/backend/app/validators
-- Naming: update_project.request.ts / UpdateProjectRequest
+- Location: `apps/backend/app/validators`.
+- Naming: `update_project.request.ts` / `UpdateProjectRequest`.
 
 ## Responsibility
-VineJS transport validation; no business authorization.
+A Request is an optional native VineJS validator for transport-specific input such as headers, envelopes or route parameters. It does not replace application DTO validation.
 
 ## Location
-`apps/backend/app/validators`
+`apps/backend/app/validators`.
 
 ## Naming Convention
-update_project.request.ts / UpdateProjectRequest
-
-## Dependencies
-Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
+- File: `{functional_name}.request.ts` using snake_case.
+- Export: PascalCase functional name plus `Request`; export the native compiled Vine validator, not an artificial class.
 
 ## Rules
-VineJS transport validation; no business authorization.
+HTTP validators handle only transport-specific requirements. Use native Request and Response. DTO.from() validates application payloads once; do not repeat the same rules or schema in HTTP. Translate validation errors appropriately. No pass-through validator, custom request or context is required. See [DTO](../application/DTO.md).
 
 ## Forbidden
-Do not violate the layer boundary or bypass trusted identity, validation and authorization.
+Do not implement business authorization or duplicate application validation.
 
 ## Example
-Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
 
 ```ts
 import vine from '@vinejs/vine'
+
 export const UpdateProjectRequest = vine.create({
   params: vine.object({ id: vine.number().positive() }),
 })
@@ -40,13 +38,4 @@ const input = request.all() // unsafe if passed to persistence without validatio
 ```
 
 ## Testing
-Cover invalid route parameters through Feature tests.
-See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify installed APIs before implementation.
-
-## Naming rule
-Use camelCase for owned TypeScript data fields and API keys. Database tables and columns remain snake_case. Preserve external SDK/protocol keys and map explicitly. See [naming conventions](../../NAMING_CONVENTIONS.md).
-
-## Transport boundary
-HTTP validators are optional and handle only transport-specific requirements (headers, envelope or route shape). Use native Request and Response. DTO.from() validates application payloads once; do not repeat the same rules or schema in HTTP. Translate validation errors appropriately. No pass-through validator, custom request or context is required. See [DTO](../application/DTO.md).
-
-HTTP-only Request: `update_project.request.ts` / `UpdateProjectRequest`, a native Vine compiled validator export, not a mandatory class. DTO validation remains authoritative.
+Cover invalid route parameters and transport-specific rejection through Feature tests. See [TEST](../testing/TEST.md) for Japa examples. Verify installed APIs before implementation.

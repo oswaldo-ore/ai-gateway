@@ -2,36 +2,42 @@
 
 ## Quick Contract
 - Responsibility: Map SDK results/errors to neutral port; no workflows.
-- Location: apps/backend/src/modules/{module}/infrastructure/adapters
-- Naming: agent.adapter.ts / AgentAdapter
+- Location: `apps/backend/src/modules/{module}/infrastructure/adapters`.
+- Naming: `agent.adapter.ts` / `AgentAdapter`.
 
 ## Responsibility
-Map SDK results/errors to neutral port; no workflows.
+Map SDK results and errors to a neutral application contract. No workflows or provider-specific types leak into Application.
 
 ## Location
-`apps/backend/src/modules/{module}/infrastructure/adapters`
+`apps/backend/src/modules/{module}/infrastructure/adapters`.
 
 ## Naming Convention
-agent.adapter.ts / AgentAdapter
+- File: `{provider_or_role}.adapter.ts` using snake_case.
+- Export: PascalCase name plus `Adapter`.
 
 ## Dependencies
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
 
 ## Rules
-Map SDK results/errors to neutral port; no workflows.
+- Map SDK results and errors to the neutral application contract.
+- Preserve external protocol keys at the integration boundary; map explicitly to internal camelCase fields.
+- Validate and normalize provider data before it crosses into Application.
+- Keep provider SDK imports and response types inside Infrastructure.
+- No workflows, persistence orchestration or business rules.
 
 ## Forbidden
-Do not violate the layer boundary or bypass trusted identity, validation and authorization.
+Do not return raw provider responses or expose SDK types through application contracts.
 
 ## Example
-Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
+Illustrative target code; not an existing feature. The SDK signature is illustrative, not a Mastra API.
 
 ```ts
-// Import independently declared port and SDK boundary types.
 import { AgentProviderContract } from '../../application/contracts/agent_provider.contract.js'
 import type { AgentSdk } from '../clients/agent_sdk.client.js'
+
 export class AgentAdapter extends AgentProviderContract {
   constructor(private readonly sdk: AgentSdk) { super() }
+
   async reply(text: string): Promise<string> {
     const result = await this.sdk.generate(text)
     return result.text
@@ -46,5 +52,4 @@ return rawProviderResponse // SDK leakage
 ```
 
 ## Testing
-Fake SDK; assert mapping. Illustrative SDK-neutral interface, not Mastra signature.
-See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify installed APIs before implementation.
+Fake SDK; assert mapping and error translation. See [TEST](../testing/TEST.md) for Japa examples. Verify installed APIs before implementation.

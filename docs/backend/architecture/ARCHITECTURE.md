@@ -17,12 +17,14 @@ Application owns VineJS input schemas declared inline in input DTOs; Domain rema
 ## Search boundary
 Dedicated search repositories expose typed read/search methods; shared abstract SearchRepository coordinates registered filters, sorts, scope and Lucid pagination. Application owns validated search criteria and neutral results. See [SEARCH_REPOSITORY](artifacts/infrastructure/SEARCH_REPOSITORY.md). No generic CRUD base repository.
 
+## Artifact documentation
+Each artifact owns its responsibility, location, naming, structure, rules, examples and anti-patterns in its own specification. See the [artifact index](artifacts/README.md). Do not create a second global naming specification or repeat artifact rules in unrelated documents.
+
 ## Native framework utilities
 Prefer native AdonisJS and Lucid mechanisms over custom wrappers. Use @inject() for automatic concrete dependency resolution; module Providers bind abstract contracts and special dependencies only. Do not register every Action manually. Preserve Application boundaries and framework-free Domain. See DEPENDENCY_INJECTION.md.
 
 ## MVP repository dependency
 For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; no direct Lucid/model access in Actions. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain appropriate for real substitution boundaries.
 
-## MVP model and naming standard
-MVP target: use snake_case functional names with dot artifact suffixes (`create_project.action.ts`, `project.dto.ts`, `project.model.ts`, `project.repository.ts`, `projects.controller.ts`, `update_project.request.ts`, `project.resource.ts`, `process_message.job.ts`). Classes use PascalCase with artifact suffix except Lucid models (`Project`). Models are the persistent entities; no parallel Entity classes or entity mappers. Place models in `apps/backend/src/modules/{module}/infrastructure/models`. Domain is optional for actual pure business rules. Requests are native Vine validators; Resources are native Adonis Transformers, not custom wrappers. Preserve framework-reserved files. Inject concrete same-module repositories; no repository contracts or dedicated bindings. The shared abstract SearchRepository remains.
-See the architecture NAMING_CONVENTIONS.md compatibility gate before feature adoption.
+## Framework compatibility
+Verify framework-sensitive conventions against the exact installed dependency versions. Follow [FRAMEWORK_COMPATIBILITY](FRAMEWORK_COMPATIBILITY.md) before adopting a new artifact or framework integration.
