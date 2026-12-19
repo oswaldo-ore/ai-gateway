@@ -16,34 +16,34 @@ All 59 tasks now carry a responsibility-specific classification and D12 evidence
 
 | Task | Responsibility | Candidate capability | Decision | Justification |
 |---|---|---|---|---|
-| F00-01 | Inventario runtime y lockfile | runtime/lockfile; npm ci and package exports | RESEARCH | Version evidence pending |
+| F00-01 | Runtime and lockfile inventory | runtime/lockfile; npm ci and package exports | RESEARCH | Version evidence pending |
 | F00-02 | PostgreSQL y Lucid | Lucid 22.5.1 database config, migrations and pg driver; no pool wrapper | RESEARCH | Version evidence pending |
 | F00-03 | Japa aislado | Japa 5.4.0 native suites and database isolation | RESEARCH | Version evidence pending |
 | F00-04 | Compatibilidad naming y DI | core 7.7.2 DI/Ace, Lucid 22.5.1 model discovery, Tuyau 1.3.1 | RESEARCH | Version evidence pending |
-| F00-05 | Selección asíncrona mínima | native/official durable jobs; exact package/version not selected | RESEARCH | Version evidence pending |
+| F00-05 | Minimal asynchronous mechanism selection | native/official durable jobs; exact package/version not selected | RESEARCH | Version evidence pending |
 | F00-06 | Compatibilidad Mastra | Mastra Agent, Memory, MCPClient, PostgresStore, approval/resume | RESEARCH | Version evidence pending |
 | F01-01 | Bootstrap administrador | starter admin auth; verify auth 10.1.1 guard and Ace bootstrap | REUSE | Existing component |
-| F01-02 | DTO y búsqueda con primer consumidor | Vine 4.4.0 compile/inference and Lucid pagination; retain approved DTO/Search contracts | RESEARCH | Version evidence pending |
-| F01-03 | Persistencia proyectos y configuración | Lucid schema, constraints and transactions | RESEARCH | Version evidence pending |
-| F01-04 | CRUD y configuración REST | native router, Vine, transformers, exception handler and concrete DI | RESEARCH | Version evidence pending |
-| F01-05 | Token integración y CLI | auth token provider and Ace; project token semantics separate from admin identity | RESEARCH | Version evidence pending |
+| F01-02 | DTO and search with the first consumer | Vine 4.4.0 compile/inference and Lucid pagination; retain approved DTO/Search contracts | RESEARCH | Version evidence pending |
+| F01-03 | Project and configuration persistence | Lucid schema, constraints and transactions | RESEARCH | Version evidence pending |
+| F01-04 | REST CRUD and configuration | native router, Vine, transformers, exception handler and concrete DI | RESEARCH | Version evidence pending |
+| F01-05 | Integration token and CLI | auth token provider and Ace; project token semantics separate from admin identity | RESEARCH | Version evidence pending |
 | F02-01 | Verify Evolution API contract | deployed server version, exact HTTP requests, webhook events and connected-account phone field | RESEARCH | Version evidence pending |
 | F02-02 | Environment configuration and Evolution HTTP client | standard URL parsing, environment config, native HTTP client and controlled request errors | RESEARCH | Verify installed APIs and HTTP failure behavior; no DNS/reachability preflight |
 | F02-03 | Project WhatsApp account provisioning | project-scoped provisioning via Evolution client; Lucid constraints; no provider engine | CUSTOM | Gateway invariant; native primitives |
 | F02-04 | QR and connection status | QR lifecycle and webhook-driven state mapping from Evolution; no QR persistence or periodic polling | CUSTOM | Gateway invariant; native primitives |
 | F02-05 | Connection identity and inbound webhook processing | trusted instance mapping, connected-account phone capture and durable message dedup | CUSTOM | Gateway invariant; native primitives |
 | F02-06 | Text delivery and status events | text send and delivery mapping using Evolution and Lucid | CUSTOM | Gateway invariant; native primitives |
-| F03-01 | Contrato protección y transporte | MCP protocol metadata and native client transport; trusted protection contract | RESEARCH | Version evidence pending |
-| F03-02 | Configurar conexión única | Lucid persistence and core encryption; MCP client configuration | RESEARCH | Version evidence pending |
-| F03-03 | Descubrimiento automático | Mastra MCP discovery and schema mapping; no manual catalog | RESEARCH | Version evidence pending |
-| F04-01 | Composición Mastra y Gemini | Mastra Agent/Memory/pg storage and Gemini model integration | RESEARCH | Version evidence pending |
-| F04-02 | Agente por proyecto | native dynamic instructions/tools and multi-step generation | RESEARCH | Version evidence pending |
-| F04-03 | Aprobación nativa spike | native approval, suspend/resume and durable execution | RESEARCH | Version evidence pending |
-| F05-01 | Procesar mensaje y propuesta | Gateway ingress and trusted context orchestration; native Mastra generation | CUSTOM | Gateway invariant; native primitives |
-| F05-02 | Persistir aprobación exacta | native persisted approval state; minimal receipt only if proven insufficient | RESEARCH | Version evidence pending |
-| F05-03 | Confirmar y ejecutar | exact approval and authorization enforcement; native resume and Lucid atomic claim | CUSTOM | Gateway invariant; native primitives |
-| F05-04 | Responder y continuar | native tool result continuation and memory; no workflow engine | RESEARCH | Version evidence pending |
-| F06-01 | Regresión vertical y aislamiento | Japa vertical regression with fake providers | RESEARCH | Version evidence pending |
+| F03-01 | Protection and transport contract | MCP protocol metadata and native client transport; trusted protection contract | RESEARCH | Version evidence pending |
+| F03-02 | Configure the single connection | Lucid persistence and core encryption; MCP client configuration | RESEARCH | Version evidence pending |
+| F03-03 | Automatic discovery | Mastra MCP discovery and schema mapping; no manual catalog | RESEARCH | Version evidence pending |
+| F04-01 | Mastra and Gemini composition | Mastra Agent/Memory/pg storage and Gemini model integration | RESEARCH | Version evidence pending |
+| F04-02 | Per-project agent | native dynamic instructions/tools and multi-step generation | RESEARCH | Version evidence pending |
+| F04-03 | Native approval spike | native approval, suspend/resume and durable execution | RESEARCH | Version evidence pending |
+| F05-01 | Process message and proposal | Gateway ingress and trusted context orchestration; native Mastra generation | CUSTOM | Gateway invariant; native primitives |
+| F05-02 | Persist exact approval | native persisted approval state; minimal receipt only if proven insufficient | RESEARCH | Version evidence pending |
+| F05-03 | Confirm and execute | exact approval and authorization enforcement; native resume and Lucid atomic claim | CUSTOM | Gateway invariant; native primitives |
+| F05-04 | Respond and continue | native tool result continuation and memory; no workflow engine | RESEARCH | Version evidence pending |
+| F06-01 | Vertical regression and tenant isolation | Japa vertical regression with fake providers | RESEARCH | Version evidence pending |
 | F06-02 | Procedimiento E2E manual | existing manual E2E procedure; no new test framework | REUSE | Existing component |
 | F07-01 | Recover latest callback contract | existing delegated callback contract and core auth/crypto facilities | RESEARCH | Version evidence pending |
 | F07-02 | Issue challenge | single-use external challenge; native crypto and Lucid persistence | CUSTOM | Gateway invariant; native primitives |
