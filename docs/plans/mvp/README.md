@@ -26,3 +26,6 @@ Use create-plan, execute-plan, resume-plan, testing, review, audit and atomic-co
 - [F13 IDEMPOTENCY_CONCURRENCY](stage-03-reliability/F13_IDEMPOTENCY_CONCURRENCY.md)
 - [F14 RECOVERY_OBSERVABILITY](stage-03-reliability/F14_RECOVERY_OBSERVABILITY.md)
 - [F15 FINAL_ACCEPTANCE](stage-03-reliability/F15_FINAL_ACCEPTANCE.md)
+
+## Native-first, controlled coupling (mandatory)
+Order: native framework capability; compatible official package; existing repository component; justified external dependency; custom implementation last. No new dependency or architecture exception without owner approval. Preserve all normative artifact boundaries, Quick Contracts, naming, shared DTO/Search foundations and approved concrete repository/DI/Vine exceptions. SDK-specific types stay at infrastructure integration boundaries; no speculative portability wrappers. Before assigning each task resolve D12 evidence and exact file reservations; workers do not choose architecture. If a native facility conflicts with a standard, cite the exact section, compare compatible alternatives, propose minimum change and stop for approval. Future channels/providers are extension points, not MVP implementations.
