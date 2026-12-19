@@ -12,6 +12,10 @@ Use tests/unit for mandatory Action happy-path and relevant edge/failure tests, 
 
 Enforce one independent artifact per file; Controllers group related resource endpoints and delegate each to one principal Action. Keep DTOs separate from Actions and HTTP validators; declare application schemas and messages inline in their DTO; use application validation once and HTTP request validators only for transport-specific needs. See DIRECTORY_STRUCTURE.md and artifact contracts.
 
+## Mandatory typing gate
+
+Follow ../../docs/backend/architecture/TYPING_STANDARDS.md. Every enum MUST expose its own typed `label(value)` function through namespace merging, and string enums are mandatory. No enum without a label. Do not duplicate labels, option lists or allowed values. Use concrete types; reject `any`, broad `object`, unbounded dictionaries, unsafe assertions and arbitrary strings for closed sets. Use `unknown` only at untrusted ingress before validation and narrowing. VineJS validates against the enum itself; persist and transmit enum machine values, never labels.
+
 Every Action execute signature uses its concrete DTO (or no parameter) and explicit return type. Repository, Job, Adapter and Contract APIs are explicitly typed. No unknown/any placeholders or unsafe assertions. Raw ingress and DTO.from() may accept unknown for validation. Structured Action inputs use Build.dto({ validator, messages }) and DtoOf, subject to the compatibility gate in DTO.md. The factory validates once using its inline schema; Actions never repeat it. Keep native HTTP context and request.
 
 For search features follow ../../docs/backend/architecture/artifacts/infrastructure/SEARCH_REPOSITORY.md: dedicated search repository, registered typed handlers, stable sorting, trusted scope and bounded results. Use Build.searchDto only after compatibility verification.
@@ -27,4 +31,4 @@ See the architecture NAMING_CONVENTIONS.md compatibility gate before feature ado
 
 ## Mandatory compatibility checkpoint
 
-Follow the Agent execution gate in [NAMING_CONVENTIONS](../../docs/backend/architecture/NAMING_CONVENTIONS.md). Do not mark compatibility or documentation consistency complete without evidence.
+Follow the Agent execution gate in ../../docs/backend/architecture/NAMING_CONVENTIONS.md.
