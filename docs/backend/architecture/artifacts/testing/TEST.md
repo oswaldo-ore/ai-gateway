@@ -3,7 +3,7 @@
 ## Quick Contract
 - Responsibility: Japa; isolated database; synthetic fixtures; no live providers.
 - Location: apps/backend/tests/unit or tests/feature
-- Naming: create_project_action.spec.ts
+- Naming: create_project.action.spec.ts
 
 ## Responsibility
 Japa; isolated database; synthetic fixtures; no live providers.
@@ -12,7 +12,7 @@ Japa; isolated database; synthetic fixtures; no live providers.
 `apps/backend/tests/unit or tests/feature`
 
 ## Naming Convention
-create_project_action.spec.ts
+create_project.action.spec.ts
 
 ## Dependencies
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
@@ -28,8 +28,8 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 
 ```ts
 import { test } from '@japa/runner'
-import { CreateProjectDto } from '../../../src/modules/projects/application/dtos/create_project_dto.js'
-import { CreateProjectAction } from '../../../src/modules/projects/application/actions/create_project_action.js'
+import { CreateProjectDto } from '../../../src/modules/projects/application/dtos/create_project.dto.js'
+import { CreateProjectAction } from '../../../src/modules/projects/application/actions/create_project.action.js'
 test('creates project through repository', async ({ assert }) => {
   const action = new CreateProjectAction({
     async create(dto) { return { id: 1, name: dto.name } },
@@ -78,3 +78,5 @@ test('rejects unauthenticated project creation', async ({ client }) => {
 Add authorized creation, persisted result and invalid input scenarios using the actual authentication fixtures and database setup once implemented. Do not invent credentials or weaken authorization. This example has not been executed.
 
 Concrete repositories are injected directly. Structural doubles in the examples apply only when the concrete class is structurally compatible; otherwise use typed mocks or native container swaps and restore them after each test. No repository contract or unsafe cast solely for testing.
+
+Use typed doubles of concrete repositories or verified native container swaps; no abstract repository solely for testing. Restore swaps after tests.

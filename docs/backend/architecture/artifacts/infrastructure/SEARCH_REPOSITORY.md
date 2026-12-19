@@ -3,12 +3,12 @@
 ## Quick Contract
 - Responsibility: filtered reads, registered sorting, optional pagination and bounded lists using Lucid.
 - Location: `apps/backend/src/modules/{module}/infrastructure/repositories`.
-- Shared abstract class: `src/shared/infrastructure/repositories/search_repository.ts`.
-- Naming: `project_search_repository.ts` / `ProjectSearchRepository`.
+- Shared abstract class: `src/shared/infrastructure/repositories/search.repository.ts`.
+- Naming: `project.search.repository.ts` / `ProjectSearchRepository`.
 - Reference pattern: Dios Vivo BaseSearchRepository, adapted to TypeScript; no PHP reflection or CRUD base inheritance.
 
 ## Naming Convention
-Use `search_projects_action.ts`, `search_projects_dto.ts`, and `project_search_repository.ts`. Methods: filterByName, sortByName, newSearchQuery, filters, sorts, defaultSort, stableSort, search, maxUnpaginatedResults. One method per filter or sort.
+Use `search_projects.action.ts`, `search_projects.dto.ts`, and `project.search.repository.ts`. Methods: filterByName, sortByName, newSearchQuery, filters, sorts, defaultSort, stableSort, search, maxUnpaginatedResults. One method per filter or sort.
 
 ## Input DTO
 Proposed declaration (not compiled):
@@ -76,7 +76,7 @@ protected sortById(query: ProjectQuery, direction: SortDirection): void {
 Concrete repository owns query construction, registered handlers and explicit row mapping. Shared base owns execution, not resource-specific business logic. Scope is mandatory for tenant-owned resources; global resources still require authorization at the use-case boundary.
 
 ## Output and public methods
-Repository methods return neutral typed results, never Lucid builders, models or paginator instances. Proposed shared `search_result_dto.ts`:
+Repository methods return neutral typed results, never Lucid builders, models or paginator instances. Proposed shared `search_result.dto.ts`:
 
 ```ts
 export type SearchResultDto<T> = Readonly<{

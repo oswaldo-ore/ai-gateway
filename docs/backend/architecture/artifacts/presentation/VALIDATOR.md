@@ -3,7 +3,7 @@
 ## Quick Contract
 - Responsibility: VineJS transport validation; no business authorization.
 - Location: apps/backend/app/validators
-- Naming: update_project_request.ts / updateProjectRequest
+- Naming: update_project.request.ts / updateProjectRequest
 
 ## Responsibility
 VineJS transport validation; no business authorization.
@@ -12,7 +12,7 @@ VineJS transport validation; no business authorization.
 `apps/backend/app/validators`
 
 ## Naming Convention
-update_project_request.ts / updateProjectRequest
+update_project.request.ts / updateProjectRequest
 
 ## Dependencies
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
@@ -48,3 +48,5 @@ Use camelCase for owned TypeScript data fields and API keys. Database tables and
 
 ## Transport boundary
 HTTP validators are optional and handle only transport-specific requirements (headers, envelope or route shape). Use native Request and Response. DTO.from() validates application payloads once; do not repeat the same rules or schema in HTTP. Translate validation errors appropriately. No pass-through validator, custom request or context is required. See [DTO](../application/DTO.md).
+
+HTTP-only Request: `update_project.request.ts` / `UpdateProjectRequest`, a native Vine compiled validator export, not a mandatory class. DTO validation remains authoritative.

@@ -5,7 +5,7 @@
 - Testing: dedicated Unit spec; happy path and relevant edge/failure cases mandatory.
 - Complexity: private methods for internal steps; dedicated Actions for independent responsibilities; review 40/100/200-line thresholds below.
 - Location: apps/backend/src/modules/{module}/application/actions
-- Naming: create_project_action.ts / CreateProjectAction / execute()
+- Naming: create_project.action.ts / CreateProjectAction / execute()
 
 ## Responsibility
 One use case; constructor-injected dependencies; native DI allowed; no HTTP or ORM.
@@ -14,7 +14,7 @@ One use case; constructor-injected dependencies; native DI allowed; no HTTP or O
 `apps/backend/src/modules/{module}/application/actions`
 
 ## Naming Convention
-create_project_action.ts / CreateProjectAction / execute()
+create_project.action.ts / CreateProjectAction / execute()
 
 ## Dependencies
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
@@ -29,10 +29,10 @@ Do not violate the layer boundary or bypass trusted identity, validation and aut
 Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
 
 ```ts
-import type { CreateProjectDto } from '../dtos/create_project_dto.js'
-import type { ProjectDto } from '../dtos/project_dto.js'
+import type { CreateProjectDto } from '../dtos/create_project.dto.js'
+import type { ProjectDto } from '../dtos/project.dto.js'
 import { inject } from '@adonisjs/core'
-import { ProjectRepository } from '../../infrastructure/repositories/project_repository.js'
+import { ProjectRepository } from '../../infrastructure/repositories/project.repository.js'
 @inject()
 export class CreateProjectAction {
   constructor(private readonly repository: ProjectRepository) {}

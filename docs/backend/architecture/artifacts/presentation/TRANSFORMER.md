@@ -1,9 +1,9 @@
-# TRANSFORMER
+# RESOURCE (native Transformer)
 
 ## Quick Contract
 - Responsibility: Allowlist public output; no queries or lazy loads.
 - Location: apps/backend/app/transformers
-- Naming: project_transformer.ts / ProjectTransformer
+- Naming: project.resource.ts / ProjectResource
 
 ## Responsibility
 Allowlist public output; no queries or lazy loads.
@@ -12,7 +12,7 @@ Allowlist public output; no queries or lazy loads.
 `apps/backend/app/transformers`
 
 ## Naming Convention
-project_transformer.ts / ProjectTransformer
+project.resource.ts / ProjectResource
 
 ## Dependencies
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
@@ -28,8 +28,8 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 
 ```ts
 import { BaseTransformer } from '@adonisjs/core/transformers'
-import type { ProjectDto } from '../../src/modules/projects/application/dtos/project_dto.js'
-export default class ProjectTransformer extends BaseTransformer<ProjectDto> {
+import type { ProjectDto } from '../../src/modules/projects/application/dtos/project.dto.js'
+export default class ProjectResource extends BaseTransformer<ProjectDto> {
   toObject() {
     return { id: this.resource.id, name: this.resource.name }
   }
@@ -48,3 +48,5 @@ See [TEST](../testing/TEST.md) for executable-style Japa examples. Verify instal
 
 ## Naming rule
 Use camelCase for owned TypeScript data fields and API keys. Database tables and columns remain snake_case. Preserve external SDK/protocol keys and map explicitly. See [naming conventions](../../NAMING_CONVENTIONS.md).
+
+Use `project.resource.ts` / `ProjectResource` with native BaseTransformer. No custom serializer framework. Preserve native discovery if required.

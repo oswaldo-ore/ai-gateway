@@ -3,7 +3,7 @@
 ## Quick Contract
 - Responsibility: Lucid persistence; project scope; neutral results; shared transaction connection.
 - Location: apps/backend/src/modules/{module}/infrastructure/repositories
-- Naming: project_repository.ts / ProjectRepository
+- Naming: project.repository.ts / ProjectRepository
 
 ## Responsibility
 Lucid persistence; project scope; neutral results; shared transaction connection.
@@ -12,7 +12,7 @@ Lucid persistence; project scope; neutral results; shared transaction connection
 `apps/backend/src/modules/{module}/infrastructure/repositories`
 
 ## Naming Convention
-project_repository.ts / ProjectRepository
+project.repository.ts / ProjectRepository
 
 ## Dependencies
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
@@ -27,9 +27,9 @@ Do not violate the layer boundary or bypass trusted identity, validation and aut
 Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
 
 ```ts
-import Project from '#models/project'
-import type { CreateProjectDto } from '../../application/dtos/create_project_dto.js'
-import type { ProjectDto } from '../../application/dtos/project_dto.js'
+import Project from '../models/project.model.js'
+import type { CreateProjectDto } from '../../application/dtos/create_project.dto.js'
+import type { ProjectDto } from '../../application/dtos/project.dto.js'
 export class ProjectRepository {
   async create(dto: CreateProjectDto): Promise<ProjectDto> {
     const row = await Project.create({ name: dto.name })

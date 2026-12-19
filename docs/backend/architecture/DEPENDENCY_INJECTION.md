@@ -11,9 +11,9 @@ Use normal value imports for injected classes and abstract runtime tokens; impor
 ## Example
 ```ts
 import { inject } from '@adonisjs/core'
-import { ProjectRepository } from '../../infrastructure/repositories/project_repository.js'
-import type { CreateProjectDto } from '../dtos/create_project_dto.js'
-import type { ProjectDto } from '../dtos/project_dto.js'
+import { ProjectRepository } from '../../infrastructure/repositories/project.repository.js'
+import type { CreateProjectDto } from '../dtos/create_project.dto.js'
+import type { ProjectDto } from '../dtos/project.dto.js'
 
 @inject()
 export class CreateProjectAction {
@@ -30,3 +30,5 @@ The container resolves CreateProjectAction and ProjectRepository automatically; 
 Verify decorator metadata, runtime imports, concrete repository resolution and abstract external token binding with the installed TypeScript and Adonis versions; run typecheck and focused Feature coverage. Examples are target design, not tested implementation.
 
 For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; no direct Lucid/model access in Actions. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain appropriate for real substitution boundaries.
+
+Concrete repository injection requires no binding. Use actual external integration tokens only; any former repository binding examples are superseded.

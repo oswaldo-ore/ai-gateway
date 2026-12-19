@@ -3,7 +3,7 @@
 ## Quick Contract
 - Responsibility: One Action per endpoint; validate, map and serialize; route authorization first.
 - Location: apps/backend/app/controllers
-- Naming: projects_controller.ts / ProjectsController
+- Naming: projects.controller.ts / ProjectsController
 
 ## Responsibility
 One Action per endpoint; validate, map and serialize; route authorization first.
@@ -12,7 +12,7 @@ One Action per endpoint; validate, map and serialize; route authorization first.
 `apps/backend/app/controllers`
 
 ## Naming Convention
-projects_controller.ts / ProjectsController
+projects.controller.ts / ProjectsController
 
 ## Dependencies
 Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_INJECTION.md).
@@ -29,10 +29,10 @@ Illustrative target code; not an existing feature. CreateProject is administrati
 ```ts
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
-import { CreateProjectAction } from '../../src/modules/projects/application/actions/create_project_action.js'
-import { CreateProjectDto } from '../../src/modules/projects/application/dtos/create_project_dto.js'
-import { ListProjectsAction } from '../../src/modules/projects/application/actions/list_projects_action.js'
-import ProjectTransformer from '#transformers/project_transformer'
+import { CreateProjectAction } from '../../src/modules/projects/application/actions/create_project.action.js'
+import { CreateProjectDto } from '../../src/modules/projects/application/dtos/create_project.dto.js'
+import { ListProjectsAction } from '../../src/modules/projects/application/actions/list_projects.action.js'
+import ProjectResource from '#transformers/project_transformer'
 @inject()
 export default class ProjectsController {
   constructor(
@@ -42,11 +42,11 @@ export default class ProjectsController {
   async store({ request, response }: HttpContext) {
     const dto = await CreateProjectDto.from(request.all())
     const result = await this.createAction.execute(dto)
-    return response.created(ProjectTransformer.transform(result))
+    return response.created(ProjectResource.transform(result))
   }
   async index() {
     const projects = await this.listAction.execute()
-    return ProjectTransformer.transform(projects)
+    return ProjectResource.transform(projects)
   }
 }
 ```
