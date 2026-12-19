@@ -38,3 +38,36 @@ test('protected account endpoints reject requests without a token', async ({ cli
   const response = await client.get('/api/v1/account/profile')
   response.assertStatus(401)
 })
+
+test('login keeps the profile envelope and logout ignores token identity in the body', async ({
+  assert,
+  client,
+}) => {
+  const email = 'admin-contract@example.test'
+  const password = 'StrongPassword123'
+  const administrator = await User.create({ fullName: 'Gateway Admin', email, password })
+  const otherToken = await User.accessTokens.create(administrator)
+
+  const login = await client.post('/api/v1/auth/login').json({ email, password })
+  login.assertStatus(200)
+  const { token } = login.body().data
+  assert.isString(token)
+
+  const profile = await client.get('/api/v1/account/profile').bearerToken(token)
+  profile.assertStatus(200)
+  login.assertBody({ data: { token, user: profile.body().data } })
+
+  const logout = await client.post('/api/v1/account/logout').bearerToken(token).json({
+    adminId: administrator.id,
+    identifier: otherToken.identifier,
+  })
+  logout.assertStatus(200)
+  logout.assertBody({ message: 'Logged out successfully' })
+
+  const revokedProfile = await client.get('/api/v1/account/profile').bearerToken(token)
+  revokedProfile.assertStatus(401)
+  const otherProfile = await client
+    .get('/api/v1/account/profile')
+    .bearerToken(otherToken.value!.release())
+  otherProfile.assertStatus(200)
+})

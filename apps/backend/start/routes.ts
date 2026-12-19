@@ -9,8 +9,10 @@
 
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
-import { controllers } from '#generated/controllers'
 import db from '@adonisjs/lucid/services/db'
+
+const AccessTokens = () => import('#controllers/access_tokens.controller')
+const Profile = () => import('#controllers/profile.controller')
 
 router.get('/', () => {
   return { hello: 'world' }
@@ -30,15 +32,15 @@ router
   .group(() => {
     router
       .group(() => {
-        router.post('login', [controllers.AccessTokens, 'store'])
+        router.post('login', [AccessTokens, 'store']).as('access_tokens.store')
       })
       .prefix('auth')
       .as('auth')
 
     router
       .group(() => {
-        router.get('profile', [controllers.Profile, 'show'])
-        router.post('logout', [controllers.AccessTokens, 'destroy'])
+        router.get('profile', [Profile, 'show']).as('profile.show')
+        router.post('logout', [AccessTokens, 'destroy']).as('access_tokens.destroy')
       })
       .prefix('account')
       .as('profile')
@@ -83,8 +85,10 @@ router
           .prefix('/projects')
           .as('projects')
           .where('id', router.matchers.uuid())
-        router.get('/agent-configuration', [AdminProjects, 'index']).as('agent_configuration')
-        router.get('/integration-tokens', [AdminProjects, 'index']).as('tokens.index')
+        router
+          .get('/agent-configuration', [AdminProjects, 'configuration'])
+          .as('agent_configuration')
+        router.get('/integration-tokens', [AdminProjects, 'tokens']).as('tokens.index')
         router
           .group(() => {
             router.get('/:id', [AdminProjectTokens, 'show']).as('show')

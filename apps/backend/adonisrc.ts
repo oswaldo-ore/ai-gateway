@@ -122,6 +122,21 @@ export default defineConfig({
       generateRegistry(),
       indexPages({ framework: 'react' }),
     ],
+    routesScanning: [
+      {
+        run(_app, scanner) {
+          scanner.defineRequest((route) => {
+            if (route.name !== 'auth.access_tokens.store') return
+
+            // DTO.from validates the request; Tuyau's default scanner detects only native validators.
+            return {
+              type: "Pick<import('../../../src/modules/admin/application/dtos/admin_credentials.dto.js').AdminCredentialsDto, 'email' | 'password'>",
+              imports: [],
+            }
+          })
+        },
+      },
+    ],
     buildStarting: [() => import('@adonisjs/vite/build_hook')],
   },
 })

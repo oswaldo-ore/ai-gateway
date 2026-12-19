@@ -24,6 +24,12 @@ const configErrors = {
   model: 'Enter a valid model.',
 }
 
+const projectListPaths = {
+  projects: '/admin/projects',
+  configuration: '/admin/agent-configuration',
+  tokens: '/admin/integration-tokens',
+}
+
 @inject()
 export default class AdminProjectsController {
   constructor(
@@ -34,41 +40,16 @@ export default class AdminProjectsController {
     private readonly updateProjectConfig: UpdateProjectConfigAction
   ) {}
 
-  async index(ctx: HttpContext) {
-    const { auth, inertia, request } = ctx
-    const path = request.url().replace(/\/$/, '')
-    const configuration = path === '/admin/agent-configuration'
-    const tokens = path === '/admin/integration-tokens'
-    const { name, status, page, perPage, sort, direction } = request.qs()
+  index(ctx: HttpContext) {
+    return this.list(ctx, 'projects')
+  }
 
-    try {
-      rejectProjectWebNul({ search: name })
-      const dto = await SearchProjectsDto.from({
-        filters: {
-          name: name === '' ? undefined : name,
-          isActive: status === '' ? undefined : status,
-        },
-        page,
-        perPage,
-        sort: sort === undefined && direction === undefined ? undefined : { key: sort, direction },
-      })
-      const result = await this.searchProjects.execute(dto)
+  configuration(ctx: HttpContext) {
+    return this.list(ctx, 'configuration')
+  }
 
-      return inertia.render('admin/projects/index', {
-        administratorName: auth.getUserOrFail().fullName,
-        configuration,
-        tokens,
-        result: { ...result, data: [...result.data] },
-        search: {
-          name: dto.filters.name,
-          isActive: dto.filters.isActive,
-          perPage: dto.perPage,
-          sort: dto.sort,
-        },
-      })
-    } catch (error) {
-      return this.invalid(ctx, error, path, { search: 'Check the filters, sort, or page number.' })
-    }
+  tokens(ctx: HttpContext) {
+    return this.list(ctx, 'tokens')
   }
 
   async create({ auth, inertia }: HttpContext) {
@@ -162,6 +143,42 @@ export default class AdminProjectsController {
     }
   }
 
+  private async list(ctx: HttpContext, mode: keyof typeof projectListPaths) {
+    const { auth, inertia, request } = ctx
+    const { name, status, page, perPage, sort, direction } = request.qs()
+
+    try {
+      rejectProjectWebNul({ search: name })
+      const dto = await SearchProjectsDto.from({
+        filters: {
+          name: name === '' ? undefined : name,
+          isActive: status === '' ? undefined : status,
+        },
+        page,
+        perPage,
+        sort: sort === undefined && direction === undefined ? undefined : { key: sort, direction },
+      })
+      const result = await this.searchProjects.execute(dto)
+
+      return inertia.render('admin/projects/index', {
+        administratorName: auth.getUserOrFail().fullName,
+        configuration: mode === 'configuration',
+        tokens: mode === 'tokens',
+        result: { ...result, data: [...result.data] },
+        search: {
+          name: dto.filters.name,
+          isActive: dto.filters.isActive,
+          perPage: dto.perPage,
+          sort: dto.sort,
+        },
+      })
+    } catch (error) {
+      return this.invalid(ctx, error, projectListPaths[mode], {
+        search: 'Check the filters, sort, or page number.',
+      })
+    }
+  }
+
   private invalid(
     { session, response }: HttpContext,
     error: unknown,
@@ -170,19 +187,13 @@ export default class AdminProjectsController {
   ): void {
     if (!(error instanceof ValidationError)) throw error
 
-    const fieldErrors: unknown = error.messages
+    const issues: unknown[] = Array.isArray(error.messages) ? error.messages : []
     const safeErrors: Record<string, string> = {}
-    if (Array.isArray(fieldErrors)) {
-      for (const issue of fieldErrors) {
-        if (
-          typeof issue === 'object' &&
-          issue !== null &&
-          'field' in issue &&
-          typeof issue.field === 'string' &&
-          Object.hasOwn(messages, issue.field)
-        ) {
-          safeErrors[issue.field] = messages[issue.field]
-        }
+    for (const issue of issues) {
+      if (!issue || typeof issue !== 'object' || !('field' in issue)) continue
+
+      if (typeof issue.field === 'string' && Object.hasOwn(messages, issue.field)) {
+        safeErrors[issue.field] = messages[issue.field]
       }
     }
 
