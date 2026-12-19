@@ -48,7 +48,7 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 
 ### F01-03 — Persistencia proyectos y configuración
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** Specify concrete repository method signatures and shared transaction boundary for project/config creation; initial agent config values required by DATA_MODEL must be decided before migration/use. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
+**Executability: READY after F01-02 acceptance.** Owner-approved project configuration contract: exactly one logical agent configuration per project with required `agent_name` (varchar(100)), `system_prompt` (bounded text) and `model` (varchar(128)); `revision` starts at 1. All three configuration values are supplied explicitly when creating a project; do not invent defaults. No separate agent, prompt or prompt-version tables. `login_url` is not part of project configuration: OAuth authorization discovery and redirect details belong to F07 and the MCP authorization server. Define concrete repository signatures and one shared Lucid transaction for project + initial config creation; no partial project may remain if config creation fails.
 **Depends on:** F01-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated only: projects/project_configs (see DATA_MODEL)`
 - `apps/backend/src/modules/projects/infrastructure/models/project.model.ts`
@@ -60,7 +60,7 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 **Ordered implementation steps (substeps, not independent task acceptance):**
 - [ ] Run project migrations and persistence Feature tests against container PostgreSQL; recreate backend and verify project/config rows.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** Create migrations from DATA_MODEL; implement native models and concrete repositories; atomic create project/config; config revision.
+**Technical contract:** Create Ace-generated migrations from DATA_MODEL; implement native models and concrete repositories; atomically create project plus its required initial config (`agent_name`, `system_prompt`, `model`); start `revision=1`; config updates increment revision atomically.
 **Ordered contract integration:**
 - [ ] Implement or verify: Create migrations from DATA_MODEL.
 - [ ] Apply and verify: implement native models and concrete repositories.
@@ -73,7 +73,7 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 
 ### F01-04 — CRUD y configuración REST
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** Resolve exact project/config DTO fields, optional PATCH fields, validation bounds, response shape, search repository path and full route prefixes; no invented defaults. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
+**Executability: READY after F01-03 acceptance.** REST contract: `POST /api/v1/projects` creates a project and its initial configuration atomically; request requires `name`, `agentName`, `systemPrompt`, `model`. `GET /api/v1/projects` returns stable paginated results; `GET /api/v1/projects/:id` returns project plus configuration; `PATCH /api/v1/projects/:id` updates only project `name`/`isActive`; `PUT /api/v1/projects/:id/config` replaces `agentName`, `systemPrompt`, `model` and increments revision. Bounds: name 1–100 chars, agentName 1–100 chars, model 1–128 chars, systemPrompt non-empty and bounded to 20,000 chars. No defaults. `loginUrl` is excluded; F07 owns OAuth discovery. Response uses camelCase DTO fields and never exposes token hashes/secrets. Orchestrator must reserve any additional exact paths needed by the normative artifacts before dispatch.
 **Depends on:** F01-03. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/projects/application/actions/create_project.action.ts`
 - `apps/backend/src/modules/projects/application/dtos/create_project.dto.ts`
@@ -96,14 +96,14 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** RESEARCH — native router, Vine, transformers, exception handler and concrete DI. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Reuse project_configs agentName, instructions, model and revision; MCP association is project-scoped, not a second config field.
-- [ ] Validate bounded instructions and supported model; update revision atomically; test two independent project configurations and redacted output.
-**Technical contract:** POST/GET /api/v1/projects; GET/PATCH /projects/:id; PUT /projects/:id/config; validated name, isActive, agentName,instructions,model,loginUrl; return redacted ProjectDto; list stable search.
+- [ ] Reuse project_configs agent_name, system_prompt, model and revision; MCP association is project-scoped, not a second config field.
+- [ ] Validate bounded systemPrompt and supported model identifier; update revision atomically; test two independent project configurations and redacted output.
+**Technical contract:** POST/GET /api/v1/projects; GET/PATCH /projects/:id; PUT /projects/:id/config; validated name, isActive, agentName,systemPrompt,model; return redacted ProjectDto; list stable search.
 **Ordered contract integration:**
 - [ ] Implement or verify: POST/GET /api/v1/projects.
 - [ ] Apply and verify: GET/PATCH /projects/:id.
 - [ ] Apply and verify: PUT /projects/:id/config.
-- [ ] Apply and verify: validated name, isActive, agentName,instructions,model,loginUrl.
+- [ ] Apply and verify: validated name, isActive, agentName,systemPrompt,model.
 - [ ] Apply and verify: return redacted ProjectDto.
 - [ ] Apply and verify: list stable search.
 **Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. CONTROLLER: authorize route, validate DTO, invoke one Action, serialize via listed Resource; Feature invalid/unauthorized/success. RESOURCE: native transformer, explicit public fields, omit secrets.
