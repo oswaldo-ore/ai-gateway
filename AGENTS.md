@@ -26,3 +26,6 @@ See the architecture NAMING_CONVENTIONS.md compatibility gate before feature ado
 
 ## Mandatory compatibility checkpoint
 Follow the Agent execution gate in [NAMING_CONVENTIONS](docs/backend/architecture/NAMING_CONVENTIONS.md). Do not mark compatibility or documentation consistency complete without evidence.
+
+## OpenCode skills
+Use `.opencode/skills/` as workflow guidance: `create-plan` for planning, `execute-plan` for authorized implementation, `resume-plan` for interruption, `audit` for read-only findings, `review` for independent acceptance checks, `testing` for verification, and `atomic-commits` for authorized commits. Load only the relevant skill. Architecture documents remain authoritative; skills do not override them.

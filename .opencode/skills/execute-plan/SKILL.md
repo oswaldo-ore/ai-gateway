@@ -1,0 +1,11 @@
+---
+name: execute-plan
+description: Execute authorized tasks with delegation, verification and durable progress.
+---
+# execute-plan
+
+Read root AGENTS.md and apps/backend/AGENTS.md for backend work. Use docs/backend/README.md and only relevant standards under docs/backend/architecture/. Standards are authoritative; stop on conflicts. Inspect actual locked dependencies and scripts; prefer native framework APIs. Never invent evidence or expose secrets.
+
+Orchestrator owns scheduling, acceptance and history. Prefer GPT-6.2 Medium as orchestrator; configured low/medium workers for implementation, verify available model identifiers rather than inventing them. Delegate first, at most two concurrent workers with satisfied dependencies, disjoint exact file reservations and isolated mutable resources. If workers unavailable report limitation before direct implementation. /next means one task; continuous execution stays within approved range. Workers never spawn workers, expand scope, commit independently or tick tasks. Assignment: task ID, objective, relevant standards, exact allowed files, prohibited scope, resources, acceptance, commands and concise evidence format. Orchestrator does not edit reserved files. Worker stops before scope expansion; after three unsuccessful attempts (initial plus two corrections) escalates with evidence. Confirm stopped and reconcile partial changes before releasing/reassigning ownership.
+
+Before feature work enforce framework compatibility checkpoints. Use native Adonis/Lucid/Vine/Japa/Mastra APIs and actual scripts. Unit per Action and Feature per feature per TESTING_STRATEGY.md; no live providers or production data. Run relevant checks, review diff and affected flows independently using review skill. Reuse valid evidence; never tick blocked or unverified acceptance. Record task ID, changed files, commands/exit codes, result, blockers, reservations and next action in owning plan history; tick only after acceptance. Save after each task and before interruption. No separate checkpoint files. Stop on unresolved gates. Use atomic-commits only for authorized accepted changes; no remote writes without approval. Return concise progress and next task.
