@@ -61,7 +61,7 @@ A future task may connect to the configured endpoint, validate transport safety,
 
 **Executability: DEFERRED.** This task is the remaining MCP runtime integration after F03-01 stores the endpoint. It must be reviewed and explicitly authorized separately before implementation. It does not add an MCP dashboard module, table, model, settings screen or navigation entry.
 
-**Depends on:** F03-01 and the relevant F04/F05 native SDK evidence gates. **Allowed scope:** existing agent/orchestration integration and the smallest required MCP client adapter/actions; exact paths must be audited and reserved before dispatch.
+**Depends on:** F03-01 and D13 base. Verify exact native SDK evidence before implementation; this task is a prerequisite for F04. **Allowed scope:** existing agent/orchestration integration and the smallest required MCP client adapter/actions; exact paths must be audited and reserved before dispatch.
 
 **Contract:**
 - Resolve the endpoint from the authenticated Project record; never accept an MCP URL from the project REST request or an untrusted caller.
