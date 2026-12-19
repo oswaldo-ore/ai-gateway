@@ -1,10 +1,10 @@
 # F06 — FUNCTIONAL_ACCEPTANCE
 Stage 1 — controlled functional MVP
 ## Objective and observable result
-Primera prueba real controlada. Initial state: previous phase F05 accepted. Prerequisite: F05-04. Scope is only the tasks below; later stages excluded. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS, docs/backend/architecture/NAMING_CONVENTIONS.md, DEPENDENCY_RULES.md, TESTING_STRATEGY.md and artifact Quick Contracts relevant to listed files. All new paths proposed; existing config paths verified. No code in planning PR.
+Controlled real-world acceptance test. Initial state: previous phase F05 accepted. Prerequisite: F05-04. Scope is only the tasks below; later stages excluded. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS, docs/backend/architecture/NAMING_CONVENTIONS.md, DEPENDENCY_RULES.md, TESTING_STRATEGY.md and artifact Quick Contracts relevant to listed files. All new paths proposed; existing config paths verified. No code in planning PR.
 ## Tasks
 
-### F06-01 — Regresión vertical y aislamiento
+### F06-01 — Vertical regression and tenant isolation
 - [ ] Accepted by orchestrator (PENDING)
 **Executability: BLOCKED.** F02-01/D05/D06 must supply exact fixture payloads, expected states and test paths; enumerate R13–R17 as well as R01–R12. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
 **Depends on:** F05-04. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
@@ -16,7 +16,7 @@ Primera prueba real controlada. Initial state: previous phase F05 accepted. Prer
 - [ ] Verify two projects with distinct instructions/tools, dynamic discovery after tool add/remove, two senders and memory after restart.
 - [ ] Exercise multi-webhook expense fixture: 50 Bs → missing category → lookup approval → create approval → register approval; repeat equivalent inventory fixture.
 - [ ] Verify no repeated valid data request, no fabricated success, independent approvals, modified args invalidate, protected blocked, injected instructions cannot bypass, no secrets in memory, uncertain no replay.
-- [ ] Verify build, compose startup, health, PostgreSQL, migrations, CLI, independent REST, signed webhook, authorized internal MCP, fake Gemini, memory persistence after recreation, secret-free image, no fixed IP/local paths and tenant isolation; record evidence per item.
+- [ ] Verify build, compose startup, health, PostgreSQL, migrations, CLI, independent REST, Evolution webhook using the authentication mechanism confirmed in F02-01, authorized internal MCP, fake Gemini, memory persistence after recreation, secret-free image, no fixed IP/local paths and tenant isolation; record evidence per item.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
 **Technical contract:** Fake Evolution/Gemini/MCP: create two projects, QR, text, discover, approve, cancel, protected blocked, duplicate, cross-project denied; run full backend tests.
 **Ordered contract integration:**
@@ -26,7 +26,7 @@ Primera prueba real controlada. Initial state: previous phase F05 accepted. Prer
 **Tests and acceptance:** All required checks pass; no live traffic. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
 
-### F06-02 — Procedimiento E2E manual
+### F06-02 — Manual end-to-end procedure
 - [ ] Accepted by orchestrator (PENDING)
 **Executability: READY.** Verification-only task; use accepted dependency evidence and existing tests/phase document; no design or code changes. Record exact commands/results or user evidence; stop on failure.
 **Depends on:** F06-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
