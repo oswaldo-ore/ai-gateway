@@ -6,7 +6,7 @@ users: existing integer id, full_name nullable, email varchar(254) unique, passw
 | Phase/task | Native generator name | Table and columns (in addition to id/timestamps unless noted) | Constraints/indexes and lifecycle |
 |---|---|---|---|
 | F01-03 | projects | name varchar(100), is_active boolean default true | PK; index (name,id) for stable listing; deactivate not delete |
-| F01-03 | project_configs | project_id uuid, agent_name varchar(100), instructions text, model varchar(128), login_url text?, revision integer default 1 | unique project_id FK projects; bounded instructions; revision invalidates pending configuration |
+| F01-03 | project_configs | project_id uuid, agent_name varchar(100), system_prompt text, model varchar(128), revision integer default 1 | unique project_id FK projects; bounded system_prompt; agent_name, system_prompt and model are required at project creation; no implicit defaults; revision invalidates pending configuration |
 | F01-05 | project_tokens | project_id uuid, token_hash char(64), revoked_at timestamptz?, expires_at timestamptz? | unique hash; partial unique project_id where revoked_at IS NULL (rotation transaction); revoke not delete |
 | F02-02 | evolution_settings | singleton_key smallint default 1, endpoint text, api_key_ciphertext text, webhook_secret_ciphertext text, revision integer | unique singleton_key CHECK =1; rotate under admin control; no provider registry |
 | F02-03 | whatsapp_accounts | project_id uuid, instance_name varchar(128), status varchar(24), connection_generation integer default 0, phone_e164 varchar(16)? | unique project_id FK, unique instance_name; status check PROVISIONING/UNKNOWN/CONNECTING/CONNECTED/DISCONNECTED; preserve binding on retry |
