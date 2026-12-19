@@ -6,7 +6,7 @@ Flujo texto público completo. Initial state: previous phase F04 accepted. Prere
 
 ### F05-01 — Procesar mensaje y propuesta
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** D02/D06 must settle claim/processing transaction, proposal result types, pending lookup and atomic outbound/processed transition. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
+**Executability: BLOCKED.** D02 selected pg-boss per-key FIFO and bounded recovery; the handler remains responsible for idempotent effects. D06 and pre-dispatch review must settle the processing transaction, proposal result types, pending lookup and atomic outbound/processed transition, with typed contracts and exact integration paths.
 **Depends on:** F04-03. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/messaging/application/actions/process_message.action.ts`
 - `apps/backend/src/modules/messaging/application/dtos/process_message.dto.ts`

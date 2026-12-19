@@ -1,3 +1,4 @@
+import env from '#start/env'
 import { assert } from '@japa/assert'
 import { apiClient } from '@japa/api-client'
 import app from '@adonisjs/core/services/app'
@@ -40,8 +41,17 @@ export const plugins: Config['plugins'] = [
  * The setup functions are executed before all the tests
  * The teardown functions are executed after all the tests
  */
+export function assertTestDatabase(environment: string, database: string): void {
+  if (environment !== 'test' || database !== 'ai_gateway_test') {
+    throw new Error('Japa requires NODE_ENV=test and DB_DATABASE=ai_gateway_test')
+  }
+}
+
 export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
-  setup: [() => testUtils.db().migrate()],
+  setup: [
+    () => assertTestDatabase(env.get('NODE_ENV'), env.get('DB_DATABASE')),
+    () => testUtils.db().migrate(),
+  ],
   teardown: [],
 }
 

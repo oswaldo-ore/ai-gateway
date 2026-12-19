@@ -1,0 +1,47 @@
+services:
+  backend:
+    build: .
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: ${PORT:-3333}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      APP_KEY: ${APP_KEY:?required}
+      APP_URL: ${APP_URL:?required}
+      SESSION_DRIVER: ${SESSION_DRIVER:-cookie}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:?required}
+      DB_PASSWORD: ${DB_PASSWORD:?required}
+      DB_DATABASE: ${DB_DATABASE:?required}
+    ports:
+      - "127.0.0.1:${HOST_PORT:-3333}:${PORT:-3333}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      database: {}
+      integration:
+        aliases: [ai-gateway]
+  postgres:
+    image: postgres:17-bookworm@sha256:73ff6ad13849baed31c40cddafedc540c259970a7217455e7ef0564b5e833708
+    environment:
+      POSTGRES_USER: ${DB_USER:?required}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?required}
+      POSTGRES_DB: ${DB_DATABASE:?required}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [database]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+volumes:
+  pgdata:
+networks:
+  database:
+    internal: true
+  integration:
+    external: true
+    name: ${INTEGRATION_NETWORK:-ai-gateway-integration}

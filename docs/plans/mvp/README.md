@@ -1,6 +1,6 @@
 # AI Gateway MVP — incremental execution plan
-Status: proposed for review; execution authorization: none. Baseline main 6e45f013f33d61a6942722796d06b01b1249ec0a.
-Read [requirements](REQUIREMENTS.md), [flow](FUNCTIONAL_FLOW.md), [data model](DATA_MODEL.md), [decisions](DECISIONS.md), [traceability](TRACEABILITY.md) and [history](HISTORY.md). Architecture and AGENTS.md remain authoritative. First eligible task F00-01 after authorization. No implementation is accepted.
+Status: current execution authorized through F00-06 only; GPT-6.2 Sol Fast orchestrates with up to two GPT-6 Luna Low implementers. Branch feature/mvp-stage-01; one cumulative commit, no new PR or merge.
+Read [requirements](REQUIREMENTS.md), [flow](FUNCTIONAL_FLOW.md), [data model](DATA_MODEL.md), [decisions](DECISIONS.md), [traceability](TRACEABILITY.md) and [history](HISTORY.md). Architecture and AGENTS.md remain authoritative. Resume from the first unchecked eligible task in F00.
 ## Stages
 - Stage 1: F00–F06, controlled text/public-tool vertical slice, user manual E2E at F06.
 - Stage 2: F07–F11, protected tools, optional advanced memory, debounce, audio, administration UI.
@@ -33,8 +33,10 @@ Order: native framework capability; compatible official package; existing reposi
 ## Docker execution baseline
 F00-02 delivers root Dockerfile, compose.yaml, .dockerignore and runtime env contract; F06 accepts the full Docker vertical slice. Backend + PostgreSQL only initially; external Evolution/MCP projects retain independent Compose. D13 defines network, persistence, commands and security. All subsequent phases preserve Compose compatibility; worker/frontend only when their phase requires them. No new task IDs; F00-02 is serial and owns deployment files.
 
+Develop and run AdonisJS, Mastra, Japa, typecheck and build locally using Node 24, npm 10.9.4 and isolated PostgreSQL 17. Run only PostgreSQL in Docker if a suitable isolated local instance is unavailable. Use `apps/backend/.env.example` as the single backend template and `.env.test` for test differences. Keep Dockerfile and Compose compatible; use Docker for explicit infrastructure gates and full MVP validation at F06, without duplicating local checks.
+
 ## Audit correction execution rule
-D02/D05/D06/D13 closure table in DECISIONS is authoritative for dependencies. Read each task's technical contract and ordered integration together; generic preparation/reporting belongs to this execution contract, not repeated checkboxes. Artifact Quick Contracts remain normative. Before dispatch resolve exact typed signatures/fields from listed DTOs, DATA_MODEL and approved protocol evidence; missing signatures block rather than authorize invention. Docker remains mandatory F00–F06.
+D02/D05/D06/D13 closure table in DECISIONS is authoritative for dependencies. Read each task's technical contract and ordered integration together; generic preparation/reporting belongs to this execution contract, not repeated checkboxes. Artifact Quick Contracts remain normative. Before dispatch resolve exact typed signatures/fields from listed DTOs, DATA_MODEL and approved protocol evidence; missing signatures block rather than authorize invention.
 
 ## Final executability classification
 READY means specification requires no new design decision, not that predecessors are accepted. RESEARCH authorizes only specified investigation after predecessors and execution approval; no implementation until owner/orchestrator records accepted result and concrete dependent contracts. BLOCKED means no implementation assignment until named gaps are resolved in the existing task, including exact paths, signatures, validation, transactions and test cases as applicable. Orchestrator alone changes classifications and records evidence in HISTORY. Existing serial chain remains. First eligible investigation F00-01 only after execution authorization. No further integral review without new finding.

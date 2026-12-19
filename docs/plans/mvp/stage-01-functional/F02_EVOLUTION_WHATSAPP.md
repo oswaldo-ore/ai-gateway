@@ -128,7 +128,7 @@ Conectar WhatsApp y recibir/enviar texto. Initial state: previous phase F01 acce
 
 ### F02-05 — Identidad y recepción durable
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** D02 and F02-01 must settle webhook auth/event schema, dedup key, atomic scheduling, ignored event response and exact repository methods. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
+**Executability: BLOCKED.** D02 selected pg-boss 12.43.0: persist receipt/dedup and enqueue in the same Lucid transaction; ACK only after commit. F02-01 and pre-dispatch review must settle webhook auth/event schema, dedup key, ignored event response, exact repository methods and integration paths.
 **Depends on:** F02-04. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated only: channel_identities/conversations/messages (see DATA_MODEL)`
 - `apps/backend/src/modules/messaging/infrastructure/models/channel_identity.model.ts`

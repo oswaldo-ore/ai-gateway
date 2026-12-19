@@ -10,9 +10,20 @@
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 import { controllers } from '#generated/controllers'
+import db from '@adonisjs/lucid/services/db'
 
 router.get('/', () => {
   return { hello: 'world' }
+})
+
+router.get('/health', async ({ response }) => {
+  try {
+    await db.rawQuery('select 1')
+  } catch {
+    return response.status(503).send({ status: 'unavailable' })
+  }
+
+  return response.status(200).send({ status: 'ok' })
 })
 
 router
