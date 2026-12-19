@@ -19,7 +19,7 @@ Previous IDs refer to the conversation proposal, not an existing committed plan.
 | F14-01–07 | Frontend | F11-01–06 | Conserved |
 | F15-01–04 | Acceptance | F06-01–02; F12-01–03; F15-01–03 | Split early/final |
 
-Requirements mapping: R01 F01/F06/F15; R02 F01-05/F02-01–06/F15 (PROJECT_TOKEN tenant context, global Evolution configuration, project-owned accounts); R03 F03; R04 F04/F08; R05 F03/F07; R06 F05/F13; R07 F02/F10 (F02 webhook + project REST text; F10 audio); R08 F01/F11 (F01 Gateway admin UI only; no F02 WhatsApp UI); R09 F00/F09; R10 F02/F05; R11 all phases; R12 F02/F05/F12–F15. No requirements removed. Native capability decisions remain D02/D06/D08/D09.
+Requirements mapping: R01 F01/F06/F15; R02 F01-05/F02-01–06/F15 (PROJECT_TOKEN tenant context, environment-configured Evolution bridge, Gateway-generated instance names, project-owned accounts); R03 F03; R04 F04/F08; R05 F03/F07; R06 F05/F13; R07 F02/F10 (F02 connection/message webhooks, connected phone number and project REST text; F10 audio); R08 F01/F11 (F01 Gateway admin UI only; no F02 WhatsApp UI); R09 F00/F09; R10 F02/F05 (minimal provider boundary; no future adapter implementation); R11 all phases; R12 F02/F05/F12–F15. No requirements removed. Native capability decisions remain D02/D06/D08/D09.
 
 R13 F01/F03/F04/F06; R14 F00/F04/F05/F06; R15 F04/F05/F06; R16 F07-04. Existing IDs retained; F08 basic memory responsibilities moved to F04 without adding duplicate tasks.
 
