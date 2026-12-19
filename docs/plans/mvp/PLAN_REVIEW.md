@@ -75,3 +75,6 @@ All 59 tasks now carry a responsibility-specific classification and D12 evidence
 | F15-01 | Architecture audit | existing audit/review skills | REUSE | Existing component |
 | F15-02 | Regression and security acceptance | Japa regression; Mastra evals deferred unless justified | REUSE | Existing component |
 | F15-03 | Manual E2E and release gate | manual acceptance procedure | REUSE | Existing component |
+
+## Docker planning review
+D13/R17 incorporated into 26 existing tasks; no new IDs, no additional phase or schema. Matrix supplement: F00-01/02/03 RESEARCH — official Docker Compose, Node and PostgreSQL images, native health and networking; exact version/build proof pending. F00-05/F09-02 RESEARCH — conditional worker only. F03-01 CUSTOM — project destination authorization, native transport pinning must be verified. F06-01/02 REUSE — existing Japa/manual acceptance extended to Compose. F11-02 RESEARCH — frontend container only after architecture approval. Static plan review only; no Docker engine/build/runtime tests, version-matched official documentation validation or independent worker review. F00 must resolve workspace build layout, CLI path, image tags and health contract; F03 must prove SSRF-safe transport. No architecture changes.

@@ -62,7 +62,9 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 - [ ] atomic create project/config
 - [ ] config revision.
 - [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
-**Technical contract:** Create migrations from DATA_MODEL; implement native models and concrete repositories; atomic create project/config; config revision.
+- [ ] Run project migrations and persistence Feature tests against container PostgreSQL; recreate backend and verify project/config rows.
+**Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
+**Technical contract: Create migrations from DATA_MODEL; implement native models and concrete repositories; atomic create project/config; config revision.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Rollback on partial failure; unique config; no delete. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
@@ -133,7 +135,9 @@ Dos proyectos independientes administrables. Initial state: previous phase F00 a
 - [ ] derive trusted project from Bearer
 - [ ] CLI uses same Actions.
 - [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
-**Technical contract:** Issue high entropy token once, store hash; atomic rotate/revoke; POST/DELETE /projects/:id/token; derive trusted project from Bearer; CLI uses same Actions.
+- [ ] Run actual approved project CLI via docker compose exec backend node ace <verified command>; verify REST from independent Compose fixture using backend network alias ai-gateway.
+**Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
+**Technical contract: Issue high entropy token once, store hash; atomic rotate/revoke; POST/DELETE /projects/:id/token; derive trusted project from Bearer; CLI uses same Actions.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** 401 invalid, 403 inactive, 404 cross-project; no token in logs. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.

@@ -65,7 +65,9 @@ Protected tools enabled only with verified user session. Initial state: previous
 - [ ] exact retry idempotent
 - [ ] no user creation.
 - [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
-**Technical contract:** POST /api/v1/auth/callbacks with project bearer; exact body per D07; atomically consume challenge and store encrypted credential; exact retry idempotent; no user creation.
+- [ ] Verify callback from independent project container via internal DNS, and browser login link via configured browser-reachable URL; never expose private alias in user link.
+**Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
+**Technical contract: POST /api/v1/auth/callbacks with project bearer; exact body per D07; atomically consume challenge and store encrypted credential; exact retry idempotent; no user creation.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Wrong project 404, invalid 401/422, expired 410, conflicting replay 409; concurrent callback one session. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.

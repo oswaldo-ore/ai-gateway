@@ -37,7 +37,9 @@ Admin configures project from browser. Initial state: previous phase accepted; p
 - [ ] use existing REST contract
 - [ ] no public signup.
 - [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
-**Technical contract:** Implement approved framework, native admin login/logout, protected navigation, session expiry; use existing REST contract; no public signup.
+- [ ] After frontend architecture approval, reserve frontend Dockerfile and compose.yaml; add frontend service only now; browser uses reachable API URL, not container-only DNS; verify CORS/CSRF.
+**Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
+**Technical contract: Implement approved framework, native admin login/logout, protected navigation, session expiry; use existing REST contract; no public signup.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Unauthorized access denied, logout invalidates session. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.

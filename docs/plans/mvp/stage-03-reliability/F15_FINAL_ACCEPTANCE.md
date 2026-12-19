@@ -34,7 +34,9 @@ Full MVP acceptance. Initial state: previous phase accepted; prerequisite F14-03
 - [ ] verify all R01–R12, two projects, private audio, protected login, exact approvals, concurrency/recovery
 - [ ] no live calls.
 - [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
-**Technical contract:** Run actual Unit/Feature, build/typecheck; verify all R01–R12, two projects, private audio, protected login, exact approvals, concurrency/recovery; no live calls.
+- [ ] Repeat F06 Compose acceptance plus protected callback, audio, frontend and selected worker/recovery; record actual commands and results.
+**Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
+**Technical contract: Run actual Unit/Feature, build/typecheck; verify all R01–R12, two projects, private audio, protected login, exact approvals, concurrency/recovery; no live calls.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Record counts/exit; no missing mandatory evidence. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.

@@ -13,3 +13,6 @@ flowchart TD
  G --> H
  H --> I[Evolution]
 ```
+
+## Container topology
+Independent Evolution and MCP project Compose services communicate with backend via authorized DNS aliases on shared integration network. Backend alone joins private PostgreSQL network; native Mastra storage persists in PostgreSQL. Webhook and REST authentication remain mandatory; MCP internal destination authorization and pinned transport remain mandatory. Browser login URLs must be browser-reachable, not container aliases. Gemini uses outbound HTTPS. No fixed IPs or host filesystem dependency.

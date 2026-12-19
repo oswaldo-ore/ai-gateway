@@ -5,3 +5,5 @@
 - Planning revision: minimum scope and ordered substeps added; dynamic context, basic memory and multi-tool continuity moved into functional MVP; delegated login continuity and optional F08 optimization clarified. No task or substep accepted.
 
 - Planning revision: native-first priority and controlled framework coupling added to all 59 tasks; D12 evidence gate and transversal matrix added. No execution or acceptance; official version-specific evidence remains pending.
+
+- Planning revision: Docker baseline D13/R17 integrated in 26 existing tasks from F00 to F15; first full Compose acceptance F06. No implementation, dependency changes or accepted tasks.

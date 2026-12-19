@@ -41,7 +41,9 @@ Ordered debounce and durable processing. Initial state: previous phase accepted;
 - [ ] versioned scheduling, stale job no-op, stable order, bounded batch
 - [ ] native delayed jobs if verified.
 - [ ] Run task-specific acceptance checks below; report actual diff, commands, exit codes and blockers to orchestrator.
-**Technical contract:** Configurable proposed 2s debounce; versioned scheduling, stale job no-op, stable order, bounded batch; native delayed jobs if verified.
+- [ ] Extend compose.yaml only if D02 requires worker; reuse backend image, separate command, graceful shutdown, same private DB network; verify delayed jobs after restart.
+**Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
+**Technical contract: Configurable proposed 2s debounce; versioned scheduling, stale job no-op, stable order, bounded batch; native delayed jobs if verified.
 **Excluded:** unrelated changes, future features, live automated calls. For discovery scopes, reserve exact files before implementation; additional DTOs/public-api/Feature specs require orchestrator reservation.
 **Tests and acceptance:** Three rapid messages one batch; arrivals during processing next batch. Each new Action requires dedicated Unit happy/failure coverage; Feature tests actual entry point, persistence, authorization and negative cases as applicable. Backend commands from apps/backend: npm run typecheck, npm run build, npm test; migration tasks isolated Ace status/run/rollback/reapply. Frontend commands must be verified after framework selection. Discovery tasks record exact evidence, not invented results.
 **Blockers:** unresolved gate, incompatible API, missing dependency, unsafe destination or scope expansion; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next action in HISTORY.

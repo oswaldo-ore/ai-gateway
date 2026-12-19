@@ -3,7 +3,7 @@ Status: proposed for review; execution authorization: none. Baseline main 6e45f0
 Read [requirements](REQUIREMENTS.md), [flow](FUNCTIONAL_FLOW.md), [data model](DATA_MODEL.md), [decisions](DECISIONS.md), [traceability](TRACEABILITY.md) and [history](HISTORY.md). Architecture and AGENTS.md remain authoritative. First eligible task F00-01 after authorization. No implementation is accepted.
 ## Stages
 - Stage 1: F00–F06, controlled text/public-tool vertical slice, user manual E2E at F06.
-- Stage 2: F07–F11, protected tools, native memory, debounce, audio, administration UI.
+- Stage 2: F07–F11, protected tools, optional advanced memory, debounce, audio, administration UI.
 - Stage 3: F12–F15, hardening and final acceptance.
 ## Minimum scope per task
 Each task has ordered implementation substeps. The task acceptance checkbox remains the sole scheduling authority; only the orchestrator checks verified substeps and accepts the task, using one HISTORY event per task. Workers report evidence, never edit progress. Before dispatch identify minimum outcome, native reuse, necessary artifacts, deferred capabilities and verification; reserve exact files and resolve material contract gaps first. Basic native memory is mandatory in F04–F06; F08 is optional measured optimization.
@@ -29,3 +29,6 @@ Use create-plan, execute-plan, resume-plan, testing, review, audit and atomic-co
 
 ## Native-first, controlled coupling (mandatory)
 Order: native framework capability; compatible official package; existing repository component; justified external dependency; custom implementation last. No new dependency or architecture exception without owner approval. Preserve all normative artifact boundaries, Quick Contracts, naming, shared DTO/Search foundations and approved concrete repository/DI/Vine exceptions. SDK-specific types stay at infrastructure integration boundaries; no speculative portability wrappers. Before assigning each task resolve D12 evidence and exact file reservations; workers do not choose architecture. If a native facility conflicts with a standard, cite the exact section, compare compatible alternatives, propose minimum change and stop for approval. Future channels/providers are extension points, not MVP implementations.
+
+## Docker execution baseline
+F00-02 delivers root Dockerfile, compose.yaml, .dockerignore and runtime env contract; F06 accepts the full Docker vertical slice. Backend + PostgreSQL only initially; external Evolution/MCP projects retain independent Compose. D13 defines network, persistence, commands and security. All subsequent phases preserve Compose compatibility; worker/frontend only when their phase requires them. No new task IDs; F00-02 is serial and owns deployment files.
