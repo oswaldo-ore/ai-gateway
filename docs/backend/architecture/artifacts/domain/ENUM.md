@@ -2,7 +2,7 @@
 
 ## Quick Contract
 - Responsibility: Represent a finite, code-owned set of domain values with stable machine values and human-readable labels.
-- Location: `apps/backend/src/modules/{module}/domain/enums`; use a shared location only when the concept is genuinely shared.
+- Location: `apps/backend/src/modules/{module}/domain/enums` for domain vocabulary. A technical enum belongs in the owning module layer's `enums` directory; do not create a Domain layer for transport-only values.
 - Naming: `project_status.enum.ts` / `ProjectStatus`.
 - Required API: each enum exposes `label(value)` through a same-file TypeScript namespace.
 
