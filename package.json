@@ -37,6 +37,7 @@
     "@mastra/core": "^1.91.0",
     "@mastra/mcp": "^2.13.2",
     "@mastra/memory": "^1.45.0",
-    "@mastra/pg": "^1.41.1"
+    "@mastra/pg": "^1.41.1",
+    "pg": "^8.23.1"
   }
 }
