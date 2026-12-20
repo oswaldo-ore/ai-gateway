@@ -25,6 +25,8 @@ apps/backend/
     infrastructure/models/project.model.ts
     infrastructure/repositories/project.repository.ts
     infrastructure/repositories/project_search.repository.ts
+    infrastructure/services/provider_capability.service.ts
+    infrastructure/helpers/provider_value.helper.ts
     infrastructure/jobs/process_message.job.ts
     api.ts
   tests/unit/projects/create_project.action.spec.ts

@@ -13,6 +13,8 @@ Before adopting a new framework-sensitive artifact or convention:
 5. Run the repository's actual typecheck, build and focused Unit/Feature tests.
 6. Record exact commands, exit codes, evidence and any framework-required exception in the implementation checkpoint.
 
+For persistence-specific compatibility and evidence gates, follow [DATABASE](DATABASE.md).
+
 ## Decision rules
 - Prefer native framework behavior over custom wrappers.
 - If a proposed convention is unsupported, identify the exact constraint and use the smallest native-compatible exception.

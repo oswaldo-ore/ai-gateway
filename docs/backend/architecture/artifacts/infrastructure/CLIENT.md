@@ -6,7 +6,7 @@
 - Naming: `health.client.ts` / `HealthClient`.
 
 ## Responsibility
-Provide bounded transport to an external service. Enforce approved destinations, timeouts, redirect policy and safe credential handling.
+Provide bounded transport to an external service. Destination provenance comes from trusted configuration or explicit network policy, never arbitrary user input. Keep mapping into application contracts in an [Adapter](ADAPTER.md); reusable application capabilities belong to an Application [Service](../application/SERVICE.md).
 
 ## Location
 `apps/backend/src/modules/{module}/infrastructure/clients`.
@@ -16,12 +16,14 @@ Provide bounded transport to an external service. Enforce approved destinations,
 - Export: PascalCase name plus `Client`.
 
 ## Rules
-- Keep transport and external protocol mechanics in the Client.
+- Use explicit typed APIs. Keep provider-specific response values and errors inside Infrastructure; the Adapter maps them to neutral application contracts.
 - Preserve external protocol keys; map to internal camelCase fields at the appropriate adapter boundary.
 - Never accept an arbitrary user-supplied destination.
 - Enforce SSRF policy, DNS pinning where required, bounded timeouts and redirect restrictions.
-- Redact credentials and sensitive payloads from logs.
-- Do not implement application workflows or business rules.
+- Set explicit connection/request timeouts. Retry only when the operation policy permits it and the effect is known safe; do not automatically replay operations with uncertain effects.
+- Handle status and errors deliberately at the transport boundary without leaking credentials, sensitive payloads, or raw provider error objects into application contracts.
+- Redact credentials and sensitive payloads from logs. Do not implement application workflows/business rules, combine unrelated providers, or act as an Adapter or application Service.
+- Depend on a narrow transport capability, not a provider-wide SDK surface.
 
 ## Example
 

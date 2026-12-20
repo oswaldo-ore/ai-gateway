@@ -45,7 +45,7 @@ Every parameterized Action uses an Input DTO declared with `Build.dto({ identity
 Internal data contracts under `application/dtos` are explicit `Readonly` TypeScript types. They are not automatically validated.
 
 ## Output contracts
-Output data contracts under `application/dtos` are explicit `Readonly` TypeScript types when a named DTO is useful. They are not automatically validated, and an output DTO is not mandatory. Prefer the concrete model or other concrete Action output directly where it is the suitable contract; do not create an identical DTO solely to rename it. Ordinary TypeScript types need not be called DTOs.
+Output DTOs are optional. When useful, define a separate-file explicit `Readonly` data type under `application/dtos`; it is not automatically validated and does not create an additional validation boundary. Prefer a suitable concrete model or other concrete output directly; do not create an identical DTO solely to rename it. Ordinary TypeScript types need not be called DTOs. [ACTION](ACTION.md#mandatory-typed-signature) owns public Action signature rules.
 DTOs are independent artifacts and remain in their own files; do not define DTO types inside Actions, Services, Helpers, or Controllers. Reuse existing types where contracts match.
 
 ```ts

@@ -14,3 +14,4 @@
 - For composed writes, check that every step joins the same transaction and that a late failure rolls back earlier writes.
 - Legacy compatibility and regression tests
 - Actual evidence and remaining verification gaps
+- Compare against normative artifact owners; see [DATABASE](../../../../docs/backend/architecture/DATABASE.md) for persistence checks and distinguish static from compatibility/runtime evidence

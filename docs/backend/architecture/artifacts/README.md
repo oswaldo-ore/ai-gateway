@@ -18,6 +18,8 @@ Read the relevant artifact document. Start with Quick Contract, then consult onl
 - [MODEL](infrastructure/MODEL.md)
 - [ADAPTER](infrastructure/ADAPTER.md)
 - [CLIENT](infrastructure/CLIENT.md)
+- [SERVICE](infrastructure/SERVICE.md)
+- [HELPER](infrastructure/HELPER.md)
 - [PROVIDER](infrastructure/PROVIDER.md)
 - [JOB](infrastructure/JOB.md)
 

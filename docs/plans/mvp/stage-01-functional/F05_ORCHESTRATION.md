@@ -19,8 +19,8 @@ Before F05 dispatch: accept [F03 annotation mapping and the owner-approved D05 c
 ## Tasks
 
 ### F05-01 — Procesar mensaje y propuesta
-- [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** D02 selected pg-boss per-key FIFO and bounded recovery; the handler remains responsible for idempotent effects. D06 and pre-dispatch review must settle the processing transaction, proposal result types, pending lookup and atomic outbound/processed transition, with typed contracts and exact integration paths.
+- [x] Accepted by orchestrator: scoped inbound claim, ordered recovery, typed Mastra reply and atomic outbound intent verified. See [HISTORY](../HISTORY.md).
+**Executability: ACCEPTED.** D02 uses the existing pg-boss FIFO queue and bounded recovery. The scoped short claim and atomic text intent/completion are verified; an expired claim is closed as uncertain without repeating generation. Channel confirmation and delivery remain in their respective tasks.
 **Depends on:** F04-03 and the F03/F04 prerequisite refinements above. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/messaging/application/actions/process_message.action.ts`
 - `apps/backend/src/modules/messaging/application/dtos/process_message.dto.ts`
@@ -34,21 +34,21 @@ Before F05 dispatch: accept [F03 annotation mapping and the owner-approved D05 c
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** CUSTOM — Gateway ingress and trusted context orchestration; native Mastra generation. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
-- [ ] Resolve verified project, sender and conversation. Mastra loads native history and pending runs in that scope, and chooses whether to reply or propose a tool. Use the existing per-conversation processing order; do not create a second pending-approval store.
-- [ ] When a native proposal is already pending, return the scoped pending state without generating over it. F05-02 adds channel interpretation and binding; F05-03 connects approved execution.
-- [ ] Bind a D02 consumer to the existing `whatsapp-inbound` queue; its published payload already contains project, account, identity, conversation and message IDs. Validate once at the Job boundary, then resolve those IDs as a single trusted scope in persistence before invoking the agent. Verify Compose via the existing backend service; a separate worker service needs its own reservation and compatibility proof.
+- [x] Resolve verified project, sender and conversation. Mastra loads native history and pending runs in that scope, and chooses whether to reply or propose a tool. Use the existing per-conversation processing order; do not create a second pending-approval store.
+- [x] When a native proposal is already pending, return the scoped pending state without generating over it. F05-02 adds channel interpretation and binding; F05-03 connects approved execution.
+- [x] Bind a D02 consumer to the existing `whatsapp-inbound` queue; its published payload already contains project, account, identity, conversation and message IDs. Validate once at the Job boundary, then resolve those IDs as a single trusted scope in persistence before invoking the agent. Verify Compose via the existing backend service; a separate worker service needs its own reservation and compatibility proof.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
 **Technical contract:** Claim a scoped inbound message atomically. Return a typed outcome that distinguishes text, an exact native pending proposal, no-op duplicates and failures; use only tools discovered from the authenticated Project's configured F05 public MCP endpoint. The endpoint's tools/list is the project's public tool surface; protected tools are not exposed on it in F05. A committed outbound intent and the inbound processed marker must be atomic. Do not hold a database transaction open across Mastra or provider calls. The crash recovery protocol for the interval between native generation and the commit still needs proof.
 **Ordered contract integration:**
-- [ ] Implement or verify: Claim pending message/conversation atomically.
-- [ ] Apply and verify: call agent.
-- [ ] Apply and verify: text response or proposal.
-- [ ] Apply and verify: exclude protected tools from the F05 public endpoint and from agent registration.
-- [ ] Apply and verify: persist result/outbound before processed marker.
+- [x] Implement or verify: Claim pending message/conversation atomically.
+- [x] Apply and verify: call agent.
+- [x] Apply and verify: text response or proposal.
+- [x] Apply and verify: exclude protected tools from the F05 public endpoint and from agent registration.
+- [x] Apply and verify: commit the text intent and inbound processed marker together.
 **Artifact contracts (normative Quick Contracts, docs/backend/architecture/artifacts):** ACTION: one execute(typed DTO), injected dependencies, neutral typed output, no HTTP/ORM; Unit success and rejection. DTO: approved Build.dto/from once at ingress, inferred normalized readonly fields; trusted identity separate; no SDK types. REPOSITORY: concrete Lucid methods, explicit mapping, trusted project scope, shared transaction; isolated PG constraint/rollback tests. JOB: serialized IDs only, reconstruct DTO, one Action; duplicate delivery test; binding blocked by D02. MODEL: native Lucid mapping of DATA_MODEL columns/relations; no use-case logic.
 **Excluded:** unrelated files, later phases, live automated calls, speculative abstractions. For newly required neutral DTOs, public-api exports and feature specs, reserve exact paths before dispatch; no silent expansion.
 **Tests and acceptance:** Concurrent duplicate only one claim; crash recovery D02. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
-**Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
+**Checkpoint:** [HISTORY](../HISTORY.md) records the task verification, inherited F02 failures and the unsupported unmapped LID case. Next: F05-02 native proposal binding.
 
 ### F05-02 — Vincular la confirmación a la propuesta nativa
 - [ ] Accepted by orchestrator (PENDING)
