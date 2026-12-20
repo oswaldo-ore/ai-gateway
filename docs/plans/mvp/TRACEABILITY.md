@@ -9,7 +9,7 @@ Previous IDs refer to the conversation proposal, not an existing committed plan.
 | F02-07 | WhatsApp administration listing | F02-07 | Added as a minimal extension to the existing F01 Inertia dashboard |
 
 Webhook event routing traceability: `CONNECTION_UPDATE` → F02-05 account state/phone; `MESSAGES_UPSERT` → F02-05 inbound message persistence and D02 scheduling; `MESSAGES_UPDATE` → F02-05 outbound delivery status; optional `SEND_MESSAGE` → F02-05 only after F02-01 confirms provider semantics. Instance webhook setup → F02-02/F02-03; callback receipt and dispatch → F02-05.
-| F03-01–04 | MCP integration | F03-01 (Project endpoint field); F03-02 (deferred transport/discovery) | Simplified; no MCP module or connection table |
+| F03-01–04 | MCP integration | F03-01 (Project endpoint field); F03-02 (accepted authenticated transport/discovery) | Simplified; no MCP module or connection table |
 | F04-01–05 | AI agents and native memory | F04-01–05 | Retained |
 | F05-01–04 | Message orchestration and tool execution | F05-01–04 | Retained |
 | F06-01–02 | Functional regression and manual acceptance | F06-01–02 | Retained |
@@ -29,4 +29,4 @@ R13 F01/F03/F04/F06; R14 F00/F04/F05/F06; R15 F04/F05/F06; R16 F07-04. Existing 
 
 R17: F00-01/02/03/05/06 foundations; F01-03/05 persistence and CLI; F02-01–06 Evolution account provisioning, QR/connection lifecycle, webhooks, phone identity and text messaging; F02-07 WhatsApp admin listing; F03-01 Project MCP endpoint field and F03-02 transport/discovery (accepted); F04-01/03 native persistent semantic memory; F05-01/04 orchestration; F06-01/02 functional acceptance; F07-03/F08-02/F09-02/F10-02/F11-02/F12-02/F13-02/F14-03/F15-02 incremental extensions. Existing IDs/dependencies retained.
 
-Audit closure dependencies: D02 F00-05 → F02-05/F05/F09; D05 F03-02 → F05-03; D06 F04-03 → F05; D13 base F00-02 → F01, transport F03-02 (deferred) → F05-03, functional F06 → F07. Existing serial task chain retained.
+Audit closure dependencies: D02 F00-05 → F02-05/F05/F09; D05 F03-02 → F05-03; D06 F04-03 → F05; D13 base F00-02 → F01, transport F03-02 (accepted) → F05-03, functional F06 → F07. Existing serial task chain retained.
