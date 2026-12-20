@@ -60,6 +60,214 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/project_identity.controller').default['show']>>>
     }
   }
+  'integration.evolution_webhooks.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/webhooks/evolution'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/evolution_webhooks.controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/evolution_webhooks.controller').default['store']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/evolution_webhooks.controller').default['store']>>>
+    }
+  }
+  'integration.whatsapp.accounts.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/whatsapp/accounts'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['store']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['store']>>>
+    }
+  }
+  'integration.whatsapp.accounts.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/whatsapp/accounts/:accountId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { accountId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['show']>>>
+    }
+  }
+  'integration.whatsapp.accounts.qr': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/whatsapp/accounts/:accountId/qr'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { accountId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['qr']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['qr']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['qr']>>>
+    }
+  }
+  'integration.whatsapp.accounts.status': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/whatsapp/accounts/:accountId/status'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { accountId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['status']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['status']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['status']>>>
+    }
+  }
+  'integration.whatsapp.accounts.disconnect': {
+    methods: ["POST"]
+    pattern: '/api/v1/whatsapp/accounts/:accountId/disconnect'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { accountId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['disconnect']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['disconnect']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['disconnect']>>>
+    }
+  }
+  'integration.whatsapp.accounts.reconnect': {
+    methods: ["POST"]
+    pattern: '/api/v1/whatsapp/accounts/:accountId/reconnect'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { accountId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['reconnect']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['reconnect']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['reconnect']>>>
+    }
+  }
+  'integration.whatsapp.accounts.messages.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/whatsapp/accounts/:accountId/messages'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { accountId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_messages.controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_messages.controller').default['store']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_messages.controller').default['store']>>>
+    }
+  }
+  'integration.whatsapp.accounts.messages.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/whatsapp/accounts/:accountId/messages/:messageId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { accountId: ParamValue; messageId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_messages.controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_messages.controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_messages.controller').default['show']>>>
+    }
+  }
+  'integration.whatsapp.account.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/whatsapp/account'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['show']>>>
+    }
+  }
+  'integration.whatsapp.account.qr': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/whatsapp/account/qr'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['qr']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['qr']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['qr']>>>
+    }
+  }
+  'integration.whatsapp.account.status': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/whatsapp/account/status'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['status']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['status']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['status']>>>
+    }
+  }
+  'integration.whatsapp.account.disconnect': {
+    methods: ["POST"]
+    pattern: '/api/v1/whatsapp/account/disconnect'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['disconnect']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['disconnect']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['disconnect']>>>
+    }
+  }
+  'integration.whatsapp.account.reconnect': {
+    methods: ["POST"]
+    pattern: '/api/v1/whatsapp/account/reconnect'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['reconnect']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['reconnect']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_accounts.controller').default['reconnect']>>>
+    }
+  }
+  'integration.whatsapp.account.messages.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/whatsapp/account/messages'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_messages.controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_messages.controller').default['store']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_messages.controller').default['store']>>>
+    }
+  }
+  'integration.whatsapp.account.messages.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/whatsapp/account/messages/:messageId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { messageId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/whatsapp_messages.controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/whatsapp_messages.controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/whatsapp_messages.controller').default['show']>>>
+    }
+  }
   'admin.login.show': {
     methods: ["GET","HEAD"]
     pattern: '/admin/login'

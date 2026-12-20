@@ -32,6 +32,79 @@ export class AuthAccessTokenSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class ChannelIdentitySchema extends BaseModel {
+  static $columns = ['accountId', 'createdAt', 'externalSenderId', 'id', 'projectId', 'updatedAt'] as const
+  $columns = ChannelIdentitySchema.$columns
+  @column()
+  declare accountId: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare externalSenderId: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare projectId: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class ConversationSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'identityId', 'projectId', 'status', 'threadKey', 'updatedAt'] as const
+  $columns = ConversationSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare identityId: string
+  @column()
+  declare projectId: string
+  @column()
+  declare status: string
+  @column()
+  declare threadKey: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class MessageSchema extends BaseModel {
+  static $columns = ['attemptCount', 'claimToken', 'claimedUntil', 'conversationId', 'createdAt', 'dedupKey', 'direction', 'id', 'kind', 'nextAttemptAt', 'projectId', 'providerMessageId', 'recipientE164', 'status', 'text', 'updatedAt'] as const
+  $columns = MessageSchema.$columns
+  @column()
+  declare attemptCount: number
+  @column()
+  declare claimToken: string | null
+  @column.dateTime()
+  declare claimedUntil: DateTime | null
+  @column()
+  declare conversationId: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare dedupKey: string
+  @column()
+  declare direction: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare kind: string
+  @column.dateTime()
+  declare nextAttemptAt: DateTime | null
+  @column()
+  declare projectId: string
+  @column()
+  declare providerMessageId: string | null
+  @column({ columnName: 'recipient_e164' })
+  declare recipientE164: string | null
+  @column()
+  declare status: string
+  @column()
+  declare text: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
 export class ProjectConfigSchema extends BaseModel {
   static $columns = ['agentName', 'createdAt', 'id', 'model', 'projectId', 'revision', 'systemPrompt', 'updatedAt'] as const
   $columns = ProjectConfigSchema.$columns
@@ -102,4 +175,23 @@ export class UserSchema extends BaseModel {
   declare password: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+}
+
+export class WhatsappAccountSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'instanceName', 'phoneE164', 'projectId', 'status', 'updatedAt'] as const
+  $columns = WhatsappAccountSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare instanceName: string
+  @column({ columnName: 'phone_e164' })
+  declare phoneE164: string | null
+  @column()
+  declare projectId: string
+  @column()
+  declare status: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
 }

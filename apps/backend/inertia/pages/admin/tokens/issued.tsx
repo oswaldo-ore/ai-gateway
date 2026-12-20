@@ -1,4 +1,5 @@
-import { Head, Link, usePage } from '@inertiajs/react'
+import { Link } from '@adonisjs/inertia/react'
+import { Head, usePage } from '@inertiajs/react'
 import { AuthenticatedLayout } from '../../../layouts/authenticated-layout.js'
 
 export default function IssuedIntegrationToken({

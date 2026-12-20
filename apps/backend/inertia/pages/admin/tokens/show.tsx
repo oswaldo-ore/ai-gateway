@@ -1,4 +1,5 @@
-import { Head, Link, useForm, usePage } from '@inertiajs/react'
+import { Link } from '@adonisjs/inertia/react'
+import { Head, useForm, usePage } from '@inertiajs/react'
 import { Button } from '../../../components/ui/button.js'
 import { AuthenticatedLayout } from '../../../layouts/authenticated-layout.js'
 

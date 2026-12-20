@@ -5,11 +5,31 @@
 
 /// <reference path="./manifest.d.ts" />
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
+import type EvolutionWebhooksResourceTransformer from '#transformers/evolution_webhooks.resource'
 import type UserTransformer from '#transformers/user_transformer'
+import type WhatsappAccountsResourceTransformer from '#transformers/whatsapp_accounts.resource'
+import type WhatsappConnectionResourceTransformer from '#transformers/whatsapp_connection.resource'
+import type WhatsappMessagesResourceTransformer from '#transformers/whatsapp_messages.resource'
 
 export namespace Data {
+  export type EvolutionWebhooksResource = InferData<EvolutionWebhooksResourceTransformer>
+  export namespace EvolutionWebhooksResource {
+    export type Variants = InferVariants<EvolutionWebhooksResourceTransformer>
+  }
   export type User = InferData<UserTransformer>
   export namespace User {
     export type Variants = InferVariants<UserTransformer>
+  }
+  export type WhatsappAccountsResource = InferData<WhatsappAccountsResourceTransformer>
+  export namespace WhatsappAccountsResource {
+    export type Variants = InferVariants<WhatsappAccountsResourceTransformer>
+  }
+  export type WhatsappConnectionResource = InferData<WhatsappConnectionResourceTransformer>
+  export namespace WhatsappConnectionResource {
+    export type Variants = InferVariants<WhatsappConnectionResourceTransformer>
+  }
+  export type WhatsappMessagesResource = InferData<WhatsappMessagesResourceTransformer>
+  export namespace WhatsappMessagesResource {
+    export type Variants = InferVariants<WhatsappMessagesResourceTransformer>
   }
 }
