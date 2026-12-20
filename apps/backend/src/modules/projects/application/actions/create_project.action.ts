@@ -16,11 +16,11 @@ export class CreateProjectAction {
   }
 
   private async create(
-    { name, mcpEndpoint, agentName, systemPrompt, model }: CreateProjectDto,
+    { name, mcpEndpoint, agentName, systemPrompt }: CreateProjectDto,
     writes: ProjectCreation
   ): Promise<ProjectDto> {
     const project = await writes.insertProject({ name, mcpEndpoint })
-    const config = await writes.insertConfig(project.id, { agentName, systemPrompt, model })
+    const config = await writes.insertConfig(project.id, { agentName, systemPrompt })
     return { ...project, config }
   }
 }

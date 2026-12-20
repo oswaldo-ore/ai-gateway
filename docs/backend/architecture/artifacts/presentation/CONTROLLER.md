@@ -1,7 +1,7 @@
 # CONTROLLER
 
 ## Quick Contract
-- Responsibility: Adapt native HTTP context to one principal Action per application operation. Read route params, query and body as needed, build and validate structured input once with `DTO.from()`, and map the result to the HTTP response.
+- Responsibility: Adapt native HTTP context to one principal Action per application operation. Read route params, query and body as needed, build and validate every parameterized Action input once with `DTO.from()`, and map the result to the HTTP response.
 - Boundaries: Protect routes before dispatch. Keep business rules, repository access and coordination, Lucid and transactions out of Controllers. Translate specific exceptions only when the HTTP contract requires it; otherwise let the standard Adonis exception handler handle them.
 - Location: `apps/backend/app/controllers`.
 - Naming: `projects.controller.ts` / `ProjectsController`.
@@ -21,14 +21,15 @@ Use native `HttpContext`, `Request` and `Response`, and constructor-inject Actio
 
 ## Rules
 - Apply route authentication and access control before dispatch where required. Read only the needed route params (`params`), query (`request.qs()`) and body (`request.body()`). Map trusted identity from authenticated context separately from caller-controlled input.
-- For structured Action input, map the request data to the input shape and call the [DTO](../application/DTO.md) factory once. The factory owns application schema validation; an optional native [Request](REQUEST.md) validator checks only distinct transport requirements.
-- Pass the validated input to the principal Action. Map its result to the endpoint's status, redirect or response body, using a [Resource](RESOURCE.md) to allowlist serialized API output or explicit props for an Inertia page.
+- For every parameterized Action input, map request data to the input shape and call the [DTO](../application/DTO.md) factory once. The factory owns application schema validation; an optional native [Request](REQUEST.md) validator checks only distinct transport requirements.
+- Pass the validated input to the principal Action. Map its result to the endpoint's status, redirect or response body. Use an allowlisted [Resource](RESOURCE.md) when needed; avoid implicit serialization of sensitive models and needless intermediate DTOs. Use explicit props for an Inertia page.
 - Let exceptions propagate to the standard Adonis exception handler by default. Use a local `try/catch` only when the endpoint's HTTP contract requires translating a specific exception that the handler does not already map. Rethrow unmatched exceptions.
 
 ## Forbidden
 - Do not implement business rules, use-case authorization or state-dependent checks. Leave application orchestration, repository coordination and transaction ownership to the Action.
-- Do not inject or call repositories, access Lucid models or queries, or start or manage database transactions.
+- Do not inject or call repositories, issue Lucid queries, mutate models, trigger lazy loads, or start/manage database transactions. Reading permitted fields from an executed Action result for response adaptation is allowed; allowlist sensitive output through a [Resource](RESOURCE.md).
 - Do not declare DTOs, schema rules or contracts in the Controller, repeat validation, or add custom HTTP context or request wrappers.
+- Do not use a Service or Helper to move HTTP adaptation into Application; keep endpoint-only mapping in the Controller or the appropriate presentation artifact. See [SERVICE](../application/SERVICE.md) and [HELPER](../application/HELPER.md).
 
 ## Example
 Illustrative HTTP contract. The example assumes protected administrative routes, migrations and the backend's existing `ctx.serialize` helper.

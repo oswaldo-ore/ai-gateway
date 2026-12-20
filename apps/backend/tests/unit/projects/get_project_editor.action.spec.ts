@@ -24,7 +24,7 @@ test('loads the project editor and skips the remaining lookups when the project 
     name: 'Fixture',
     isActive: true,
     mcpEndpoint: null,
-    config: { agentName: 'Agent', systemPrompt: 'Prompt', model: 'fixture-model', revision: 1 },
+    config: { agentName: 'Agent', systemPrompt: 'Prompt', revision: 1 },
   }
   const token: ProjectTokenStatusDto = {
     projectId: id,
@@ -82,7 +82,7 @@ test('rejects invalid project IDs and search criteria at the editor input bounda
 }) => {
   await assert.rejects(() => GetProjectDto.from({ id: 'invalid' }), ValidationError)
   await assert.rejects(
-    () => SearchProjectsDto.from({ sort: { key: 'model', direction: 'asc' } }),
+    () => SearchProjectsDto.from({ sort: { key: 'provider', direction: 'asc' } }),
     ValidationError
   )
 })

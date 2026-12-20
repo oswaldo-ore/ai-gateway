@@ -19,7 +19,6 @@ test('accepts an Evolution connection update and enqueues an inbound message onc
       name: `Webhook ${suffix}`,
       agentName: 'Synthetic',
       systemPrompt: 'Synthetic prompt',
-      model: 'synthetic',
     })
   )
   const instanceName = `fixture-${suffix}`

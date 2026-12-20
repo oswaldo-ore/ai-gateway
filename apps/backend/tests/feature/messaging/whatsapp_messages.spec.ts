@@ -26,7 +26,6 @@ test('sends to a first-time recipient, reads local SENT state and accepts a corr
       name: `Outbound ${suffix}`,
       agentName: 'Synthetic',
       systemPrompt: 'Synthetic prompt',
-      model: 'synthetic',
     })
   )
   const accountName = `fixture-${suffix}`

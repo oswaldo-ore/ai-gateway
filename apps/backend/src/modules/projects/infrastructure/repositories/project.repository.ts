@@ -3,6 +3,7 @@ import type { CreateProjectDto } from '../../application/dtos/create_project.dto
 import type { ProjectDto } from '../../application/dtos/project.dto.js'
 import type { UpdateProjectDto } from '../../application/dtos/update_project.dto.js'
 import type { ProjectConfigDto } from '../../application/dtos/project_config.dto.js'
+import { AIProvider } from '../../application/enums/ai_provider.enum.js'
 import Project from '../models/project.model.js'
 import ProjectConfig from '../models/project_config.model.js'
 import ProjectToken from '../models/project_token.model.js'
@@ -15,7 +16,7 @@ export type ProjectCreation = {
   ): Promise<Omit<ProjectDto, 'config'>>
   insertConfig(
     projectId: string,
-    input: Pick<CreateProjectDto, 'agentName' | 'systemPrompt' | 'model'>
+    input: Pick<CreateProjectDto, 'agentName' | 'systemPrompt'>
   ): Promise<ProjectConfigDto>
   insertInitialCredential(projectId: string): Promise<string>
 }
@@ -38,15 +39,14 @@ export class ProjectRepository {
             mcpEndpoint: project.mcpEndpoint,
           }
         },
-        async insertConfig(projectId, { agentName, systemPrompt, model }) {
+        async insertConfig(projectId, { agentName, systemPrompt }) {
           const config = await ProjectConfig.create(
-            { projectId, agentName, systemPrompt, model, revision: 1 },
+            { projectId, agentName, systemPrompt, provider: AIProvider.GEMINI, revision: 1 },
             { client: trx }
           )
           return {
             agentName: config.agentName,
             systemPrompt: config.systemPrompt,
-            model: config.model,
             revision: config.revision,
           }
         },
@@ -97,7 +97,6 @@ export class ProjectRepository {
       config: {
         agentName: config.agentName,
         systemPrompt: config.systemPrompt,
-        model: config.model,
         revision: config.revision,
       },
     }

@@ -6,7 +6,7 @@
 - Naming: `project.resource.ts` / `ProjectResource`.
 
 ## Responsibility
-A Resource is a native Adonis Transformer that allowlists public output. It does not query, lazy-load or perform application work.
+A Resource is a native Adonis Transformer that allowlists public output when needed. It does not query, lazy-load or perform application work. Avoid implicit serialization of sensitive models; do not add Resources or intermediate DTOs when explicit safe mapping already satisfies the response contract.
 
 ## Location
 `apps/backend/app/transformers`.

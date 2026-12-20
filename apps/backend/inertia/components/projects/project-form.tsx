@@ -6,7 +6,6 @@ export type ProjectFields = {
   isActive: boolean
   agentName: string
   systemPrompt: string
-  model: string
   mcpEndpoint: string
 }
 
@@ -75,23 +74,6 @@ export function ProjectForm({
         {errors.agentName && (
           <span id="project-agent-name-error" role="alert">
             {errors.agentName}
-          </span>
-        )}
-      </label>
-      <label className="block space-y-1 text-sm font-medium">
-        <span>Model</span>
-        <Input
-          required
-          id="project-model"
-          name="model"
-          value={values.model}
-          aria-invalid={Boolean(errors.model)}
-          aria-describedby={errors.model ? 'project-model-error' : undefined}
-          onChange={(event) => onChange('model', event.target.value)}
-        />
-        {errors.model && (
-          <span id="project-model-error" role="alert">
-            {errors.model}
           </span>
         )}
       </label>

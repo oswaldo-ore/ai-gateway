@@ -16,7 +16,6 @@ test('creates a project with its initial configuration and propagates persistenc
     name: ' Project ',
     agentName: ' Agent ',
     systemPrompt: '  Keep indentation.\n',
-    model: ' fixture-model ',
   })
   const created: ProjectDto = {
     id: randomUUID(),
@@ -26,7 +25,6 @@ test('creates a project with its initial configuration and propagates persistenc
     config: {
       agentName: 'Agent',
       systemPrompt: '  Keep indentation.\n',
-      model: 'fixture-model',
       revision: 1,
     },
   }
@@ -46,7 +44,6 @@ test('creates a project with its initial configuration and propagates persistenc
           assert.deepEqual(input, {
             agentName: config.agentName,
             systemPrompt: config.systemPrompt,
-            model: config.model,
           })
           if (configFails) throw new Error('Configuration could not be persisted')
           return config
@@ -64,11 +61,16 @@ test('creates a project with its initial configuration and propagates persistenc
   await assert.rejects(() => action.execute(dto), /Configuration could not be persisted/)
 })
 
-test('requires the initial model instead of supplying a default', async ({ assert }) => {
-  await assert.rejects(
-    () => CreateProjectDto.from({ name: 'Fixture', agentName: 'Agent', systemPrompt: 'Prompt' }),
-    ValidationError
-  )
+test('accepts configuration without an exposed model or provider field', async ({ assert }) => {
+  const dto = await CreateProjectDto.from({
+    name: 'Fixture',
+    agentName: 'Agent',
+    systemPrompt: 'Prompt',
+    model: 'ignored-model',
+    provider: 'ignored-provider',
+  })
+  assert.notProperty(dto, 'model')
+  assert.notProperty(dto, 'provider')
 })
 
 test('accepts optional HTTP and HTTPS MCP endpoints and rejects invalid URLs', async ({
@@ -78,7 +80,6 @@ test('accepts optional HTTP and HTTPS MCP endpoints and rejects invalid URLs', a
     name: 'Fixture',
     agentName: 'Agent',
     systemPrompt: 'Prompt',
-    model: 'fixture-model',
   }
   const endpoint = await CreateProjectDto.from({
     ...required,

@@ -16,7 +16,7 @@ A contract defines a neutral external integration boundary only when there is a 
 - Export: PascalCase with `Contract` suffix, for example `AgentProviderContract`.
 
 ## Rules
-Use an abstract class for native runtime DI tokens; use an interface only for meaningful type-only boundaries. Do not duplicate both for the same port. No contracts for persistence repositories, search repositories, Actions, DTOs or helpers merely for consistency or testing. Inject concrete repositories directly.
+Use an abstract class for native runtime DI tokens; use an interface only for meaningful type-only boundaries. Do not duplicate both for the same port. No contracts for persistence repositories, search repositories, Actions, DTOs, Services or Helpers merely for consistency or testing. Inject concrete repositories directly.
 
 Keep explicit typed inputs and outputs; structured data uses DTOs. No SDK response leakage, unsafe casts or untyped placeholders. Bind runtime tokens only when needed using native Adonis DI. See [PROVIDER](../infrastructure/PROVIDER.md) and [dependency injection](../../DEPENDENCY_INJECTION.md). Test adapter conformance and binding where applicable.
 

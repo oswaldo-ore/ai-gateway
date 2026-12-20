@@ -24,7 +24,6 @@ export default class CreateProjectCommand extends BaseCommand {
         await import('../src/modules/projects/application/actions/provision_project.action.js')
       const dto = await CreateProjectDto.from({
         name: this.name,
-        model: await this.prompt.ask('Model'),
         agentName: await this.prompt.ask('Agent name'),
         systemPrompt: await this.prompt.ask('System prompt'),
       })

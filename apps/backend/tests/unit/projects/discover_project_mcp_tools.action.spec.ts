@@ -12,7 +12,7 @@ const project: ProjectDto = {
   name: 'Synthetic project',
   isActive: true,
   mcpEndpoint: 'http://127.0.0.1:4321/mcp',
-  config: { agentName: 'Agent', systemPrompt: 'Instructions', model: 'fixture', revision: 1 },
+  config: { agentName: 'Agent', systemPrompt: 'Instructions', revision: 1 },
 }
 
 test('discovers fresh tools and returns a fingerprint without exposing the endpoint', async ({

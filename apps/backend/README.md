@@ -122,8 +122,8 @@ and revocation invalidate the previous credential. An inactive project
 cannot authenticate.
 
 For local provisioning, run `node ace project:create "Project name"` from
-`apps/backend`; the command prompts for the model, agent name and system
-prompt, then prints the token once. In Compose, use
+`apps/backend`; the command prompts for the agent name and system prompt, then
+prints the token once. In Compose, use
 `docker compose exec backend node ace.js project:create "Project name"`.
 Project integrations send `Authorization: Bearer PROJECT_TOKEN`. The
 `GET /api/v1/integration/project` endpoint returns the project ID derived

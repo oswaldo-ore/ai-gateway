@@ -1,13 +1,13 @@
 # REPOSITORY
 
 ## Quick Contract
-- Responsibility: Lucid persistence; project scope; neutral results; shared transaction connection.
+- Responsibility: Lucid persistence; project scope; executed model/collection/array/paginator or neutral results; shared transaction connection.
 - Location: `apps/backend/src/modules/{module}/infrastructure/repositories`.
 - Naming: `project.repository.ts` / `ProjectRepository`.
 - Testing: verify actual persistence through Feature tests of the consuming use case; no standalone Repository specs.
 
 ## Responsibility
-Own persistence operations through Lucid. Enforce trusted project scope, return neutral typed data and participate in the coordinating use case's transaction.
+Own persistence operations through Lucid. Enforce trusted project scope and participate in the coordinating use case's transaction. Return executed Lucid models, arrays, collections, paginators or explicit neutral typed results; never let an unexecuted query builder escape.
 
 ## Location
 `apps/backend/src/modules/{module}/infrastructure/repositories`.
@@ -24,10 +24,11 @@ Repository methods expose concrete typed methods with explicit input and output 
 
 Keep create/update/delete and direct identity lookup in the ordinary repository. Filtered listing, sorting and optional pagination belong to a dedicated [SEARCH_REPOSITORY](SEARCH_REPOSITORY.md), not a generic CRUD base. Both use explicit typed methods and preserve trusted scope.
 
-For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; no direct Lucid/model access in Actions. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain appropriate for real substitution boundaries.
+For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; Actions may reference returned models in types only, not perform ORM operations. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain ORM-neutral.
 
 ## Forbidden
-Do not violate the layer boundary or bypass trusted identity, validation and authorization. Do not expose Lucid builders, models or paginator instances as application results.
+Do not violate the layer boundary or bypass trusted identity, validation and authorization. Do not expose unexecuted Lucid builders. Application code may import Lucid model/type references using type-only imports, but must not use runtime model methods, queries, SQL, or persistence operations (`save`, `update`, `delete`). Persistence operations remain in repositories, not Services or Helpers. External/SDK ports remain ORM-neutral. See [SERVICE](../application/SERVICE.md) and [HELPER](../application/HELPER.md).
+When required for a cohesive, reusable application capability, a repository may call a narrowly scoped Application Service. Do not make the repository the workflow coordinator: the Action retains authorization/use-case sequencing and transaction ownership, and the repository must participate in the transaction context supplied by that use case without independently committing atomic work. Avoid runtime cycles.
 
 ## Example
 Illustrative target code; not an existing feature. CreateProject is administrative and requires authorized routes and migrations.
@@ -38,12 +39,14 @@ import type { CreateProjectDto } from '../../application/dtos/create_project.dto
 import type { ProjectDto } from '../../application/dtos/project.dto.js'
 
 export class ProjectRepository {
-  async create(dto: CreateProjectDto): Promise<ProjectDto> {
+  async create(dto: CreateProjectDto): Promise<Project> {
     const row = await Project.create({ name: dto.name })
-    return { id: row.id, name: row.name }
+    return row
   }
 }
 ```
+
+This is an illustrative repository signature returning an executed Lucid model. A repository may instead explicitly map to a concrete neutral result.
 
 ## Anti-pattern
 

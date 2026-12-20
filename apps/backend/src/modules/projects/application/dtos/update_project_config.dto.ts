@@ -7,7 +7,6 @@ const identity: unique symbol = Symbol()
 export const projectConfigFields = () => ({
   agentName: vine.string().trim().minLength(1).maxLength(100),
   systemPrompt: vine.string().regex(/\S/u).maxLength(20_000),
-  model: vine.string().trim().minLength(1).maxLength(128),
 })
 
 export const projectConfigMessages = {

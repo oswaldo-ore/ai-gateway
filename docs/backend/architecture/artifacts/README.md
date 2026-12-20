@@ -4,6 +4,8 @@ Read the relevant artifact document. Start with Quick Contract, then consult onl
 
 ## Application
 - [ACTION](application/ACTION.md)
+- [SERVICE](application/SERVICE.md)
+- [HELPER](application/HELPER.md)
 - [DTO](application/DTO.md)
 - [CONTRACT](application/CONTRACT.md)
 

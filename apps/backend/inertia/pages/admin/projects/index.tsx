@@ -191,7 +191,6 @@ export default function ProjectsIndex({
                     ['Name', project.name],
                     ['Active', project.isActive ? 'Yes' : 'No'],
                     ['Agent name', project.config.agentName],
-                    ['Model', project.config.model],
                     ['System prompt', project.config.systemPrompt],
                     ['MCP endpoint', project.mcpEndpoint ?? 'Not configured'],
                   ].map(([label, value]) => (
@@ -232,10 +231,9 @@ function ProjectEditor({
         isActive: project.isActive,
         agentName: project.config.agentName,
         systemPrompt: project.config.systemPrompt,
-        model: project.config.model,
         mcpEndpoint: project.mcpEndpoint ?? '',
       }
-    : { name: '', isActive: true, agentName: '', systemPrompt: '', model: '', mcpEndpoint: '' }
+    : { name: '', isActive: true, agentName: '', systemPrompt: '', mcpEndpoint: '' }
   const form = useForm<ProjectFields & { _csrf: string }>({ ...initial, _csrf: csrfToken })
 
   return (

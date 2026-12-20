@@ -30,7 +30,6 @@ test.group('Project MCP discovery', (group) => {
         name: 'Synthetic MCP project A',
         agentName: 'Synthetic agent',
         systemPrompt: 'Synthetic instructions',
-        model: 'fixture-model',
         mcpEndpoint: serverA.endpoint,
       })
       const provisioned = await provisionProject.execute(createInput)
@@ -81,7 +80,6 @@ test.group('Project MCP discovery', (group) => {
         name: 'Synthetic MCP project B',
         agentName: 'Synthetic agent',
         systemPrompt: 'Synthetic instructions',
-        model: 'fixture-model',
         mcpEndpoint: serverB.endpoint,
       })
       const projectB = await provisionProject.execute(createProjectB)
@@ -138,7 +136,6 @@ test.group('Project MCP discovery', (group) => {
         name: 'Synthetic failure project',
         agentName: 'Synthetic agent',
         systemPrompt: 'Synthetic instructions',
-        model: 'fixture-model',
         mcpEndpoint: reachableHttp.endpoint,
       })
       const provisioned = await provisionProject.execute(createInput)

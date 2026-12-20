@@ -16,8 +16,11 @@ apps/backend/
   src/shared/infrastructure/repositories/search.repository.ts
   src/modules/projects/
     application/actions/create_project.action.ts
+    application/services/request_budget.service.ts
+    application/helpers/message_fingerprint.helper.ts
     application/dtos/create_project.dto.ts
     application/dtos/project.dto.ts
+    application/types/project_summary.type.ts
     domain/enums/project_status.enum.ts
     infrastructure/models/project.model.ts
     infrastructure/repositories/project.repository.ts
@@ -31,7 +34,9 @@ apps/backend/
 Examples describe target architecture, not authorization to implement or evidence of tested code.
 
 ## File boundaries
-One independent artifact per file: Action, DTO (including its application schema and messages), HTTP request validator, contract, repository, model, transformer, job and enum. Controllers group related resource endpoints, one principal Action per method. Repository/contract methods, private helpers and test scenarios may remain together within their own responsibility. No generic artifact collection files; `api.ts` is an export-only exception. Create files only when needed.
+One independent artifact per file: Action, Service, reusable Helper class, DTO (including its application schema and messages), HTTP request validator, contract, repository, model, transformer, job and enum. Controllers group related resource endpoints, one principal Action per method. Repository/contract methods, private methods and test scenarios may remain together within their own responsibility. Reusable module-owned types belong under `application/types`; genuinely cross-module neutral types belong under `shared/application/types`. Do not duplicate types inside Actions, Services, Helpers, Controllers or repositories. Native framework-required functions, schemas, and enum namespaces remain with their required owning artifact. No generic artifact collection files; `api.ts` is an export-only exception. Create files only when needed.
+
+Reusable Services belong in module `application/services` (or shared only when genuinely cross-module); reusable Helpers belong in module `application/helpers` (or shared only when genuinely cross-module). Prefer private methods for intrinsic behavior. Do not split code merely to evade artifact responsibilities or complexity review.
 
 Create module Providers and external integration contracts only when needed; concrete repositories need neither a contract nor a binding by default.
 

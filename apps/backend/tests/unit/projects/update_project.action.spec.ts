@@ -14,7 +14,7 @@ test('passes a false active status to persistence and returns null for a missing
     name: 'Fixture',
     isActive: false,
     mcpEndpoint: null,
-    config: { agentName: 'Agent', systemPrompt: 'Prompt', model: 'fixture-model', revision: 2 },
+    config: { agentName: 'Agent', systemPrompt: 'Prompt', revision: 2 },
   }
   const repository = new (class extends ProjectRepository {
     override async update(dto: UpdateProjectDto): Promise<ProjectDto | null> {

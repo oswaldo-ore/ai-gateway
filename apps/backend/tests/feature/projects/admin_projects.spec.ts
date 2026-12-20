@@ -79,7 +79,6 @@ test('protects project screens and rejects CSRF and invalid create input without
       name: 'Orchard rejected',
       agentName: 'Synthetic agent',
       systemPrompt: 'Synthetic instruction',
-      model: 'synthetic-model',
     },
     false
   )
@@ -90,7 +89,6 @@ test('protects project screens and rejects CSRF and invalid create input without
     name: 'Orchard rejected',
     agentName: 'Synthetic agent',
     systemPrompt: unsavedPrompt,
-    model: 'synthetic-model',
   })
   assert.equal(invalid.status, 303)
   assert.equal(invalid.headers.get('location'), `${projects}/create`)
@@ -129,7 +127,6 @@ test('non-Inertia CSRF rejection never flashes form fields or mutates projects',
   const submitted = {
     name: 'CSRF rejected browser project',
     agentName: 'Synthetic agent',
-    model: 'synthetic-model',
     systemPrompt: 'Synthetic unpublished prompt',
     password: 'Synthetic unsaved password',
     token: 'Synthetic unsaved token',
@@ -176,7 +173,6 @@ test('creates, pages, deactivates and configures distinct projects through Inert
   const input = {
     agentName: 'Orchard Agent',
     systemPrompt: 'Synthetic configuration',
-    model: 'synthetic-model',
     mcpEndpoint: 'https://mcp.example.test/server/path?tenant=fixture',
   }
   const first = await request(projects, 'POST', { ...input, name: 'Orchard Alpha 50%' })
@@ -240,7 +236,6 @@ test('creates, pages, deactivates and configures distinct projects through Inert
     mcpEndpoint: httpEndpoint,
     agentName: input.agentName,
     systemPrompt: input.systemPrompt,
-    model: input.model,
   })
   assert.equal(sameConfiguration.status, 303)
   const sameConfigurationPage = await request(alpha)
@@ -269,7 +264,6 @@ test('creates, pages, deactivates and configures distinct projects through Inert
     mcpEndpoint: null,
     agentName: 'Combined agent',
     systemPrompt: 'Combined instruction',
-    model: 'combined-model',
   })
   assert.equal(combined.status, 303)
   const combinedPage = await request(alpha)
@@ -284,7 +278,6 @@ test('creates, pages, deactivates and configures distinct projects through Inert
   const configured = await request(alpha, 'PATCH', {
     agentName: 'Updated Alpha Agent',
     systemPrompt: input.systemPrompt,
-    model: input.model,
     projectId: betaId,
   })
   assert.equal(configured.status, 303)

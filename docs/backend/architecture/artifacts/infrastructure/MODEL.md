@@ -17,7 +17,7 @@ A Model represents a persistent entity through native Lucid. It defines its attr
 - Preserve native Lucid-required generated files and imports when the installed version requires them.
 
 ## Rules
-No separate Entity or duplicate mapper for the MVP. Only repositories access persistence models; framework-required integrations such as auth are explicit exceptions. Actions use typed DTOs and concrete repositories, not Lucid models. Use native Lucid schema generation and conventions; do not duplicate generated columns.
+No separate Entity or duplicate mapper for the MVP. Repositories perform all runtime model and persistence operations. Actions may refer to model types through type-only imports for concrete signatures; this grants no runtime model access. A Resource or Controller may receive an executed model and read only permitted fields for response adaptation; Resources explicitly allowlist public fields. No queries, mutations or lazy loads outside repositories. Framework-required integrations such as auth are explicit exceptions. Use native Lucid schema generation and conventions; do not duplicate generated columns.
 
 ## Compatibility
 Before adopting module-local model paths, custom filenames, relations or generated schema conventions, follow [FRAMEWORK_COMPATIBILITY](../../FRAMEWORK_COMPATIBILITY.md). Verify the installed Adonis/Lucid version and document any native-required exception. Do not replace framework utilities or claim unverified compatibility.
