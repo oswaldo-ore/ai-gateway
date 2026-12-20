@@ -1,23 +1,73 @@
 ---
 name: execute-plan
-description: Orchestrate bounded authorized tasks, delegate safely, verify and persist progress.
+description: Orchestrate authorized plan tasks through bounded delegation, individual acceptance and final integration.
 ---
 # Execute plan
+
 ## Authority and mode
-The primary orchestrator owns scheduling, decisions, acceptance, checklists and history. /next executes one task; /execute-plan continues within the explicitly authorized phase or task range. Never cross approval gates. Read AGENTS.md if not loaded, the active index and only the relevant section/subplan. Read history and evidence selectively. Record authorized execution scope and mode once in the owning index when granted or changed. On interruption use resume-plan. Inspect branch and local changes once at entry or when state changes; reuse resume-plan recovery results. Preserve unrelated work.
-## Schedule and delegate
-**Delegate implementation first.** The primary orchestrator uses GPT-6.2 Medium and owns recovery, task decomposition, dependency and architecture decisions, supervision, integration and acceptance. Use OpenCode's configured `worker-low` with a verified low-effort model for small changes, mechanical migrations and straightforward tests; use `worker-medium` with a verified medium-effort model for compatibility, technical investigation and difficult regressions. Verify model and variant references against the available OpenCode catalog; never guess them or claim an unverified variant. Reuse a worker when its context and model still fit. Serial delegation is the fallback when only one suitable worker is available. If delegation is unavailable or prohibited, or a worker cannot complete the work after escalation, document the reason before any exceptional direct implementation.
+The primary orchestrator owns scope, scheduling, decisions, acceptance, plan checklists and execution history. `/next` executes one task; `/execute-plan` continues only through the explicitly authorized phase or task range. Never cross approval gates. Read AGENTS.md if not loaded, the active plan index and only relevant sections/subplans. Read history and evidence selectively. Record authorized execution scope and mode in the owning index when granted or changed. On interruption use resume-plan and reuse its recovery results. Inspect branch and local changes once at entry or when state changes. Preserve unrelated work.
 
-Select only unchecked executable task acceptance items with satisfied dependencies; functional scope checklists are not scheduling authority. Run at most two implementation workers concurrently, with independent dependencies, disjoint write sets and isolated mutable resources. TypeScript/AdonisJS compatibility and Japa/testing can be separate assignments when independent. Keep Docker and testing-guard ownership separate. Serialize framework changes and regressions that depend on them. If files overlap, serialize the assignments or use isolated Git worktrees and integrate in order.
+## 1. Prepare tasks
+1. Select only unchecked executable task-acceptance items whose dependencies are satisfied. Functional-scope checkboxes are not scheduling authority.
+2. Use the task ID and title exactly as defined in the active plan. Never invent execution-only IDs or silently split a planned task. If decomposition is necessary, update the plan and obtain approval first.
+3. Identify objective, acceptance criteria, dependencies, affected flow, required checks and exclusions.
+4. Check branch and working-tree changes once at entry or when state changes.
+5. Delegate implementation first when a suitable worker is available. Otherwise implement directly with the same scope and acceptance criteria.
+6. Do not start work beyond the authorized scope.
 
-Use `templates/TASK_ASSIGNMENT.md` when needed. Include task ID, objective, minimal context, exact allowed files, prohibited files, resource and scope limits, acceptance criteria, required commands and report format. For older tasks, derive bounded assignments from acceptance; ask only if material ambiguity remains. Workers do not spawn workers, expand scope or write plan progress.
+## 2. Delegate safely
+- The primary orchestrator uses GPT-6.2 Medium and owns recovery, dependency/architecture decisions, supervision, integration and acceptance.
+- Use configured `worker-low` for small/mechanical changes and straightforward tests; use `worker-medium` for compatibility, technical investigation and difficult regressions. Verify agent, model and variant references against the available OpenCode catalog; never guess or claim an unverified profile. Reuse a suitable worker. If only one suitable worker is available, work serially.
+- Delegate at most two implementation tasks concurrently, and only when dependencies, write sets and mutable resources are independent. If files overlap, serialize or use isolated Git worktrees and integrate in order.
+- TypeScript/AdonisJS compatibility and Japa/testing may be separate assignments only when independent. Keep Docker and testing-guard ownership separate. Serialize framework changes and regressions that depend on them.
+- Before dispatch, use `templates/TASK_ASSIGNMENT.md`. Include exact plan task ID/title, objective, minimal context, allowed/prohibited files, dependencies, acceptance, required checks, resources and return format. Name applicable standards instead of copying them.
+- Record active file/resource reservations in the assignment context: task, worker/session, exact write set, mutable resources and release condition. Shared reads are allowed. The orchestrator must not edit reserved files. Workers request approval before expanding their write set.
+- Workers must not spawn workers, change plan scope, edit shared checklists or execution history, mark tasks complete or accept their own work.
+- If delegation is unavailable or prohibited, or no suitable worker exists, state why before implementing directly. Never invent a delegation or report.
 
-**Single-writer ownership is mandatory.** Before dispatch, record active reservations in the assignment context: task, owner/session, exact files, isolated resources and release condition. Shared reads are allowed. The orchestrator must not duplicate implementation or edit reserved files. Workers stop and request approval before adding files to their reservation. Keep the record until completion or explicit handoff; if interrupted, use the existing task evidence/blocker when needed to preserve unresolved ownership. Do not create a reservation or checkpoint file.
-## Supervise and recover
-Workers report completed/blocked/needs-guidance with a short summary, changed files, decisions, executed commands and results, and any blockers or unverified checks. A blocked worker reports and waits. Review the result and return concrete corrections to the same worker when practical; wait for its result and review again. After at most two corrective attempts, reassess. Before taking over or reassigning, confirm the worker stopped, reconcile partial changes and explicitly release its reservation. Do not duplicate active assignments or authorize scope expansion silently.
-## Verify and persist
-Scale investigation and verification to complexity and risk: low — targeted diff and applicable checks; medium — affected contracts, callers and targeted regressions; high — deeper impact and independent review. Worker performs delegated implementation and applicable task-level tests; orchestrator checks the actual relevant diff, architecture/scope compliance and evidence without repeating investigation or successful checks unless evidence is incomplete, stale or invalidated by changes. **Implementation ownership does not transfer acceptance:** workers never self-accept tasks or update shared checklists/history. The orchestrator integrates worker results, resolves cross-task compatibility, runs required integration/phase checks and alone decides whether acceptance criteria are met. Do not duplicate worker implementation in the orchestrator; review first, then return focused corrections to the same worker when practical. Batch broader regressions at phase acceptance where safe; never defer mandatory task checks. Follow docs/backend/architecture/TESTING_STRATEGY.md for tests. Distinguish baseline failures from regressions. Verify every acceptance criterion; worker claims alone are insufficient. Immediately mark verified tasks checked, record concise evidence inline; use evidence/<task-id>.md only for substantial evidence, linked rather than copied, and append one event to the owning plan/subplan history (inline or HISTORY.md as linked by its index). Recorder is optional; delegate only when cheaper than summarizing directly. It may draft a 3–5 line summary from verified evidence; orchestrator validates and writes it. Only orchestrator writes shared progress files. If interrupted, leave unfinished tasks unchecked; record a concise blocker only if possible and meaningful. Reconcile partial work on resume. Reopen invalidated tasks with evidence.
-Continue only after progress is persisted; update parent indexes only after child acceptance. Read targeted diffs and relevant ranges; reuse completed audits, valid checks and worker evidence. Avoid repeated handoffs, full repository reads, extensive reports, checkpoints and per-attempt logs. Group related verification when safe. Stop at authorization boundary, unresolved blocker with no eligible independent tasks, or user stop. No commits, pushes, merge or deployment without explicit approval. Use references/EXECUTION_CHECKLIST.md only for complex work or uncertainty. Summarize successful command output; inspect failure details as needed.
+## 3. Implement and supervise
+- Workers report completed, blocked or needs-guidance using the return format in TASK_ASSIGNMENT.md. A blocked worker stops and waits.
+- Review a completed task while other independent workers continue, provided reservations do not overlap.
+- Return specific, evidenced corrections to the same worker when practical. Do not restart the task or repeat investigation unnecessarily.
+- Allow three attempts total: initial implementation plus at most two corrective attempts. If unresolved, escalate to the orchestrator/user as appropriate and stop that task.
+- Before takeover or reassignment, confirm the previous worker stopped, reconcile partial changes and release its reservation. Never create concurrent writers.
+
+## 4. Accept each task
+A task is not complete when the worker says it is complete. Only the orchestrator accepts it.
+
+For each delivery:
+1. Inspect the actual diff and changed files.
+2. Verify acceptance criteria and exclusions.
+3. Check changed artifacts against their normative documents under docs/backend/architecture/artifacts/; read only relevant shared architecture guidance.
+4. Check direct contracts/consumers and the affected functional flow to the depth required by the change.
+5. Inspect test quality and execution evidence. Re-run only checks that are missing, stale, invalidated or insufficient.
+6. Confirm no unapproved files, resources or scope were changed.
+
+If any criterion fails, keep the task unchecked and return focused corrections. If all criteria pass, accept it and immediately update the task's authoritative acceptance checkbox.
+
+Workers never update shared progress. The orchestrator alone writes plan checklists and execution history. Record the result in the history location defined by the owning plan: inline in its index/README or in its linked HISTORY.md. Append one concise event for each accepted task and meaningful blocker or reopening, always using the original plan task ID. Do not require a separate HISTORY.md when the plan uses inline history. Use evidence/<task-id>.md only for substantial evidence; link it from history rather than copying it. Do not create per-attempt logs, per-task reports or checkpoint files.
+
+## 5. Integrate and close
+After all tasks in the authorized phase are accepted:
+- Check compatibility between delivered contracts and modules.
+- Trace the affected functional flow across integrated changes.
+- Run required integration/phase checks not already covered by valid task evidence.
+- Check integration regressions and unintended duplicate behavior.
+- Do not repeat accepted task checks unless integration changes invalidate them.
+
+Close the phase only when every required task is checked, integration criteria pass and approval gates are respected. Update parent indexes only after child acceptance.
+
+## Verification and recovery
+- Scale verification to risk: low — targeted diff and applicable checks; medium — affected contracts, direct consumers and targeted regressions; high — deeper impact and independent review.
+- Workers perform implementation and applicable task tests. The orchestrator verifies the real diff, architecture, scope and evidence; do not repeat successful checks without a reason.
+- Follow docs/backend/architecture/TESTING_STRATEGY.md. Distinguish baseline failures from regressions. Worker claims alone are not evidence.
+- Preserve the owning plan's history, evidence and recovery conventions. Leave unfinished tasks unchecked. On interruption, use resume-plan to reconcile actual changes, reservations, checklist, history and valid evidence.
+- Stop at the authorization boundary, an unresolved blocker with no eligible independent task, or user stop. No commits, pushes, merge or deployment without explicit approval.
+- Use references/EXECUTION_CHECKLIST.md for complex work or uncertainty. Summarize successful command output; inspect failure details as needed.
 
 ## AI Gateway execution gates
-Read apps/backend/AGENTS.md for backend work. Enforce locked-version compatibility gates before feature adoption; use native Adonis, Lucid, Vine, Japa and Mastra APIs. Use testing skill for required checks. Never introduce repository contracts for testing or connected-project business logic. Three attempts total (initial plus two corrections); escalate to orchestrator, then stop for unresolved decisions. Do not assume configured worker profiles exist: inspect available agents and use serial delegation if needed.
+- Read apps/backend/AGENTS.md for backend work.
+- Enforce locked-version compatibility before adopting APIs. Prefer native Adonis, Lucid, Vine, Japa and Mastra APIs.
+- Follow docs/backend/architecture/TESTING_STRATEGY.md and the authorized isolated test environment. Never create/recreate Docker resources, use a developer database or call live providers without authorization.
+- Do not introduce repository contracts for testing or connected-project business logic.
+- Inspect available agents before delegation. If configured worker profiles are unavailable, use a suitable available worker or serial/direct execution with the reason recorded.
