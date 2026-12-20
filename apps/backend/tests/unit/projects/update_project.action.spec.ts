@@ -13,6 +13,7 @@ test('passes a false active status to persistence and returns null for a missing
     id: randomUUID(),
     name: 'Fixture',
     isActive: false,
+    mcpEndpoint: null,
     config: { agentName: 'Agent', systemPrompt: 'Prompt', model: 'fixture-model', revision: 2 },
   }
   const repository = new (class extends ProjectRepository {
@@ -39,4 +40,25 @@ test('rejects blank project names even alongside a valid active-status change', 
     () => UpdateProjectDto.from({ id: randomUUID(), name: '   ', isActive: false }),
     ValidationError
   )
+  await assert.rejects(
+    () => UpdateProjectDto.from({ id: randomUUID(), name: null, configuration: null }),
+    ValidationError
+  )
+  await assert.rejects(
+    () =>
+      UpdateProjectDto.from({
+        id: randomUUID(),
+        name: 'Fixture',
+        configuration: { agentName: 'Agent' },
+      }),
+    ValidationError
+  )
+  const endpointOnly = await UpdateProjectDto.from({
+    id: randomUUID(),
+    mcpEndpoint: null,
+  })
+  assert.isNull(endpointOnly.mcpEndpoint)
+  assert.isUndefined(endpointOnly.name)
+  assert.isUndefined(endpointOnly.isActive)
+  assert.isUndefined(endpointOnly.configuration)
 })

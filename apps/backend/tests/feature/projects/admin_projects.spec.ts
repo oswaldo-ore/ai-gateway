@@ -67,7 +67,10 @@ test('protects project screens and rejects CSRF and invalid create input without
   const request = await administrator(client, 'web-projects-invalid@example.test')
   const createPage = await request(`${projects}/create`)
   assert.equal(createPage.status, 200)
-  assert.containSubset(await createPage.json(), { component: 'admin/projects/create' })
+  assert.containSubset(await createPage.json(), {
+    component: 'admin/projects/index',
+    props: { createOpen: true },
+  })
 
   const rejected = await request(
     projects,
@@ -174,6 +177,7 @@ test('creates, pages, deactivates and configures distinct projects through Inert
     agentName: 'Orchard Agent',
     systemPrompt: 'Synthetic configuration',
     model: 'synthetic-model',
+    mcpEndpoint: 'https://mcp.example.test/server/path?tenant=fixture',
   }
   const first = await request(projects, 'POST', { ...input, name: 'Orchard Alpha 50%' })
   const second = await request(projects, 'POST', { ...input, name: 'Orchard Beta' })
@@ -206,38 +210,126 @@ test('creates, pages, deactivates and configures distinct projects through Inert
   const inactive = await request(alpha, 'PATCH', { id: betaId, isActive: false })
   assert.equal(inactive.status, 303)
   assert.equal(inactive.headers.get('location'), alpha)
-  const configured = await request(`${alpha}/config`, 'PUT', {
-    ...input,
-    projectId: betaId,
+  const badEndpoint = await request(alpha, 'PATCH', {
+    mcpEndpoint: 'not-a-url',
+    name: 'Orchard Alpha 50%',
+  })
+  assert.equal(badEndpoint.status, 303)
+  assert.equal(badEndpoint.headers.get('location'), alpha)
+  const afterRejectedEndpoint = await request(alpha)
+  assert.containSubset(await afterRejectedEndpoint.json(), {
+    props: {
+      project: {
+        mcpEndpoint: input.mcpEndpoint,
+        config: { agentName: input.agentName, revision: 1 },
+      },
+      errors: { mcpEndpoint: 'Enter a valid MCP endpoint URL.' },
+    },
+  })
+  const endpointOnly = await request(alpha, 'PATCH', { mcpEndpoint: null })
+  assert.equal(endpointOnly.status, 303)
+  const clearedEndpoint = await request(alpha)
+  assert.containSubset(await clearedEndpoint.json(), {
+    props: {
+      project: { mcpEndpoint: null, config: { revision: 1 } },
+    },
+  })
+  const httpEndpoint = 'http://mcp.example.test/server/path?tenant=fixture'
+  const sameConfiguration = await request(alpha, 'PATCH', {
+    name: 'Orchard Alpha 50%',
+    mcpEndpoint: httpEndpoint,
+    agentName: input.agentName,
+    systemPrompt: input.systemPrompt,
+    model: input.model,
+  })
+  assert.equal(sameConfiguration.status, 303)
+  const sameConfigurationPage = await request(alpha)
+  assert.containSubset(await sameConfigurationPage.json(), {
+    props: {
+      project: {
+        mcpEndpoint: httpEndpoint,
+        config: { revision: 1 },
+      },
+    },
+  })
+  const partialConfiguration = await request(alpha, 'PATCH', {
+    name: 'This partial edit must not be saved',
+    systemPrompt: 'Partial prompt',
+  })
+  assert.equal(partialConfiguration.status, 303)
+  const partialConfigurationPage = await request(alpha)
+  assert.containSubset(await partialConfigurationPage.json(), {
+    props: {
+      errors: { agentName: 'Enter a valid agent name.' },
+      project: { name: 'Orchard Alpha 50%', config: { systemPrompt: input.systemPrompt } },
+    },
+  })
+  const combined = await request(alpha, 'PATCH', {
+    name: 'Orchard Alpha 50%',
+    mcpEndpoint: null,
+    agentName: 'Combined agent',
+    systemPrompt: 'Combined instruction',
+    model: 'combined-model',
+  })
+  assert.equal(combined.status, 303)
+  const combinedPage = await request(alpha)
+  assert.containSubset(await combinedPage.json(), {
+    props: {
+      project: {
+        mcpEndpoint: null,
+        config: { agentName: 'Combined agent', revision: 2 },
+      },
+    },
+  })
+  const configured = await request(alpha, 'PATCH', {
     agentName: 'Updated Alpha Agent',
+    systemPrompt: input.systemPrompt,
+    model: input.model,
+    projectId: betaId,
   })
   assert.equal(configured.status, 303)
-  assert.equal(configured.headers.get('location'), `${alpha}#agent-configuration`)
+  assert.equal(configured.headers.get('location'), alpha)
 
-  const active = await request('/admin/agent-configuration?name=Orchard&status=true')
+  const active = await request(`${projects}?name=Orchard&status=true`)
   assert.equal(active.status, 200)
   assert.containSubset(await active.json(), {
     component: 'admin/projects/index',
     props: {
-      configuration: true,
       result: { data: [{ name: 'Orchard Beta' }], metadata: { total: 1 } },
     },
   })
 
-  const alphaPage = await request(alpha)
+  const alphaPage = await request(`${alpha}?name=Orchard`)
   assert.containSubset(await alphaPage.json(), {
-    component: 'admin/projects/show',
+    component: 'admin/projects/index',
     props: {
-      project: { isActive: false, config: { agentName: 'Updated Alpha Agent', revision: 2 } },
+      project: {
+        isActive: false,
+        mcpEndpoint: null,
+        config: { agentName: 'Updated Alpha Agent', revision: 3 },
+      },
+      result: {
+        data: [{ name: 'Orchard Alpha 50%' }, { name: 'Orchard Beta' }],
+        metadata: { total: 2 },
+      },
+      search: { perPage: 20 },
     },
   })
   const betaPage = await request(beta)
   assert.containSubset(await betaPage.json(), {
-    props: { project: { isActive: true, config: { agentName: input.agentName, revision: 1 } } },
+    props: {
+      project: {
+        isActive: true,
+        mcpEndpoint: input.mcpEndpoint,
+        config: { agentName: input.agentName, revision: 1 },
+      },
+    },
   })
 
   const missing = `${projects}/00000000-0000-4000-8000-000000000099`
   assert.equal((await request(missing)).status, 404)
   assert.equal((await request(missing, 'PATCH', { isActive: false })).status, 404)
-  assert.equal((await request(`${missing}/config`, 'PUT', input)).status, 404)
+  assert.equal((await request(`${alpha}/config`, 'PUT', input)).status, 404)
+  assert.equal((await request('/admin/agent-configuration')).status, 404)
+  assert.equal((await request('/admin/integration-tokens')).status, 404)
 })

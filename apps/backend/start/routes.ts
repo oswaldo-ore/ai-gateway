@@ -146,23 +146,13 @@ router
           .group(() => {
             router.get('/:id', [AdminProjects, 'show']).as('show')
             router.patch('/:id', [AdminProjects, 'update']).as('update')
-            router.put('/:id/config', [AdminProjects, 'updateConfig']).as('config.update')
+            router.post('/:id/credential', [AdminProjectTokens, 'store']).as('credential.store')
+            router
+              .delete('/:id/credential', [AdminProjectTokens, 'destroy'])
+              .as('credential.destroy')
           })
           .prefix('/projects')
           .as('projects')
-          .where('id', router.matchers.uuid())
-        router
-          .get('/agent-configuration', [AdminProjects, 'configuration'])
-          .as('agent_configuration')
-        router.get('/integration-tokens', [AdminProjects, 'tokens']).as('tokens.index')
-        router
-          .group(() => {
-            router.get('/:id', [AdminProjectTokens, 'show']).as('show')
-            router.post('/:id', [AdminProjectTokens, 'store']).as('store')
-            router.delete('/:id', [AdminProjectTokens, 'destroy']).as('destroy')
-          })
-          .prefix('/integration-tokens')
-          .as('tokens')
           .where('id', router.matchers.uuid())
       })
       .use(middleware.auth({ guards: ['web'], loginRoute: '/admin/login' }))

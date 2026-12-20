@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { test } from '@japa/runner'
 import evolutionConfig from '../../../config/evolution.js'
 import db from '@adonisjs/lucid/services/db'
-import { ProjectRepository } from '../../../src/modules/projects/infrastructure/repositories/project.repository.js'
+import app from '@adonisjs/core/services/app'
+import { CreateProjectAction } from '../../../src/modules/projects/application/actions/create_project.action.js'
 import { CreateProjectDto } from '../../../src/modules/projects/application/dtos/create_project.dto.js'
 import { WhatsappAccountRepository } from '../../../src/modules/channels/infrastructure/repositories/whatsapp_account.repository.js'
 
@@ -12,7 +13,8 @@ test('accepts an Evolution connection update and enqueues an inbound message onc
 }) => {
   const previousSecret = evolutionConfig.webhookSecret
   const suffix = randomUUID()
-  const project = await new ProjectRepository().create(
+  const createProject = await app.container.make(CreateProjectAction)
+  const project = await createProject.execute(
     await CreateProjectDto.from({
       name: `Webhook ${suffix}`,
       agentName: 'Synthetic',

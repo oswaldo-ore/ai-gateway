@@ -146,7 +146,7 @@ export class ProjectTokenSchema extends BaseModel {
 }
 
 export class ProjectSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'isActive', 'name', 'updatedAt'] as const
+  static $columns = ['createdAt', 'id', 'isActive', 'mcpEndpoint', 'name', 'updatedAt'] as const
   $columns = ProjectSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -154,6 +154,8 @@ export class ProjectSchema extends BaseModel {
   declare id: string
   @column()
   declare isActive: boolean
+  @column()
+  declare mcpEndpoint: string | null
   @column()
   declare name: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })

@@ -1,13 +1,13 @@
 # F04 — AI_AGENTS
 Stage 1 — controlled functional MVP
 ## Objective and observable result
-Agente Gemini propone herramientas sin ejecutarlas. Initial state: previous phase F03 accepted. Prerequisite: F03-03. Scope is only the tasks below; later stages excluded. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS, docs/backend/architecture/NAMING_CONVENTIONS.md, DEPENDENCY_RULES.md, TESTING_STRATEGY.md and artifact Quick Contracts relevant to listed files. All new paths proposed; existing config paths verified. No code in planning PR.
+Agente Gemini propone herramientas sin ejecutarlas. Initial state: previous phase F03 accepted. Prerequisite: F03-02 (deferred MCP transport/discovery subtask). Scope is only the tasks below; later stages excluded. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md), [decisions](../DECISIONS.md). Read root/backend AGENTS, docs/backend/architecture/NAMING_CONVENTIONS.md, DEPENDENCY_RULES.md, TESTING_STRATEGY.md and artifact Quick Contracts relevant to listed files. All new paths proposed; existing config paths verified. No code in planning PR.
 ## Tasks
 
 ### F04-01 — Composición Mastra y Gemini
 - [ ] Accepted by orchestrator (PENDING)
 **Executability: BLOCKED.** F00-06 verified native `Agent`, `Memory` and `PostgresStore`, model `google/gemini-2.5-flash` with `GOOGLE_API_KEY` and a fake transport, without a separate Google adapter. Before dispatch, reserve exact paths and settle operational limits, deployment storage permissions and typed adapter contracts. D06 final closure belongs to F04-03.
-**Depends on:** F03-03. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
+**Depends on:** F03-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/package.json`
 - `package-lock.json`
 - `package.json`

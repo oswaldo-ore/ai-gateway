@@ -4,5 +4,6 @@ export type ProjectDto = Readonly<{
   id: string
   name: string
   isActive: boolean
+  mcpEndpoint: string | null
   config: ProjectConfigDto
 }>

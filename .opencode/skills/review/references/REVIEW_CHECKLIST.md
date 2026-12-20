@@ -3,7 +3,10 @@
 - Success, alternate, failure and retry paths
 - Upstream callers and downstream consumers
 - Architecture, DI, naming and contracts
+- Follow the principal Action to the code that decides the use-case sequence. Flag an Action that only forwards when its delegate owns application sequencing.
+- Compare neighboring flows for duplicated rules, sequencing or writes, even if they have different names. Report each affected flow and any divergence.
 - Identity, authorization, isolation and data exposure
 - Persistence, transactions, concurrency and performance
+- For composed writes, check that every step joins the same transaction and that a late failure rolls back earlier writes.
 - Legacy compatibility and regression tests
 - Actual evidence and remaining verification gaps

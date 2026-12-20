@@ -8,3 +8,5 @@ Report severity, file/line, evidence, affected flow, impact and correction; dist
 
 ## AI Gateway review matrix
 Check artifact location/naming, Action cohesion, DTO validation ownership, concrete repository injection, modular models, native framework APIs, tenant isolation and MCP safety against exact standards. Report only findings using CRITICAL/MEDIUM/LOW and exact correction/destination. Distinguish unverified compatibility from defects.
+
+Trace the principal Action through its delegates and compare adjacent flows with the same or similar responsibility. Report duplicated or overlapping logic even when file names, inputs or implementation details differ. Do not overlook use-case sequencing moved wholesale into a free function, a service or a repository behind a pass-through principal Action. Report the behavior, the responsible layer, other affected flows and the impact; use file locations as evidence rather than defining the check by file name. Verify that composed writes share one transaction and that failures at later steps are covered.

@@ -85,7 +85,7 @@ Execution authorized for F01-01–05 on `feature/mvp-stage-01`: direct implement
 - Existing project Actions, DTOs and concrete repositories from F01-02/F01-03
 - New Actions/DTOs/repositories only when the audit proves a required use case artifact is missing or non-compliant; reserve exact paths and add required tests
 - `apps/backend/tests/feature/` — authenticated web workflows and page props
-**Minimum scope control:** One administrative presentation layer, not a second business backend. No admin CRUD REST API, separate frontend server, duplicate project business logic, speculative state-management framework, or changes to approved Project/ProjectConfig schema. Controllers authorize, map transport input to approved DTOs, invoke one principal Action per use case and render Inertia pages. React pages must not call a duplicate admin REST API.
+**Minimum scope control:** One administrative presentation layer, not a second business backend. No admin CRUD REST API, separate frontend server, duplicate project business logic, or speculative state-management framework. Project and ProjectConfig are presented together in the single Projects view; their persistence records remain separate. F03 adds only the optional `projects.mcp_endpoint` field. Controllers authorize, map transport input to approved DTOs, invoke one principal Action per use case and render Inertia pages. React pages must not call a duplicate admin REST API.
 **Artifact completeness and reuse (mandatory):**
 1. Before each vertical slice, audit the required Action, DTO, concrete Repository, model, migration and public page props against normative Quick Contracts and Naming Conventions.
 2. Reuse existing compliant artifacts.
@@ -98,11 +98,11 @@ Execution authorized for F01-01–05 on `feature/mvp-stage-01`: direct implement
 **Incremental Backend–Frontend vertical slices (do not build all backend then all frontend):**
 - [x] Dashboard shell: authenticated layout, sidebar and minimal dashboard state; no fictitious metrics or demo content.
 - [x] Projects list: search DTO, repository, Action, web controller and React table; verified stable ordering, bounded pagination and project isolation.
-- [x] Project creation: form, error display, DTO and Action; verified atomic project and initial configuration creation.
-- [x] Project detail/edit: update metadata and agent configuration; verified revisions and isolation.
-- [x] Agent configuration includes `agent_name`, `system_prompt` and `model` in the single configuration record.
-- Integration Tokens UI is tracked in F01-05; F01-04 provides the shared authenticated shell.
-**Initial UI baseline:** Standalone login page from F01-01. After login, a clean responsive shell/sidebar with only Dashboard, Projects, Agent Configuration and Integration Tokens navigation entries; each item becomes active only when its owning capability is implemented. No preloaded template demo pages, fake data, analytics, reports, notifications, charts, conversations, Evolution QR, MCP administration or OAuth screens in F01. Use shadcn-admin only for selected visual patterns/layout and shadcn/ui for compatible reusable primitives (e.g. Button, Input, Card, Table, Dialog, Dropdown, Select, Tabs, Sidebar, Sonner); add only components actually used. Keep accessible keyboard behavior, responsive layout and light/dark theme only if the verified baseline supports it without unnecessary dependencies.
+- [x] Project creation: modal with project name and all required ProjectConfig fields (`agent_name`, `system_prompt`, `model`); verified atomic project and initial configuration creation.
+- [x] Project editing: modal updates Project metadata and ProjectConfig together; the two persistence records remain separate.
+- [x] Agent configuration is not a separate navigation module; its fields are part of the Project create/edit modal.
+- Integration token issuance and security remain in F01-05; no standalone Integration Tokens navigation module is required for this MVP.
+**Initial UI baseline:** Standalone login page from F01-01. After login, the sidebar contains only the Projects module initially. Projects is one view that lists projects and manages Project + ProjectConfig together. Create and edit are modals; do not add separate Project detail/configuration screens. F03 adds an optional MCP endpoint input to both modals, not an MCP module or navigation entry. The WhatsApp module is added separately by F02-07 after the account-listing contract is ready. Do not show Dashboard, Agent Configuration or Integration Tokens as separate navigation entries in this MVP. No preloaded template demo pages, fake data, analytics, reports, notifications, charts, conversations, Evolution QR or OAuth screens. Use shadcn-admin only for selected visual patterns/layout and shadcn/ui for compatible reusable primitives (e.g. Button, Input, Card, Table, Dialog, Dropdown, Select, Sidebar, Sonner); add only components actually used. Keep accessible keyboard behavior and responsive layout; theme support only if already available without unnecessary dependencies.
 **Tests and acceptance:** Anonymous dashboard routes redirect to login; authenticated admin can access only F01 screens; logout invalidates session; CSRF is enforced; validation errors render; list/create/read/update flows work through Inertia and real Actions; no cross-project leakage; no secret/hash in page props or HTML. Unit tests for each new Action; Feature tests for each integrated web flow against isolated PostgreSQL. Run backend typecheck/build/Japa and the verified frontend asset build. No live external calls.
 **Checkpoint:** accepted. See HISTORY for native toolchain, Feature and browser verification.
  
@@ -120,7 +120,7 @@ Execution authorized for F01-01–05 on `feature/mvp-stage-01`: direct implement
 - `apps/backend/src/modules/projects/application/dtos/revoke_project_token.dto.ts`
 - `apps/backend/tests/unit/projects/revoke_project_token.action.spec.ts`
 - `apps/backend/app/controllers/admin_project_tokens.controller.ts` and `project_identity.controller.ts`
-- Module Actions and DTOs for provisioning, status and authentication; authenticated Inertia token pages and the integrated Japa Feature.
+- Module Actions and DTOs for provisioning, status and authentication; token issuance/revocation controls embedded in the existing Projects view/modal (no Integration Tokens navigation module) and the integrated Japa Feature.
 - `apps/backend/app/middleware/project_auth.middleware.ts`
 - `apps/backend/commands/create_project.ts`
 - `apps/backend/start/routes.ts`
@@ -129,7 +129,7 @@ Execution authorized for F01-01–05 on `feature/mvp-stage-01`: direct implement
 **Ordered implementation steps (substeps, not independent task acceptance):**
 - [x] Run the compiled `node ace.js project:create` through a terminal in the Compose backend; verify REST from a separate local container using the `ai-gateway` network alias.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** Create the project, its initial configuration and the first integration token atomically through the web and CLI entry points. Issue high-entropy tokens without time-based expiry and store only their hashes; rotate and revoke atomically. The administrator manages tokens from the authenticated dashboard; dashboard and CLI reveal the secret only when issued. Project-to-Gateway REST middleware derives trusted project identity from the Bearer token; no `project_id` trust from request input. Do not create administrative REST endpoints solely for dashboard token management.
+**Technical contract:** Create the project, its initial configuration and the first integration token atomically through the web and CLI entry points. Issue high-entropy tokens without time-based expiry and store only their hashes; rotate and revoke atomically. The administrator manages project tokens from within the Projects view/modal; dashboard and CLI reveal the secret only when issued. Do not add a separate Integration Tokens page or navigation module. Project-to-Gateway REST middleware derives trusted project identity from the Bearer token; no `project_id` trust from request input. Do not create administrative REST endpoints solely for dashboard token management.
 **Ordered contract integration:**
 - [x] Issue and reveal a high-entropy token once, and persist its digest only.
 - [x] Atomically rotate and revoke.

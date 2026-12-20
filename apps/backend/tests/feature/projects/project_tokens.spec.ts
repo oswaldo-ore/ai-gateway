@@ -8,7 +8,6 @@ import { createHash } from 'node:crypto'
 import { mock } from 'node:test'
 import CreateProjectCommand from '../../../commands/create_project.js'
 
-const list = '/admin/integration-tokens'
 const identity = '/api/v1/integration/project'
 const projects = '/admin/projects'
 const loginPath = '/admin/login'
@@ -145,14 +144,15 @@ test('negotiates a one-time creation receipt and keeps identity separate from ad
   const adminApi = await client.get('/api/v1/account/profile').bearerToken(issued.secret)
   adminApi.assertStatus(401)
 
-  for (const path of [projects, list, `${list}/${issued.projectId}`, compatiblePath]) {
+  const issuedProjectPath = `${projects}/${issued.projectId}`
+  for (const path of [projects, issuedProjectPath, compatiblePath]) {
     const later = await admin.request(path)
     assert.equal(later.status, 200)
     const body = await later.text()
     assert.isFalse(body.includes(issued.secret))
     assert.isFalse(body.includes('projectToken'))
   }
-  const refreshed = await admin.request(`${list}/${issued.projectId}`, 'GET', undefined, {
+  const refreshed = await admin.request(issuedProjectPath, 'GET', undefined, {
     inertia: false,
   })
   assert.equal(refreshed.status, 200)
@@ -178,7 +178,10 @@ test('protects and scopes token mutations, revocation, rotation and concurrent r
   assert,
   client,
 }) => {
-  const anonymous = await client.get(list).header('accept', 'text/html').redirects(0)
+  const anonymous = await client
+    .get(`${projects}/00000000-0000-4000-8000-000000000099`)
+    .header('accept', 'text/html')
+    .redirects(0)
   anonymous.assertStatus(302)
   anonymous.assertHeader('location', loginPath)
 
@@ -189,7 +192,7 @@ test('protects and scopes token mutations, revocation, rotation and concurrent r
   const second = await receipt(
     await admin.request(projects, 'POST', projectInput('Unaffected Project'), { receipt: true })
   )
-  const path = `${list}/${first.projectId}`
+  const path = `${projects}/${first.projectId}/credential`
   const rejected = await admin.request(path, 'POST', { mode: 'rotate' }, { csrf: false })
   assert.equal(rejected.status, 302)
   assert.equal((await admin.identify(first.secret)).status, 200)
@@ -204,8 +207,12 @@ test('protects and scopes token mutations, revocation, rotation and concurrent r
   assert.equal((await admin.identify(second.secret)).status, 200)
   assert.equal((await admin.identify(next.secret)).status, 200)
 
+  const editorPath = `${projects}/${first.projectId}`
+  assert.equal((await admin.request(editorPath, 'PATCH', { name: 'Renamed project' })).status, 303)
+  assert.equal((await admin.identify(next.secret)).status, 200)
+
   assert.equal(
-    (await admin.request(`${projects}/${first.projectId}`, 'PATCH', { isActive: false })).status,
+    (await admin.request(editorPath, 'PATCH', { isActive: false })).status,
     303
   )
   assert.equal((await admin.identify(next.secret)).status, 403)
@@ -213,6 +220,9 @@ test('protects and scopes token mutations, revocation, rotation and concurrent r
   assert.equal((await admin.request(path, 'DELETE')).status, 303)
   assert.equal((await admin.identify(next.secret)).status, 401)
   assert.equal((await admin.identify(second.secret)).status, 200)
+  assert.containSubset(await (await admin.request(editorPath)).json(), {
+    props: { token: { projectId: first.projectId, hasToken: false } },
+  })
 
   const outcomes = await Promise.all([
     admin.request(path, 'POST', { mode: 'issue' }),

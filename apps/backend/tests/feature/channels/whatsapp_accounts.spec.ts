@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { test } from '@japa/runner'
 import app from '@adonisjs/core/services/app'
-import { ProjectRepository } from '../../../src/modules/projects/infrastructure/repositories/project.repository.js'
+import { CreateProjectAction } from '../../../src/modules/projects/application/actions/create_project.action.js'
 import { ProjectTokenRepository } from '../../../src/modules/projects/infrastructure/repositories/project_token.repository.js'
 import { CreateProjectDto } from '../../../src/modules/projects/application/dtos/create_project.dto.js'
 import { IssueProjectTokenDto } from '../../../src/modules/projects/application/dtos/issue_project_token.dto.js'
@@ -18,10 +18,10 @@ test('provisions and reads accounts through project-authenticated routes with te
   client,
 }) => {
   const suffix = randomUUID()
-  const projects = new ProjectRepository()
+  const createProject = await app.container.make(CreateProjectAction)
   const tokens = new ProjectTokenRepository()
   const accountRepository = new WhatsappAccountRepository()
-  const project = await projects.create(
+  const project = await createProject.execute(
     await CreateProjectDto.from({
       name: `WhatsApp ${suffix}`,
       agentName: 'Synthetic',
@@ -29,7 +29,7 @@ test('provisions and reads accounts through project-authenticated routes with te
       model: 'synthetic',
     })
   )
-  const second = await projects.create(
+  const second = await createProject.execute(
     await CreateProjectDto.from({
       name: `WhatsApp other ${suffix}`,
       agentName: 'Synthetic',

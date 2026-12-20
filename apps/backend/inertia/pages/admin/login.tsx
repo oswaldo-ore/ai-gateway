@@ -1,5 +1,4 @@
-import { Form } from '@adonisjs/inertia/react'
-import { Head, usePage } from '@inertiajs/react'
+import { Form, Head, usePage } from '@inertiajs/react'
 
 export default function Login() {
   const { csrfToken } = usePage<{ csrfToken: string }>().props
@@ -12,13 +11,8 @@ export default function Login() {
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <h1 className="text-xl font-semibold">Administrator sign in</h1>
           <p className="mt-1 text-sm text-slate-600">Enter your administrator credentials.</p>
-          <Form<{ email: string; password: string }>
-            action="/admin/login"
-            method="post"
-            resetOnError={['password']}
-            className="mt-6"
-          >
-            {({ errors, processing }) => (
+          <Form action="/admin/login" method="post" resetOnError={['password']} className="mt-6">
+            {({ errors, processing }: { errors: { email?: string }; processing: boolean }) => (
               <div className="space-y-4">
                 <input type="hidden" name="_csrf" value={csrfToken} />
                 <label className="block space-y-1.5 text-sm font-medium">

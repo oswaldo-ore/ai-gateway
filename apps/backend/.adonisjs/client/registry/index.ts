@@ -182,41 +182,17 @@ const routes = {
     tokens: [[0,"admin"],[0,"projects"],[1,"id"]],
     types: placeholder as Registry['admin.projects.update']['types'],
   },
-  'admin.projects.config.update': {
-    methods: ["PUT"],
-    pattern: '/admin/projects/:id/config',
-    tokens: [[0,"admin"],[0,"projects"],[1,"id"],[0,"config"]],
-    types: placeholder as Registry['admin.projects.config.update']['types'],
-  },
-  'admin.agent_configuration': {
-    methods: ["GET","HEAD"],
-    pattern: '/admin/agent-configuration',
-    tokens: [[0,"admin"],[0,"agent-configuration"]],
-    types: placeholder as Registry['admin.agent_configuration']['types'],
-  },
-  'admin.tokens.index': {
-    methods: ["GET","HEAD"],
-    pattern: '/admin/integration-tokens',
-    tokens: [[0,"admin"],[0,"integration-tokens"]],
-    types: placeholder as Registry['admin.tokens.index']['types'],
-  },
-  'admin.tokens.show': {
-    methods: ["GET","HEAD"],
-    pattern: '/admin/integration-tokens/:id',
-    tokens: [[0,"admin"],[0,"integration-tokens"],[1,"id"]],
-    types: placeholder as Registry['admin.tokens.show']['types'],
-  },
-  'admin.tokens.store': {
+  'admin.projects.credential.store': {
     methods: ["POST"],
-    pattern: '/admin/integration-tokens/:id',
-    tokens: [[0,"admin"],[0,"integration-tokens"],[1,"id"]],
-    types: placeholder as Registry['admin.tokens.store']['types'],
+    pattern: '/admin/projects/:id/credential',
+    tokens: [[0,"admin"],[0,"projects"],[1,"id"],[0,"credential"]],
+    types: placeholder as Registry['admin.projects.credential.store']['types'],
   },
-  'admin.tokens.destroy': {
+  'admin.projects.credential.destroy': {
     methods: ["DELETE"],
-    pattern: '/admin/integration-tokens/:id',
-    tokens: [[0,"admin"],[0,"integration-tokens"],[1,"id"]],
-    types: placeholder as Registry['admin.tokens.destroy']['types'],
+    pattern: '/admin/projects/:id/credential',
+    tokens: [[0,"admin"],[0,"projects"],[1,"id"],[0,"credential"]],
+    types: placeholder as Registry['admin.projects.credential.destroy']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 

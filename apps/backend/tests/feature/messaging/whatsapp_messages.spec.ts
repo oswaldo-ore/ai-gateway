@@ -12,7 +12,7 @@ import {
 } from '../../../src/modules/channels/infrastructure/clients/evolution.client.js'
 import { CreateProjectDto } from '../../../src/modules/projects/application/dtos/create_project.dto.js'
 import { IssueProjectTokenDto } from '../../../src/modules/projects/application/dtos/issue_project_token.dto.js'
-import { ProjectRepository } from '../../../src/modules/projects/infrastructure/repositories/project.repository.js'
+import { CreateProjectAction } from '../../../src/modules/projects/application/actions/create_project.action.js'
 import { ProjectTokenRepository } from '../../../src/modules/projects/infrastructure/repositories/project_token.repository.js'
 
 test('sends to a first-time recipient, reads local SENT state and accepts a correlated receipt', async ({
@@ -20,7 +20,8 @@ test('sends to a first-time recipient, reads local SENT state and accepts a corr
   client,
 }) => {
   const suffix = randomUUID()
-  const project = await new ProjectRepository().create(
+  const createProject = await app.container.make(CreateProjectAction)
+  const project = await createProject.execute(
     await CreateProjectDto.from({
       name: `Outbound ${suffix}`,
       agentName: 'Synthetic',

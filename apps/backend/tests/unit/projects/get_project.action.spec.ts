@@ -11,6 +11,7 @@ test('looks up the validated project ID and preserves missing results', async ({
     id: randomUUID(),
     name: 'Fixture',
     isActive: true,
+    mcpEndpoint: null,
     config: { agentName: 'Agent', systemPrompt: 'Prompt', model: 'fixture-model', revision: 2 },
   }
   const repository = new (class extends ProjectRepository {
