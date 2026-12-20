@@ -134,7 +134,7 @@ Evolution supplies QR and connection events; Gateway serves the stored connectio
 
 ### F02-05 — Identity and durable inbound event acceptance
 - [x] Accepted by orchestrator (owner-scoped local happy-path verification).
-**Executability: BLOCKED until F02-01 acceptance and F02-04 completion.** D02 selected pg-boss 12.43.0 for durable inbound-message scheduling. The webhook receiver is a single ingress point; the event dispatcher delegates each supported event to a focused Action.
+**Accepted scope:** D02 selected pg-boss 12.43.0 for durable inbound-message scheduling. The webhook receiver is a single ingress point; the event dispatcher delegates each supported event to a focused Action.
 **Depends on:** F02-04. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated only: channel_identities/conversations/messages (see DATA_MODEL)`
 - `apps/backend/src/modules/messaging/infrastructure/models/channel_identity.model.ts`
