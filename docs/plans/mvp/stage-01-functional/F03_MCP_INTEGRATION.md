@@ -65,8 +65,8 @@ Initial state: F01 Projects dashboard available. F03-01 is independent of F02 de
 **Contract:**
 - Resolve the endpoint from the authenticated Project record; never accept an MCP URL from the project REST request or an untrusted caller.
 - Verify the exact locked Mastra/MCP client API and native HTTP transport safety, timeout and redirect behavior before making outbound calls. Retain native SSRF protections; do not add custom DNS pinning, proxy, custom IP routing or per-project allowlists without separate approval.
-- Connect and perform `initialize` + paginated `tools/list`; map only tool name, description, input schema and trusted protection classification. Unknown protection remains protected.
-- Expose fresh discovery as an internal use case. F04/F05 call it for each new agent turn and immediately before confirmed execution; their turn/confirmation flows do not exist yet. Do not persist a tool catalog.
+- Connect and perform `initialize` + paginated `tools/list`; map only tool name, description, input schema, optional standard annotations and trusted protection classification. Unknown protection remains protected.
+- Expose fresh discovery as an internal use case. F04/F05 call it for each new agent turn and immediately before either direct or confirmed execution; their turn/confirmation flows do not exist yet. Do not persist a tool catalog.
 - Return the identity of the exact configured endpoint with the catalog so F05 can bind future proposals to it. Discover in a fresh connection and close it after each call; pending proposal invalidation is verified when F05 implements the consumer.
 - No MCP UI or separate endpoint management. No `tools/call`, OAuth, user sessions or approvals in this subtask; those remain F05/F07.
 
@@ -77,3 +77,6 @@ Initial state: F01 Projects dashboard available. F03-01 is independent of F02 de
 ## Phase acceptance
 
 Orchestrator reviews the single task and relevant project regression using isolated fixtures. No live MCP endpoint calls without explicit owner authorization. Record exact commands, versions, results and limitations in HISTORY.
+
+## F05 prerequisite — pending refinement
+Only authorized public tools from the trusted configured project MCP with explicit `readOnlyHint === true` may execute without confirmation. False, absent or untrusted hints require confirmation for otherwise authorized public tools; protected or unknown protection is blocked in F05. Annotations never grant authorization. Both paths revalidate current discovery, schema, endpoint, actor and policy and reserve the existing atomic receipt before dispatch; uncertain effects are never replayed. Preserve optional annotations in the neutral discovery result, without catalog persistence or custom annotations. Existing discovery marks all tools protected; establish the trusted D05 declaration contract before enabling any public execution. Verify exact SDK mapping and transport safeguards; reserve exact code/test paths before dispatch. Historical F03 acceptance is unchanged; the refinement is pending.

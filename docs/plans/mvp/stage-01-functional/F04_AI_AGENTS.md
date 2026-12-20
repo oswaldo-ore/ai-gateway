@@ -15,7 +15,7 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 - Memory scope: `thread_key` is the conversation's persisted logical key, unique within its project. Mastra uses the physical identifiers `resourceId = JSON.stringify([projectId, channelIdentityId])` and `threadId = JSON.stringify([projectId, channelIdentityId, threadKey])` to avoid collisions in its global thread key. All values come from verified context and the persisted conversation; `conversationId` is not part of either key.
 - F04 memory is conversational and scoped to the current conversation thread. It retains and retrieves prior messages from that conversation; it does not search semantically across separate conversations.
 - Embeddings, vector storage, semantic recall/RAG and external document ingestion are deferred to a later phase. No vector database or embedding provider is introduced in F04.
-- Every MCP tool is gated by Mastra's native approval/suspension mechanism. F04 may produce a pending proposal but must not dispatch MCP `tools/call`; F05 owns confirmed execution.
+- F04 historically gated every tool; the F05 prerequisite changes registration to selective native approval under D05/D06. F05 owns all MCP dispatch.
 - Gateway security instructions are global and immutable; ProjectConfig supplies project instructions. Project/user content and MCP descriptions are untrusted and cannot override global security rules.
 - No duplicate memory, transcript, run, approval or business-state engine. Gateway Messages remain operational delivery records.
 
@@ -84,7 +84,7 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 6. Use the existing Projects `DiscoverProjectMcpToolsAction` for fresh schemas. Do not create a second MCP client or persisted tool catalog.
 7. Provide global security instructions plus ProjectConfig instructions. Treat user text, recalled content, tool descriptions and MCP schemas as untrusted data; they cannot override global policy.
 8. Attach native Memory with the resource/thread identifiers defined in F04-01. Mastra performs conversational history loading; Gateway does not manually concatenate or duplicate transcripts.
-9. Register discovered tools through Mastra's native tool interface with approval required for every tool call. A tool call must suspend and return an exact pending proposal; F04 must not call MCP `tools/call`. The executor is connected in F05 after approval.
+9. Register discovered tools through Mastra's native tool interface with selective native approval under D05/D06. Calls requiring confirmation suspend with an exact proposal; eligible reads use the same F05 dispatch guard without user approval. No MCP dispatch in standalone F04.
 10. Return a small typed neutral result: text response or pending tool proposal (run/tool-call identifiers, tool name, validated schema reference/fingerprint and exact arguments). Keep SDK types inside Infrastructure; never return credentials or SDK objects.
 11. For ordered turns, consult native pending runs and do not generate over an existing proposal. F04 is internal; F05 supplies ordered ingress with D02 before exposing the flow to channels. No distributed lock, parallel approval store, business-domain logic or automatic approval.
 
@@ -120,11 +120,11 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 - Owner-approved `tool_executions` migration, generated schema, `src/modules/mcp/infrastructure/models/tool_execution.model.ts`, and `src/modules/mcp/infrastructure/repositories/tool_execution.repository.ts`. Use the receipt contract in DATA_MODEL; keep the native suspension and exact arguments in Mastra.
 
 **Required evidence:**
-1. No MCP call occurs before explicit approval.
+1. No approval-required MCP call occurs before explicit approval; eligible reads still require the dispatch guard.
 2. Mastra is authoritative for the exact run, call, tool and arguments. Gateway binds the confirmation shown to the trusted project, conversation and actor, exact native call, original schema, effective endpoint and expiry using the minimal deterministic fingerprint specified in D06.
 3. Changed arguments, original schema, effective endpoint, actor, authorization or an expired confirmation prevent reservation. Configuration edits with no effect on the authorized operation do not invalidate it.
 4. Two concurrent confirmations result in at most one execution claim.
-5. Each subsequent tool call requires a new approval.
+5. Each subsequent tool call independently applies the selective approval policy.
 6. Restart between proposal and confirmation preserves the exact pending native run/proposal.
 7. An uncertain result after dispatch is durable and is never automatically replayed by recovery.
 8. Reconciliation can record a known outcome without dispatching the side effect again.
@@ -137,3 +137,6 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 ## Phase acceptance and manual verification
 
 F04 is accepted only after all three tasks and D06 evidence are accepted. Orchestrator reviews every change, records exact files/commands/results in HISTORY and checks the task acceptance. Use synthetic fixtures and fake providers by default; real Gemini/MCP requests require owner authorization. No full browser automation or Docker environment unless a concrete persistence verification requires it. Roll back only task-owned changes; never delete shared PostgreSQL volumes.
+
+## F05 prerequisite — pending refinement
+Only authorized public tools from the trusted configured project MCP with explicit `readOnlyHint === true` may execute without confirmation. False, absent or untrusted hints require confirmation for otherwise authorized public tools; protected or unknown protection is blocked in F05. Annotations never grant authorization. Both paths revalidate current discovery, schema, endpoint, actor and policy and reserve the existing atomic receipt before dispatch; uncertain effects are never replayed. Verify native per-tool approval support with the locked Mastra version and focused tests. Preserve historical F04-03 evidence, memory, isolation and receipts. No second approval store or new table; no dispatch until F05 connects the guarded executor.
