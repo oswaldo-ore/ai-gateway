@@ -5,7 +5,7 @@ import type { DtoOf } from '../../../../shared/application/dtos/dto_of.js'
 const identity: unique symbol = Symbol()
 export const RequestWhatsappQrDto = Build.dto({
   identity,
-  validator: { accountId: vine.string().uuid() },
+  validator: { accountId: vine.string().uuid().optional() },
   messages: {},
 })
 export type RequestWhatsappQrDto = DtoOf<typeof RequestWhatsappQrDto>

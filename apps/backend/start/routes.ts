@@ -104,6 +104,26 @@ router
 
 router
   .group(() => {
+    const WhatsappAccounts = () => import('#controllers/whatsapp_accounts.controller')
+    const WhatsappMessages = () => import('#controllers/whatsapp_messages.controller')
+
+    router.get('/', [WhatsappAccounts, 'show']).as('show')
+    router.get('/qr', [WhatsappAccounts, 'qr']).as('qr')
+    router.get('/status', [WhatsappAccounts, 'status']).as('status')
+    router.post('/disconnect', [WhatsappAccounts, 'disconnect']).as('disconnect')
+    router.post('/reconnect', [WhatsappAccounts, 'reconnect']).as('reconnect')
+    router.post('/messages', [WhatsappMessages, 'store']).as('messages.store')
+    router
+      .get('/messages/:messageId', [WhatsappMessages, 'show'])
+      .as('messages.show')
+      .where('messageId', router.matchers.uuid())
+  })
+  .prefix('/api/v1/whatsapp/account')
+  .as('integration.whatsapp.account')
+  .use(middleware.projectAuth())
+
+router
+  .group(() => {
     const AdminSessions = () => import('#controllers/admin_sessions.controller')
     const AdminProjects = () => import('#controllers/admin_projects.controller')
     const AdminProjectTokens = () => import('#controllers/admin_project_tokens.controller')

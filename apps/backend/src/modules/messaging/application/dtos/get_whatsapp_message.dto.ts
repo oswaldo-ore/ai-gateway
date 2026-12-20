@@ -7,7 +7,7 @@ const identity: unique symbol = Symbol()
 export const GetWhatsappMessageDto = Build.dto({
   identity,
   validator: {
-    accountId: vine.string().uuid(),
+    accountId: vine.string().uuid().optional(),
     messageId: vine.string().uuid(),
   },
   messages: {},

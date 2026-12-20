@@ -13,12 +13,13 @@ test('requests a transient QR with the scoped stored instance and rejects provis
   assert,
 }) => {
   const projectId = randomUUID()
-  const dto = await RequestWhatsappQrDto.from({ accountId: randomUUID() })
+  const accountId = randomUUID()
+  const dto = await RequestWhatsappQrDto.from({ accountId })
   let received = ''
   const repository = new (class extends WhatsappAccountRepository {
     override async find() {
       return {
-        id: dto.accountId,
+        id: accountId,
         status: WhatsappAccountStatus.DISCONNECTED,
         phoneE164: null,
         instanceName: 'stored-instance',
@@ -57,7 +58,7 @@ test('requests a transient QR with the scoped stored instance and rejects provis
   const provisioningRepository = new (class extends WhatsappAccountRepository {
     override async find() {
       return {
-        id: dto.accountId,
+        id: accountId,
         status: WhatsappAccountStatus.PROVISIONING,
         phoneE164: null,
         instanceName: 'stored-instance',

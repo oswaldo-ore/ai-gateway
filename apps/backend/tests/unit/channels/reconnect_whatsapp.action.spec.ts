@@ -11,12 +11,13 @@ import { WhatsappSendOutcome } from '../../../src/modules/channels/application/e
 
 test('reconnects using the stored instance name and returns a transient QR', async ({ assert }) => {
   const projectId = randomUUID()
-  const dto = await ReconnectWhatsappDto.from({ accountId: randomUUID() })
+  const accountId = randomUUID()
+  const dto = await ReconnectWhatsappDto.from({ accountId })
   let instance = ''
   const repository = new (class extends WhatsappAccountRepository {
     override async find() {
       return {
-        id: dto.accountId,
+        id: accountId,
         status: WhatsappAccountStatus.DISCONNECTED,
         phoneE164: null,
         instanceName: 'stored-instance',

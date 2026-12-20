@@ -11,12 +11,13 @@ import { WhatsappSendOutcome } from '../../../src/modules/channels/application/e
 
 test('logs out the stored instance and does not mutate status', async ({ assert }) => {
   const projectId = randomUUID()
-  const dto = await DisconnectWhatsappDto.from({ accountId: randomUUID() })
+  const accountId = randomUUID()
+  const dto = await DisconnectWhatsappDto.from({ accountId })
   let instance = ''
   const repository = new (class extends WhatsappAccountRepository {
     override async find() {
       return {
-        id: dto.accountId,
+        id: accountId,
         status: WhatsappAccountStatus.CONNECTED,
         phoneE164: null,
         instanceName: 'stored-instance',

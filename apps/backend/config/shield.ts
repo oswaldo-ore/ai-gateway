@@ -44,6 +44,9 @@ const shieldConfig = defineConfig({
       '/api/v1/whatsapp/accounts/:accountId/messages',
       '/api/v1/whatsapp/accounts/:accountId/disconnect',
       '/api/v1/whatsapp/accounts/:accountId/reconnect',
+      '/api/v1/whatsapp/account/messages',
+      '/api/v1/whatsapp/account/disconnect',
+      '/api/v1/whatsapp/account/reconnect',
       '/api/v1/webhooks/evolution',
     ],
 

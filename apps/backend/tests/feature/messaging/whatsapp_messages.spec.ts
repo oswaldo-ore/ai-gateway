@@ -66,7 +66,7 @@ test('sends to a first-time recipient, reads local SENT state and accepts a corr
 
   try {
     const sent = await client
-      .post(`/api/v1/whatsapp/accounts/${account.id}/messages`)
+      .post('/api/v1/whatsapp/account/messages')
       .bearerToken(token.secret)
       .json({ number: '15551234567', text: ' synthetic outbound text\n' })
     sent.assertStatus(201)
@@ -109,6 +109,11 @@ test('sends to a first-time recipient, reads local SENT state and accepts a corr
     assert.equal(fetched.body().data.status, 'SENT')
     assert.equal(fetched.body().data.number, '+15551234567')
     assert.notInclude(JSON.stringify(fetched.body()), providerMessageId)
+    const fetchedWithoutId = await client
+      .get(`/api/v1/whatsapp/account/messages/${messageId}`)
+      .bearerToken(token.secret)
+    fetchedWithoutId.assertStatus(200)
+    assert.deepEqual(fetchedWithoutId.body(), fetched.body())
   } finally {
     container.restore(WhatsappProviderContract)
     evolutionConfig.webhookSecret = previousWebhookSecret

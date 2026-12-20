@@ -28,8 +28,10 @@ export class WhatsappAccountRepository {
     }
   }
 
-  async find(projectId: string, id: string): Promise<WhatsappAccountDto | null> {
-    const row = await WhatsappAccount.query().where('project_id', projectId).where('id', id).first()
+  async find(projectId: string, id?: string): Promise<WhatsappAccountDto | null> {
+    const query = WhatsappAccount.query().where('project_id', projectId)
+    if (id !== undefined) query.where('id', id)
+    const row = await query.first()
     return row ? this.toDto(row) : null
   }
 

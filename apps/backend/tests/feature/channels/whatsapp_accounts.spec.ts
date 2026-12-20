@@ -106,7 +106,18 @@ test('provisions and reads accounts through project-authenticated routes with te
     })
     const owner = await client.get(`/api/v1/whatsapp/accounts/${id}`).bearerToken(issued.secret)
     owner.assertStatus(200)
-    assert.notProperty(owner.body().data, 'instanceName')
+    const ownerBody = owner.body()
+    if (!('data' in ownerBody)) throw new Error('Expected an account response')
+    assert.notProperty(ownerBody.data, 'instanceName')
+    const projectAccount = '/api/v1/whatsapp/account'
+    const withoutId = await client.get(projectAccount).bearerToken(issued.secret)
+    withoutId.assertStatus(200)
+    assert.deepEqual(withoutId.body(), owner.body())
+    const unauthorized = await client.get(projectAccount)
+    unauthorized.assertStatus(401)
+    const noAccount = await client.get(projectAccount).bearerToken(otherIssued.secret)
+    noAccount.assertStatus(404)
+
     const qr = await client.get(`/api/v1/whatsapp/accounts/${id}/qr`).bearerToken(issued.secret)
     qr.assertStatus(200)
     assert.equal(qr.header('cache-control'), 'no-store')
@@ -114,6 +125,11 @@ test('provisions and reads accounts through project-authenticated routes with te
       outcome: WhatsappConnectionOutcome.QR_AVAILABLE,
       qr: { code: 'synthetic-qr', base64: 'synthetic-base64', count: 2 },
     })
+    assert.equal(calls.at(-1)?.url.pathname, `/instance/connect/${requestedInstanceName}`)
+    const qrWithoutId = await client.get(`${projectAccount}/qr`).bearerToken(issued.secret)
+    qrWithoutId.assertStatus(200)
+    assert.equal(qrWithoutId.header('cache-control'), 'no-store')
+    assert.deepEqual(qrWithoutId.body(), qr.body())
     assert.equal(calls.at(-1)?.url.pathname, `/instance/connect/${requestedInstanceName}`)
     providerConnectResponse = { count: 3 }
     const pending = await client
@@ -132,16 +148,31 @@ test('provisions and reads accounts through project-authenticated routes with te
     assert.equal(open.header('cache-control'), 'no-store')
     assert.deepEqual(open.body(), { outcome: WhatsappConnectionOutcome.ALREADY_OPEN })
     assert.equal(calls.at(-1)?.url.pathname, `/instance/connect/${requestedInstanceName}`)
+    const reconnectWithoutId = await client
+      .post(`${projectAccount}/reconnect`)
+      .bearerToken(issued.secret)
+    reconnectWithoutId.assertStatus(200)
+    assert.deepEqual(reconnectWithoutId.body(), open.body())
+    assert.equal(calls.at(-1)?.url.pathname, `/instance/connect/${requestedInstanceName}`)
     const status = await client
       .get(`/api/v1/whatsapp/accounts/${id}/status`)
       .bearerToken(issued.secret)
     status.assertStatus(200)
     assert.equal(status.body().data.status, 'DISCONNECTED')
+    const statusWithoutId = await client.get(`${projectAccount}/status`).bearerToken(issued.secret)
+    statusWithoutId.assertStatus(200)
+    assert.deepEqual(statusWithoutId.body(), status.body())
     const disconnected = await client
       .post(`/api/v1/whatsapp/accounts/${id}/disconnect`)
       .bearerToken(issued.secret)
     disconnected.assertStatus(200)
     assert.deepEqual(disconnected.body(), { status: 'disconnecting' })
+    assert.equal(calls.at(-1)?.url.pathname, `/instance/logout/${requestedInstanceName}`)
+    const disconnectWithoutId = await client
+      .post(`${projectAccount}/disconnect`)
+      .bearerToken(issued.secret)
+    disconnectWithoutId.assertStatus(200)
+    assert.deepEqual(disconnectWithoutId.body(), disconnected.body())
     assert.equal(calls.at(-1)?.url.pathname, `/instance/logout/${requestedInstanceName}`)
     logoutResponse = { status: 'FAILURE', error: true }
     const rejectedLogout = await client
@@ -153,6 +184,7 @@ test('provisions and reads accounts through project-authenticated routes with te
       .get(`/api/v1/whatsapp/accounts/${id}/qr`)
       .bearerToken(issued.secret)
     failedQr.assertStatus(502)
+    const callsBeforeRejectedRequests = calls.length
     const foreign = await client
       .get(`/api/v1/whatsapp/accounts/${id}`)
       .bearerToken(otherIssued.secret)
@@ -163,12 +195,12 @@ test('provisions and reads accounts through project-authenticated routes with te
     foreignQr.assertStatus(404)
     const duplicate = await client.post('/api/v1/whatsapp/accounts').bearerToken(issued.secret)
     duplicate.assertStatus(409)
-    assert.lengthOf(calls, 8)
+    assert.lengthOf(calls, callsBeforeRejectedRequests)
     rejectCreate = true
     const failed = await client.post('/api/v1/whatsapp/accounts').bearerToken(otherIssued.secret)
     failed.assertStatus(502)
     assert.notInclude(JSON.stringify(failed.body()), 'synthetic provider secret')
-    assert.lengthOf(calls, 9)
+    assert.lengthOf(calls, callsBeforeRejectedRequests + 1)
   } finally {
     container.restore(WhatsappProviderContract)
   }

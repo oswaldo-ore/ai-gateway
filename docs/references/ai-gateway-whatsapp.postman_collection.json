@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AI Gateway — WhatsApp MVP",
-    "description": "Configura baseUrl y projectToken en Postman. Si ya tienes una cuenta, configura accountId manualmente: solo se permite una cuenta por proyecto. El QR es temporal. Conecta la cuenta y consulta su estado antes de enviar un texto. Utiliza un destinatario autorizado.",
+    "description": "Configura baseUrl y projectToken. Crea la cuenta una sola vez y usa la carpeta Cuenta del proyecto para operar con el token, sin accountId. Consultar cuenta, en esa carpeta, también guarda el ID para las rutas que lo solicitan. El QR es temporal. Conecta la cuenta y consulta su estado antes de enviar un texto. Utiliza un destinatario autorizado.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -98,6 +98,77 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/v1/whatsapp/accounts/{{accountId}}/messages/{{messageId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cuenta del proyecto — sin accountId",
+      "item": [
+        {
+          "name": "Consultar cuenta",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/whatsapp/account" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('accountId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener QR",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/whatsapp/account/qr" }
+        },
+        {
+          "name": "Consultar estado",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/whatsapp/account/status" }
+        },
+        {
+          "name": "Desconectar",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/whatsapp/account/disconnect" }
+        },
+        {
+          "name": "Reconectar",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/whatsapp/account/reconnect" }
+        },
+        {
+          "name": "Enviar texto",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/whatsapp/account/messages",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": \"{{recipientNumber}}\",\n  \"text\": \"Hola desde AI Gateway\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('messageId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar mensaje",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/whatsapp/account/messages/{{messageId}}"
           }
         }
       ]
