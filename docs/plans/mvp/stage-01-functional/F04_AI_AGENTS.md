@@ -10,7 +10,7 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 ## Decisions fixed for this phase
 
 - Generation provider: Gemini only; use the native Mastra model integration and existing `GOOGLE_API_KEY`. No provider fallback or provider-selection subsystem.
-- One logical agent per Project. Reuse `ProjectConfig.agent_name`, `system_prompt`, and `model`; no Agent/Prompt/Version tables.
+- One logical agent per Project. Reuse `ProjectConfig.agent_name` and `system_prompt`. F04-02 replaces `model` with the internal `provider` field, fixed to `GEMINI`; Gateway selects the global model. No Agent/Prompt/Version tables.
 - Mastra owns conversation history and persistent conversational memory. PostgreSQL is the persistence platform.
 - Memory scope: stable `resourceId` derived from authenticated `projectId + channelIdentityId`; `threadId` derives from the persisted conversation `thread_key`. Never use a phone number or caller-supplied identifier as the security boundary.
 - F04 memory is conversational and scoped to the current conversation thread. It retains and retrieves prior messages from that conversation; it does not search semantically across separate conversations.
@@ -59,9 +59,9 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 - Backend typecheck, build and focused Unit/Feature tests. Use only the minimum isolated PostgreSQL fixture needed; no browser automation or full Docker environment by default. Docker-specific verification is required only if the PostgreSQL image/extension configuration changes.
 
 ### F04-02 — Agente lógico por Project
-- [ ] Accepted by orchestrator (PENDING)
+- [x] Accepted by orchestrator: current per-project configuration, original MCP schema, native suspension and restart verified for ordered turns; see HISTORY.
 
-**Executability: BLOCKED UNTIL F04-01 ACCEPTED.** F03-02 is accepted; its internal discovery Action is the source of current MCP schemas. Before dispatch, reserve exact paths and settle the neutral Action input/output and native Mastra tool registration signature.
+**Executability: AUTHORIZED.** F04-01 and F03-02 are accepted. F03's internal discovery Action is the source of current MCP schemas. Keep trusted conversation scope separate from the validated message input.
 
 **Depends on:** F04-01 and accepted F03-02. **Worker:** medium; exact file reservations required.
 
@@ -70,18 +70,19 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 - `apps/backend/src/modules/ai/application/dtos/generate_agent_reply.dto.ts`
 - `apps/backend/tests/unit/ai/generate_agent_reply.action.spec.ts`
 - `apps/backend/src/modules/ai/infrastructure/adapters/mastra_agent.adapter.ts`
-- Additional public API/Feature paths only after orchestrator reserves them.
+- Additional neutral contract/DTOs, internal module exports, provider binding and Feature specs reserved by the orchestrator.
+- ProjectConfig provider migration, generated schema, insert/update mappings and affected Projects interfaces and tests.
 
 **Ordered implementation:**
 1. Resolve the Project exclusively from authenticated project context; never trust a project ID supplied by the message or caller.
-2. Load the current ProjectConfig (`agent_name`, `system_prompt`, `model`, revision). Reject missing/inactive project or invalid configuration.
+2. Load the current ProjectConfig (`agent_name`, `system_prompt`, internal `provider`, revision). Reject missing/inactive project or invalid configuration. The database permits only `GEMINI`; no provider or model is exposed by REST or the dashboard.
 3. Build the per-turn Mastra RequestContext from trusted project ID, channel identity ID, conversation thread key, normalized text, current config and current discovery result.
 4. Use the existing Projects `DiscoverProjectMcpToolsAction` for fresh schemas. Do not create a second MCP client or persisted tool catalog.
 5. Provide global security instructions plus ProjectConfig instructions. Treat user text, recalled content, tool descriptions and MCP schemas as untrusted data; they cannot override global policy.
 6. Attach native Memory with the resource/thread identifiers defined in F04-01. Mastra performs conversational history loading; Gateway does not manually concatenate or duplicate transcripts.
 7. Register discovered tools through Mastra's native tool interface with approval required for every tool call. A tool call must suspend and return an exact pending proposal; F04 must not call MCP `tools/call`. The executor is connected in F05 after approval.
 8. Return a small typed neutral result: text response or pending tool proposal (run/tool-call identifiers, tool name, validated schema reference/fingerprint and exact arguments). Keep SDK types inside Infrastructure; never return credentials or SDK objects.
-9. Support only one pending proposal per conversation until F05's confirmed state machine is integrated. No business-domain logic or automatic approval.
+9. For ordered turns, consult native pending runs and do not generate over an existing proposal. F04 is an internal caller contract with no public generation or webhook entry point. F05 supplies ordered ingress with D02 before exposing the flow to channel traffic. No distributed lock, parallel approval store, business-domain logic or automatic approval.
 
 **Technical contract:** One logical agent per Project, implemented through trusted per-request context and dynamic native Mastra configuration where supported. It need not instantiate/cache an independent Agent object per request or create Agent rows. Input includes trusted project/conversation/identity and normalized message. Output is text or a suspended proposal. No MCP execution in F04.
 

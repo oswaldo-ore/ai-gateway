@@ -106,7 +106,7 @@ export class MessageSchema extends BaseModel {
 }
 
 export class ProjectConfigSchema extends BaseModel {
-  static $columns = ['agentName', 'createdAt', 'id', 'model', 'projectId', 'revision', 'systemPrompt', 'updatedAt'] as const
+  static $columns = ['agentName', 'createdAt', 'id', 'projectId', 'provider', 'revision', 'systemPrompt', 'updatedAt'] as const
   $columns = ProjectConfigSchema.$columns
   @column()
   declare agentName: string
@@ -115,9 +115,9 @@ export class ProjectConfigSchema extends BaseModel {
   @column({ isPrimary: true })
   declare id: string
   @column()
-  declare model: string
-  @column()
   declare projectId: string
+  @column()
+  declare provider: string
   @column()
   declare revision: number
   @column()

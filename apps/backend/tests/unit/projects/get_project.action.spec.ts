@@ -12,7 +12,7 @@ test('looks up the validated project ID and preserves missing results', async ({
     name: 'Fixture',
     isActive: true,
     mcpEndpoint: null,
-    config: { agentName: 'Agent', systemPrompt: 'Prompt', model: 'fixture-model', revision: 2 },
+    config: { agentName: 'Agent', systemPrompt: 'Prompt', revision: 2 },
   }
   const repository = new (class extends ProjectRepository {
     override async get(id: string): Promise<ProjectDto | null> {

@@ -13,7 +13,6 @@ test('returns the persisted configuration revision and preserves a missing confi
   const fields = {
     agentName: 'Agent',
     systemPrompt: '  Keep the prompt.\n',
-    model: 'fixture-model',
   }
   const persisted: ProjectConfigDto = { ...fields, revision: 4 }
   const repository = new (class extends ProjectConfigRepository {
@@ -33,14 +32,15 @@ test('returns the persisted configuration revision and preserves a missing confi
   )
 })
 
-test('rejects a model longer than the persisted configuration allows', async ({ assert }) => {
+test('rejects an agent name longer than the persisted configuration allows', async ({
+  assert,
+}) => {
   await assert.rejects(
     () =>
       UpdateProjectConfigDto.from({
         projectId: randomUUID(),
-        agentName: 'Fixture',
+        agentName: 'x'.repeat(101),
         systemPrompt: 'Prompt',
-        model: 'x'.repeat(129),
       }),
     ValidationError
   )

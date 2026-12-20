@@ -17,7 +17,6 @@ test('returns the provisioned project and one-time secret only after persistence
     name: 'Fixture',
     agentName: 'Agent',
     systemPrompt: 'Prompt',
-    model: 'fixture-model',
   }
   const dto = await CreateProjectDto.from(fields)
   const provisioned: ProvisionedProjectDto = {
@@ -29,7 +28,6 @@ test('returns the provisioned project and one-time secret only after persistence
       config: {
         agentName: fields.agentName,
         systemPrompt: fields.systemPrompt,
-        model: fields.model,
         revision: 1,
       },
     },

@@ -52,7 +52,11 @@ test('returns a page of summaries and rejects unpaginated search before querying
 
 test('rejects sorting or filtering by configuration fields', async ({ assert }) => {
   await assert.rejects(
-    () => SearchProjectsDto.from({ sort: { key: 'model', direction: 'asc' } }),
+    () => SearchProjectsDto.from({ sort: { key: 'provider', direction: 'asc' } }),
+    ValidationError
+  )
+  await assert.rejects(
+    () => SearchProjectsDto.from({ filters: { provider: 'GEMINI' } }),
     ValidationError
   )
   await assert.rejects(

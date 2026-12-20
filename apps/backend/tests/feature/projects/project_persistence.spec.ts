@@ -19,7 +19,6 @@ const prefix = `fixture-${randomUUID()}`
 const initialConfig = {
   agentName: ' Fixture agent ',
   systemPrompt: ' First instruction\n\n  Keep these spaces. \n',
-  model: ' fixture-model ',
 }
 const projects = new ProjectRepository()
 const create = new CreateProjectAction(projects)
@@ -33,6 +32,39 @@ async function createProject(suffix: string, mcpEndpoint?: string | null): Promi
       mcpEndpoint,
     })
   )
+}
+
+async function rejectsPgConstraint(
+  operation: () => Promise<unknown>,
+  constraint: string
+): Promise<void> {
+  try {
+    await operation()
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      'code' in error &&
+      'constraint' in error &&
+      (error.code === '23505' || error.code === '23514') &&
+      error.constraint === constraint
+    )
+      return
+    throw error
+  }
+  throw new Error(`Expected PostgreSQL constraint violation: ${constraint}`)
+}
+
+async function rejectsPgSqlState(
+  operation: () => Promise<unknown>,
+  expectedCode: string
+): Promise<void> {
+  try {
+    await operation()
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === expectedCode) return
+    throw error
+  }
+  throw new Error(`Expected PostgreSQL SQLSTATE ${expectedCode}`)
 }
 
 test.group('Project persistence', (group) => {
@@ -62,10 +94,15 @@ test.group('Project persistence', (group) => {
       config: {
         agentName: 'Fixture agent',
         systemPrompt: initialConfig.systemPrompt,
-        model: 'fixture-model',
         revision: 1,
       },
     })
+    const persistedConfig = await db
+      .from('project_configs')
+      .where('project_id', id)
+      .select('provider')
+      .first()
+    assert.deepEqual(persistedConfig, { provider: 'GEMINI' })
 
     const deactivated = await projects.update(await UpdateProjectDto.from({ id, isActive: false }))
     assert.deepEqual(deactivated, { ...project, isActive: false })
@@ -96,7 +133,7 @@ test.group('Project persistence', (group) => {
       name,
       systemPrompt: 'Fixture containing \u0000',
     })
-    await assert.rejects(() => create.execute(dto), /invalid byte sequence/)
+    await rejectsPgSqlState(() => create.execute(dto), '22021')
     assert.isNull(await db.from('projects').where('name', name).first())
   })
 
@@ -106,10 +143,10 @@ test.group('Project persistence', (group) => {
     let createdId: string | undefined
     const repository = new (class extends ProjectRepository {
       override withCreationTransaction<T>(
-        createProject: (writes: ProjectCreation) => Promise<T>
+        createWithWrites: (writes: ProjectCreation) => Promise<T>
       ): Promise<T> {
         return super.withCreationTransaction((writes) =>
-          createProject({
+          createWithWrites({
             ...writes,
             async insertInitialCredential(projectId) {
               createdId = projectId
@@ -153,7 +190,6 @@ test.group('Project persistence', (group) => {
         configuration: {
           agentName: initial.config.agentName,
           systemPrompt: initial.config.systemPrompt,
-          model: initial.config.model,
         },
       })
     )
@@ -168,7 +204,6 @@ test.group('Project persistence', (group) => {
         configuration: {
           agentName: 'Updated agent',
           systemPrompt: 'Updated instruction',
-          model: 'updated-model',
         },
       })
     )
@@ -178,28 +213,36 @@ test.group('Project persistence', (group) => {
       config: {
         agentName: 'Updated agent',
         systemPrompt: 'Updated instruction',
-        model: 'updated-model',
         revision: 2,
       },
     })
-    assert.equal((await projects.get(initial.id))?.mcpEndpoint, null)
+    const refreshed = await projects.get(initial.id)
+    assert.equal(refreshed?.mcpEndpoint, null)
   })
 
-  test('enforces one configuration per project and the database prompt limit', async ({
-    assert,
-  }) => {
+  test('enforces one configuration per project and the database prompt limit', async () => {
     const { id } = await createProject('constraints')
-    await assert.rejects(
+    await rejectsPgConstraint(
       () =>
         db.table('project_configs').insert({
           project_id: id,
           agent_name: 'Second fixture',
           system_prompt: 'This insert must fail.',
-          model: 'fixture-model',
+          provider: 'GEMINI',
         }),
-      /duplicate key/
+      'project_configs_project_id_unique'
     )
-    await assert.rejects(
+    await rejectsPgConstraint(
+      () =>
+        db.table('project_configs').insert({
+          project_id: randomUUID(),
+          agent_name: 'Invalid provider fixture',
+          system_prompt: 'Provider constraint must reject this row.',
+          provider: 'OPENAI',
+        }),
+      'project_configs_provider_check'
+    )
+    await rejectsPgConstraint(
       () =>
         db
           .from('project_configs')
@@ -207,7 +250,7 @@ test.group('Project persistence', (group) => {
           .update({
             system_prompt: 'x'.repeat(20_001),
           }),
-      /project_configs_system_prompt_length/
+      'project_configs_system_prompt_length'
     )
   })
 
@@ -223,7 +266,6 @@ test.group('Project persistence', (group) => {
             projectId: first.id,
             agentName: ` Agent ${value} `,
             systemPrompt: `\n  Prompt ${value}  \n`,
-            model: ` Model ${value} `,
           })
         )
       )
@@ -232,7 +274,8 @@ test.group('Project persistence', (group) => {
     const latest = replacements.find((result) => result?.revision === 3)
     assert.exists(next)
     assert.exists(latest)
-    assert.deepEqual((await projects.get(first.id))?.config, latest)
+    const persisted = await projects.get(first.id)
+    assert.deepEqual(persisted?.config, latest)
     assert.deepEqual(await projects.get(other.id), other)
   })
 

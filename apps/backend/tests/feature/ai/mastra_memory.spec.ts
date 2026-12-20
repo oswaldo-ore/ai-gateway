@@ -34,33 +34,70 @@ test('Gemini uses scoped PostgreSQL history across runtime restarts', async ({ a
     schemaName,
   }
   const turn = {
-    projectId: randomUUID(),
-    channelIdentityId: randomUUID(),
-    threadKey: randomUUID(),
-    agentName: 'Fixture agent',
-    systemPrompt: 'Fixture instructions',
+    scope: {
+      projectId: randomUUID(),
+      channelIdentityId: randomUUID(),
+      conversationId: randomUUID(),
+      threadKey: randomUUID(),
+    },
+    config: { agentName: 'Fixture agent', systemPrompt: 'Fixture instructions', revision: 1 },
+    catalog: null,
     text: 'history-marker',
   }
+  const accountId = randomUUID()
+  await db
+    .table('projects')
+    .insert({ id: turn.scope.projectId, name: 'AI fixture', is_active: true })
+  await db.table('project_configs').insert({
+    project_id: turn.scope.projectId,
+    agent_name: 'Fixture agent',
+    system_prompt: 'Fixture instructions',
+    revision: 1,
+  })
+  await db.table('whatsapp_accounts').insert({
+    id: accountId,
+    project_id: turn.scope.projectId,
+    instance_name: `ai-fixture-${accountId}`,
+    status: 'CONNECTED',
+  })
+  await db.table('channel_identities').insert({
+    id: turn.scope.channelIdentityId,
+    project_id: turn.scope.projectId,
+    account_id: accountId,
+    external_sender_id: randomUUID(),
+  })
+  await db.table('conversations').insert({
+    id: turn.scope.conversationId,
+    project_id: turn.scope.projectId,
+    identity_id: turn.scope.channelIdentityId,
+    thread_key: turn.scope.threadKey,
+  })
   let adapter = new MastraAgentAdapter(database, key)
   try {
-    assert.equal(await adapter.reply(turn), 'fixture reply')
+    assert.deepEqual(await adapter.reply(turn), { status: 'text', text: 'fixture reply' })
     await adapter.close()
     adapter = new MastraAgentAdapter(database, key)
     await adapter.reply({ ...turn, text: 'second turn' })
     assert.include(requests[1], 'history-marker')
     assert.include(requests[1], 'fixture reply')
 
+    const requestCount = requests.length
     for (const scope of [
       { projectId: randomUUID() },
       { channelIdentityId: randomUUID() },
       { threadKey: randomUUID() },
     ]) {
-      await adapter.reply({ ...turn, ...scope, text: 'isolated turn' })
-      assert.notInclude(requests.at(-1), 'history-marker')
+      assert.isFalse(await adapter.verifyScope({ ...turn.scope, ...scope }))
     }
+    assert.equal(requests.length, requestCount)
   } finally {
     globalThis.fetch = originalFetch
     await adapter.close()
     await db.rawQuery('DROP SCHEMA IF EXISTS ?? CASCADE', [schemaName])
+    await db.from('conversations').where('id', turn.scope.conversationId).delete()
+    await db.from('channel_identities').where('id', turn.scope.channelIdentityId).delete()
+    await db.from('whatsapp_accounts').where('id', accountId).delete()
+    await db.from('project_configs').where('project_id', turn.scope.projectId).delete()
+    await db.from('projects').where('id', turn.scope.projectId).delete()
   }
 })

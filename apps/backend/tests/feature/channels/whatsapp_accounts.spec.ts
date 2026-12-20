@@ -26,7 +26,6 @@ test('provisions and reads accounts through project-authenticated routes with te
       name: `WhatsApp ${suffix}`,
       agentName: 'Synthetic',
       systemPrompt: 'Synthetic prompt',
-      model: 'synthetic',
     })
   )
   const second = await createProject.execute(
@@ -34,7 +33,6 @@ test('provisions and reads accounts through project-authenticated routes with te
       name: `WhatsApp other ${suffix}`,
       agentName: 'Synthetic',
       systemPrompt: 'Synthetic prompt',
-      model: 'synthetic',
     })
   )
   const issued = await tokens.issue(

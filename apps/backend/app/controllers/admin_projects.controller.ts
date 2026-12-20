@@ -20,7 +20,6 @@ const projectErrors = {
   isActive: 'Select a valid project status.',
   agentName: 'Enter a valid agent name.',
   systemPrompt: 'Enter a valid system prompt.',
-  model: 'Enter a valid model.',
   mcpEndpoint: 'Enter a valid MCP endpoint URL.',
 }
 
@@ -51,10 +50,10 @@ export default class AdminProjectsController {
 
   async store(ctx: HttpContext) {
     const { auth, inertia, request, response } = ctx
-    const { name, agentName, systemPrompt, model, mcpEndpoint } = request.body()
+    const { name, agentName, systemPrompt, mcpEndpoint } = request.body()
 
     try {
-      const input = { name, agentName, systemPrompt, model, mcpEndpoint }
+      const input = { name, agentName, systemPrompt, mcpEndpoint }
       rejectProjectWebNul(input)
       const dto = await CreateProjectDto.from(input)
       const { project, secret } = await this.provisionProject.execute(dto)
@@ -104,12 +103,12 @@ export default class AdminProjectsController {
 
   async update(ctx: HttpContext) {
     const { params, request, response } = ctx
-    const { name, isActive, mcpEndpoint, agentName, systemPrompt, model } = request.body()
+    const { name, isActive, mcpEndpoint, agentName, systemPrompt } = request.body()
 
     try {
-      rejectProjectWebNul({ name, agentName, systemPrompt, model })
-      const hasConfiguration = [agentName, systemPrompt, model].some((value) => value !== undefined)
-      const configuration = hasConfiguration ? { agentName, systemPrompt, model } : undefined
+      rejectProjectWebNul({ name, agentName, systemPrompt })
+      const hasConfiguration = [agentName, systemPrompt].some((value) => value !== undefined)
+      const configuration = hasConfiguration ? { agentName, systemPrompt } : undefined
       const dto = await UpdateProjectDto.from({
         id: params.id,
         name,

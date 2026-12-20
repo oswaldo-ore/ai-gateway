@@ -78,7 +78,6 @@ function projectInput(name: string) {
     name,
     agentName: 'Synthetic agent',
     systemPrompt: 'Synthetic instructions',
-    model: 'synthetic-model',
   }
 }
 
@@ -248,7 +247,6 @@ test('the project CLI prints one credential that authenticates only the provisio
 }) => {
   const name = 'CLI Integration Fixture'
   const command = await new Kernel(app).create(CreateProjectCommand, [name])
-  command.prompt.trap('Model').replyWith('synthetic-model')
   command.prompt.trap('Agent name').replyWith('Synthetic CLI agent')
   command.prompt.trap('System prompt').replyWith('Synthetic CLI instructions')
 
@@ -269,6 +267,12 @@ test('the project CLI prints one credential that authenticates only the provisio
   assert.isTrue(/^agt_[A-Za-z0-9_-]{43}$/.test(secret))
   const project = await db.from('projects').where('name', name).select('id').first()
   if (!project) throw new Error('Expected CLI-provisioned project')
+  const persistedConfig = await db
+    .from('project_configs')
+    .where('project_id', project.id)
+    .select('provider')
+    .first()
+  assert.deepEqual(persistedConfig, { provider: 'GEMINI' })
   const authenticated = await client.get(identity).bearerToken(secret)
   authenticated.assertStatus(200)
   authenticated.assertBody({ id: project.id })

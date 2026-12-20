@@ -1,6 +1,7 @@
 import type { ApplicationService } from '@adonisjs/core/types'
 import logger from '@adonisjs/core/services/logger'
 import env from '#start/env'
+import { AgentReplyContract } from '../src/modules/ai/application/contracts/agent_reply.contract.js'
 import { MastraAgentAdapter } from '../src/modules/ai/infrastructure/adapters/mastra_agent.adapter.js'
 
 export default class AiProvider {
@@ -8,7 +9,7 @@ export default class AiProvider {
 
   register(): void {
     let adapter: MastraAgentAdapter | undefined
-    this.app.container.singleton(MastraAgentAdapter, () => {
+    this.app.container.singleton(AgentReplyContract, () => {
       adapter = new MastraAgentAdapter(
         {
           id: 'gateway-ai',
