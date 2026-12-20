@@ -21,8 +21,8 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 
 ## Tasks
 
-### F04-01 — Mastra runtime, Gemini and persistent conversational memory
-- [ ] Accepted by orchestrator (PENDING)
+### F04-01 - Mastra runtime, Gemini and persistent conversational memory
+- [x] Accepted by orchestrator: native Gemini transport and PostgreSQL memory verified with the locked versions; see HISTORY.
 
 **Executability: READY FOR IMPLEMENTATION.** F00-06 verified Agent, basic Memory, PostgresStore and Gemini generation with fake transport. F04-01 integrates those verified capabilities into the backend and verifies persistence/isolation using the locked versions. Semantic embeddings, PgVector and RAG are outside F04.
 
