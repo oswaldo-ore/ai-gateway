@@ -65,7 +65,7 @@ Initial state: F01 Projects dashboard available. F03-01 is independent of F02 de
 **Contract:**
 - Resolve the endpoint from the authenticated Project record; never accept an MCP URL from the project REST request or an untrusted caller.
 - Verify the exact locked Mastra/MCP client API and native HTTP transport safety, timeout and redirect behavior before making outbound calls. Retain native SSRF protections; do not add custom DNS pinning, proxy, custom IP routing or per-project allowlists without separate approval.
-- Connect and perform `initialize` + paginated `tools/list`; map only tool name, description, input schema, optional standard annotations. Unknown protection remains protected.
+- Connect and perform `initialize` + paginated `tools/list`; map tool name, description, input schema and optional standard annotations; the configured endpoint's tools/list is the public tool surface in F05.
 - Expose fresh discovery as an internal use case. F04/F05 call it for each new agent turn and immediately before either direct or confirmed execution; their turn/confirmation flows do not exist yet. Do not persist a tool catalog.
 - Return the identity of the exact configured endpoint with the catalog so F05 can bind future proposals to it. Discover in a fresh connection and close it after each call; pending proposal invalidation is verified when F05 implements the consumer.
 - No MCP UI or separate endpoint management. No `tools/call`, OAuth, user sessions or approvals in this subtask; those remain F05/F07.
