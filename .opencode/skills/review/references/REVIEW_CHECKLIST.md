@@ -1,8 +1,12 @@
 # Review checklist
+- Default branch-specific scope: merge-base diff plus working-tree status; preserve unrelated WIP.
+- For document-only reviews, inspect Markdown and links only; do not run code tests or touch code.
 - Requirements and scope
 - Success, alternate, failure and retry paths
 - Upstream callers and downstream consumers
 - Architecture, DI, naming and contracts
+- For every parameterized Action, verify DTO.from() runs once before execute(); verify explicit concrete outputs, including permitted model types.
+- Verify repository results are executed values (no escaped query builders), serialization is allowlisted where needed, and no needless DTO/model conversions were introduced.
 - Follow the principal Action to the code that decides the use-case sequence. Flag an Action that only forwards when its delegate owns application sequencing.
 - Compare neighboring flows for duplicated rules, sequencing or writes, even if they have different names. Report each affected flow and any divergence.
 - Identity, authorization, isolation and data exposure

@@ -3,6 +3,7 @@ import db from '@adonisjs/lucid/services/db'
 import { test } from '@japa/runner'
 import { randomUUID } from 'node:crypto'
 import { MastraAgentAdapter } from '../../../src/modules/ai/infrastructure/adapters/mastra_agent.adapter.js'
+import { AgentConversationScopeRepository } from '../../../src/modules/ai/infrastructure/repositories/agent_conversation_scope.repository.js'
 
 test('Gemini uses scoped PostgreSQL history across runtime restarts', async ({ assert }) => {
   const schemaName = `mastra_test_${randomUUID().replaceAll('-', '')}`
@@ -87,7 +88,9 @@ test('Gemini uses scoped PostgreSQL history across runtime restarts', async ({ a
       { channelIdentityId: randomUUID() },
       { threadKey: randomUUID() },
     ]) {
-      assert.isFalse(await adapter.verifyScope({ ...turn.scope, ...scope }))
+      assert.isFalse(
+        await new AgentConversationScopeRepository().verify({ ...turn.scope, ...scope })
+      )
     }
     assert.equal(requests.length, requestCount)
   } finally {

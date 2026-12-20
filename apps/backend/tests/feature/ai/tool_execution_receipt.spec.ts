@@ -5,10 +5,10 @@ import { DateTime } from 'luxon'
 import { CreateProjectAction } from '../../../src/modules/projects/application/actions/create_project.action.js'
 import { CreateProjectDto } from '../../../src/modules/projects/application/dtos/create_project.dto.js'
 import { ProjectRepository } from '../../../src/modules/projects/infrastructure/repositories/project.repository.js'
-import {
-  fingerprint,
-  ToolExecutionRepository,
-} from '../../../src/modules/mcp/infrastructure/repositories/tool_execution.repository.js'
+import { ToolExecutionRepository } from '../../../src/modules/mcp/infrastructure/repositories/tool_execution.repository.js'
+import { ToolExecutionProposalDto } from '../../../src/modules/mcp/application/dtos/tool_execution_proposal.dto.js'
+import { ProposalFingerprintService } from '../../../src/modules/mcp/application/services/proposal_fingerprint.service.js'
+import { ReceiptState } from '../../../src/modules/mcp/application/enums/receipt_state.enum.js'
 
 const projects = new ProjectRepository()
 const createProject = new CreateProjectAction(projects)
@@ -71,7 +71,8 @@ test.group('Tool execution receipt', (group) => {
     const endpointFingerprint = createHash('sha256')
       .update('https://mcp.example.test/path')
       .digest('hex')
-    const proposal = {
+    const expiresAt = DateTime.utc().plus({ minutes: 2 })
+    const proposal = await ToolExecutionProposalDto.from({
       projectId: project.id,
       conversationId,
       actorId: identityId,
@@ -81,22 +82,45 @@ test.group('Tool execution receipt', (group) => {
       arguments: { z: [true, 1], a: 'safe-fixture' } as const,
       schema: { type: 'object', properties: { a: { type: 'string' } } } as const,
       endpointFingerprint,
-      expiresAt: DateTime.utc().plus({ minutes: 2 }),
-    }
-    const expectedFingerprint = fingerprint(proposal)
+      expiresAt,
+    })
+    const fingerprints = new ProposalFingerprintService()
+    const expectedFingerprint = fingerprints.fingerprint(proposal)
     assert.exists(expectedFingerprint)
     assert.equal(
-      fingerprint({
-        ...proposal,
-        arguments: { a: 'safe-fixture', z: [true, 1] },
-      }),
+      fingerprints.fingerprint(
+        await ToolExecutionProposalDto.from({
+          ...proposal,
+          arguments: { a: 'safe-fixture', z: [true, 1] },
+        })
+      ),
       expectedFingerprint
     )
-    assert.notEqual(fingerprint({ ...proposal, projectId: randomUUID() }), expectedFingerprint)
-    assert.notEqual(fingerprint({ ...proposal, toolName: 'fixture.other' }), expectedFingerprint)
-    assert.notEqual(fingerprint({ ...proposal, schema: { type: 'string' } }), expectedFingerprint)
     assert.notEqual(
-      fingerprint({ ...proposal, expiresAt: proposal.expiresAt.plus({ seconds: 1 }) }),
+      fingerprints.fingerprint(
+        await ToolExecutionProposalDto.from({ ...proposal, projectId: randomUUID() })
+      ),
+      expectedFingerprint
+    )
+    assert.notEqual(
+      fingerprints.fingerprint(
+        await ToolExecutionProposalDto.from({ ...proposal, toolName: 'fixture.other' })
+      ),
+      expectedFingerprint
+    )
+    assert.notEqual(
+      fingerprints.fingerprint(
+        await ToolExecutionProposalDto.from({ ...proposal, schema: { type: 'string' } })
+      ),
+      expectedFingerprint
+    )
+    assert.notEqual(
+      fingerprints.fingerprint(
+        await ToolExecutionProposalDto.from({
+          ...proposal,
+          expiresAt: expiresAt.plus({ seconds: 1 }),
+        })
+      ),
       expectedFingerprint
     )
     const repository = new ToolExecutionRepository()
@@ -113,22 +137,37 @@ test.group('Tool execution receipt', (group) => {
         revision: project.config.revision + 1,
       })
     if (!expectedFingerprint) throw new Error('Expected a valid exact proposal fingerprint')
-    const changed = { ...proposal, actorId: randomUUID() }
+    const changed = await ToolExecutionProposalDto.from({ ...proposal, actorId: randomUUID() })
     assert.isNull(await repository.register(changed, expectedFingerprint))
-    const changedArguments = { ...proposal, arguments: { changed: true } }
-    assert.isNull(await repository.register(changedArguments, expectedFingerprint))
-    const changedSchema = { ...proposal, schema: { type: 'string' } }
-    assert.isNull(await repository.register(changedSchema, expectedFingerprint))
-    const changedExpiry = {
+    const changedArguments = await ToolExecutionProposalDto.from({
       ...proposal,
-      expiresAt: proposal.expiresAt.plus({ seconds: 1 }),
-    }
+      arguments: { changed: true },
+    })
+    assert.isNull(await repository.register(changedArguments, expectedFingerprint))
+    const changedSchema = await ToolExecutionProposalDto.from({
+      ...proposal,
+      schema: { type: 'string' },
+    })
+    assert.isNull(await repository.register(changedSchema, expectedFingerprint))
+    const changedExpiry = await ToolExecutionProposalDto.from({
+      ...proposal,
+      expiresAt: expiresAt.plus({ seconds: 1 }),
+    })
     assert.isNull(await repository.register(changedExpiry, expectedFingerprint))
-    const changedConversation = { ...proposal, conversationId: randomUUID() }
+    const changedConversation = await ToolExecutionProposalDto.from({
+      ...proposal,
+      conversationId: randomUUID(),
+    })
     assert.isNull(await repository.register(changedConversation, expectedFingerprint))
-    const changedRun = { ...proposal, runId: `other-run-${suffix}` }
+    const changedRun = await ToolExecutionProposalDto.from({
+      ...proposal,
+      runId: `other-run-${suffix}`,
+    })
     assert.isNull(await repository.register(changedRun, expectedFingerprint))
-    const changedCall = { ...proposal, toolCallId: `other-call-${suffix}` }
+    const changedCall = await ToolExecutionProposalDto.from({
+      ...proposal,
+      toolCallId: `other-call-${suffix}`,
+    })
     assert.isNull(await repository.register(changedCall, expectedFingerprint))
     await db.from('projects').where('id', project.id).update({
       mcp_endpoint: 'https://mcp.example.test/changed',
@@ -152,24 +191,30 @@ test.group('Tool execution receipt', (group) => {
 
     if (!receipt) throw new Error('Expected one winning proposal reservation')
     const reconciled = await repository.reconcile(project.id, conversationId, receipt.id, {
-      outcome: 'SUCCEEDED',
+      outcome: ReceiptState.SUCCEEDED,
       receipt: 'fixture:result-1',
     })
     assert.equal(reconciled?.state, 'SUCCEEDED')
     assert.deepEqual(reconciled?.result, {
-      outcome: 'SUCCEEDED',
+      outcome: ReceiptState.SUCCEEDED,
       receipt: 'fixture:result-1',
     })
     assert.isNull(
       await repository.reconcile(project.id, conversationId, receipt.id, {
-        outcome: 'FAILED',
+        outcome: ReceiptState.FAILED,
         receipt: 'fixture:duplicate',
       })
     )
     assert.isNull(
       await repository.reconcile(project.id, randomUUID(), receipt.id, {
-        outcome: 'FAILED',
+        outcome: ReceiptState.FAILED,
         receipt: 'fixture:wrong-conversation',
+      })
+    )
+    assert.isNull(
+      await repository.reconcile(project.id, conversationId, receipt.id, {
+        outcome: ReceiptState.FAILED,
+        receipt: 'x'.repeat(129),
       })
     )
   })
@@ -209,7 +254,7 @@ test.group('Tool execution receipt', (group) => {
         status: 'OPEN',
       })
     })
-    const proposal = {
+    const proposal = await ToolExecutionProposalDto.from({
       projectId: project.id,
       conversationId,
       actorId: identityId,
@@ -222,8 +267,8 @@ test.group('Tool execution receipt', (group) => {
         .update('https://mcp.example.test/path')
         .digest('hex'),
       expiresAt: DateTime.utc().minus({ seconds: 1 }),
-    }
-    const proposalFingerprint = fingerprint(proposal)
+    })
+    const proposalFingerprint = new ProposalFingerprintService().fingerprint(proposal)
     assert.exists(proposalFingerprint)
     if (!proposalFingerprint) throw new Error('Expected a valid expired proposal fingerprint')
     assert.isNull(await new ToolExecutionRepository().register(proposal, proposalFingerprint))

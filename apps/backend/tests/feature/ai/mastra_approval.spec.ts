@@ -10,11 +10,11 @@ import { PostgresStore } from '@mastra/pg'
 import { test } from '@japa/runner'
 import { createHash, randomUUID } from 'node:crypto'
 import { DateTime } from 'luxon'
-import {
-  ToolExecutionRepository,
-  fingerprint,
-} from '../../../src/modules/mcp/infrastructure/repositories/tool_execution.repository.js'
-import type { ToolExecutionProposal } from '../../../src/modules/mcp/infrastructure/repositories/tool_execution.repository.js'
+import { ToolExecutionRepository } from '../../../src/modules/mcp/infrastructure/repositories/tool_execution.repository.js'
+import { ToolExecutionProposalDto } from '../../../src/modules/mcp/application/dtos/tool_execution_proposal.dto.js'
+import type { ToolExecutionProposalDto as ToolExecutionProposal } from '../../../src/modules/mcp/application/dtos/tool_execution_proposal.dto.js'
+import { ProposalFingerprintService } from '../../../src/modules/mcp/application/services/proposal_fingerprint.service.js'
+import { ReceiptState } from '../../../src/modules/mcp/application/enums/receipt_state.enum.js'
 
 const endpoint = 'https://mcp.example.test/fixture'
 const endpointFingerprint = createHash('sha256').update(endpoint).digest('hex')
@@ -120,6 +120,7 @@ test('native approval and receipt guard bind exact proposals across restart, rac
   }
 
   const repository = new ToolExecutionRepository()
+  const fingerprints = new ProposalFingerprintService()
   const createRuntime = (runtimeStore: PostgresStore, runtimeMemory: Memory) => {
     const tool = createTool({
       id: toolName,
@@ -135,13 +136,13 @@ test('native approval and receipt guard bind exact proposals across restart, rac
         const key = `${runId}:${toolCallId}`
         const confirmation = confirmations.get(key)
         if (!confirmation) throw new Error('Trusted native approval required')
-        const currentProposal: ToolExecutionProposal = {
+        const currentProposal = await ToolExecutionProposalDto.from({
           ...confirmation.proposal,
           runId,
           toolCallId,
           arguments: args,
-        }
-        if (fingerprint(currentProposal) !== confirmation.expectedFingerprint) {
+        })
+        if (fingerprints.fingerprint(currentProposal) !== confirmation.expectedFingerprint) {
           throw new Error('Native tool call does not match trusted confirmation')
         }
         const receipt = await repository.register(currentProposal, confirmation.expectedFingerprint)
@@ -171,21 +172,22 @@ test('native approval and receipt guard bind exact proposals across restart, rac
   const resourceId = JSON.stringify([projectId, actorId])
   const threadId = JSON.stringify([projectId, actorId, threadKey])
   const ids = { projectId, conversationId, actorId }
-  const trustedProposal = (
+  const trustedProposal = async (
     runId: string,
     toolCallId: string,
     args: JsonObject,
     expiresAt = DateTime.utc().plus({ minutes: 2 })
-  ): ToolExecutionProposal => ({
-    ...ids,
-    runId,
-    toolCallId,
-    toolName,
-    arguments: args,
-    schema,
-    endpointFingerprint,
-    expiresAt,
-  })
+  ): Promise<ToolExecutionProposal> =>
+    ToolExecutionProposalDto.from({
+      ...ids,
+      runId,
+      toolCallId,
+      toolName,
+      arguments: args,
+      schema,
+      endpointFingerprint,
+      expiresAt,
+    })
 
   try {
     await db.table('projects').insert({
@@ -244,8 +246,8 @@ test('native approval and receipt guard bind exact proposals across restart, rac
     if (!nativeToolCallId || !isJsonObject(nativeArgs)) {
       throw new Error('Native suspension did not persist the exact tool call')
     }
-    const proposal = trustedProposal(first.runId, nativeToolCallId, nativeArgs)
-    const expectedFingerprint = fingerprint(proposal)
+    const proposal = await trustedProposal(first.runId, nativeToolCallId, nativeArgs)
+    const expectedFingerprint = fingerprints.fingerprint(proposal)
     assert.isNotNull(expectedFingerprint)
     if (!expectedFingerprint) throw new Error('Could not fingerprint native proposal')
     assert.equal(effectCount, 0)
@@ -268,18 +270,21 @@ test('native approval and receipt guard bind exact proposals across restart, rac
     )
     assert.equal(effectCount, 0)
 
-    const changed: ToolExecutionProposal[] = [
-      { ...proposal, actorId: randomUUID() },
-      { ...proposal, arguments: { value: 'other' } },
-      { ...proposal, schema: { type: 'object', properties: {} } },
-      {
+    const changed: ToolExecutionProposal[] = await Promise.all([
+      ToolExecutionProposalDto.from({ ...proposal, actorId: randomUUID() }),
+      ToolExecutionProposalDto.from({ ...proposal, arguments: { value: 'other' } }),
+      ToolExecutionProposalDto.from({ ...proposal, schema: { type: 'object', properties: {} } }),
+      ToolExecutionProposalDto.from({
         ...proposal,
         endpointFingerprint: createHash('sha256').update('https://other.test').digest('hex'),
-      },
-      { ...proposal, expiresAt: DateTime.utc().minus({ seconds: 1 }) },
-    ]
+      }),
+      ToolExecutionProposalDto.from({
+        ...proposal,
+        expiresAt: DateTime.utc().minus({ seconds: 1 }),
+      }),
+    ])
     for (const changedProposal of changed) {
-      assert.notEqual(fingerprint(changedProposal), expectedFingerprint)
+      assert.notEqual(fingerprints.fingerprint(changedProposal), expectedFingerprint)
     }
     assert.isNull(
       await repository.find(projectId, conversationId, proposal.runId, proposal.toolCallId)
@@ -317,8 +322,10 @@ test('native approval and receipt guard bind exact proposals across restart, rac
     assert.deepEqual(restored.runs[0]?.toolCalls[0]?.args, proposal.arguments)
     assert.equal(effectCount, 0)
 
-    const authorizeExactConfirmation = (currentProposal: ToolExecutionProposal): boolean => {
-      const currentFingerprint = fingerprint(currentProposal)
+    const authorizeExactConfirmation = async (
+      currentProposal: ToolExecutionProposal
+    ): Promise<boolean> => {
+      const currentFingerprint = fingerprints.fingerprint(currentProposal)
       if (currentFingerprint !== expectedFingerprint) return false
       const currentRun = restored.runs.find(({ runId }) => runId === currentProposal.runId)
       const currentCall = currentRun?.toolCalls.find(
@@ -327,10 +334,12 @@ test('native approval and receipt guard bind exact proposals across restart, rac
       if (
         !currentCall?.requiresApproval ||
         !isJsonObject(currentCall.args) ||
-        fingerprint({
-          ...currentProposal,
-          arguments: currentCall.args,
-        }) !== expectedFingerprint
+        fingerprints.fingerprint(
+          await ToolExecutionProposalDto.from({
+            ...currentProposal,
+            arguments: currentCall.args,
+          })
+        ) !== expectedFingerprint
       ) {
         return false
       }
@@ -341,11 +350,11 @@ test('native approval and receipt guard bind exact proposals across restart, rac
       return true
     }
     for (const changedProposal of changed) {
-      assert.isFalse(authorizeExactConfirmation(changedProposal))
+      assert.isFalse(await authorizeExactConfirmation(changedProposal))
     }
     assert.equal(confirmations.size, 0)
-    assert.isTrue(authorizeExactConfirmation(proposal))
-    assert.isTrue(authorizeExactConfirmation(proposal))
+    assert.isTrue(await authorizeExactConfirmation(proposal))
+    assert.isTrue(await authorizeExactConfirmation(proposal))
     assert.equal(effectCount, 0)
     nextResponse = 'text'
     const concurrentApprovals = await Promise.allSettled([
@@ -384,7 +393,7 @@ test('native approval and receipt guard bind exact proposals across restart, rac
     )
     assert.equal(effectCount, 1)
     const reconciled = await repository.reconcile(projectId, conversationId, receipt.id, {
-      outcome: 'SUCCEEDED',
+      outcome: ReceiptState.SUCCEEDED,
       receipt: 'fixture:known-result',
     })
     assert.equal(reconciled?.state, 'SUCCEEDED')
@@ -392,7 +401,7 @@ test('native approval and receipt guard bind exact proposals across restart, rac
     assert.isNull(await repository.register(proposal, expectedFingerprint))
     assert.isNull(
       await repository.reconcile(projectId, conversationId, receipt.id, {
-        outcome: 'SUCCEEDED',
+        outcome: ReceiptState.SUCCEEDED,
         receipt: 'fixture:repeat',
       })
     )
@@ -418,23 +427,23 @@ test('native approval and receipt guard bind exact proposals across restart, rac
     if (!secondToolCallId || !isJsonObject(secondArgs)) {
       throw new Error('Second proposal was not independently suspended')
     }
-    const secondProposal = trustedProposal(second.runId, secondToolCallId, secondArgs)
-    const secondFingerprint = fingerprint(secondProposal)
+    const secondProposal = await trustedProposal(second.runId, secondToolCallId, secondArgs)
+    const secondFingerprint = fingerprints.fingerprint(secondProposal)
     assert.isNotNull(secondFingerprint)
     if (!secondFingerprint) throw new Error('Could not fingerprint second native proposal')
+    const nativeSecondCall = secondRun?.toolCalls.find(
+      ({ toolCallId }) => toolCallId === secondProposal.toolCallId
+    )
     const authorizeSecond =
-      fingerprint(secondProposal) === secondFingerprint &&
-      secondRuns.runs.some(
-        ({ runId, toolCalls }) =>
-          runId === secondProposal.runId &&
-          toolCalls.some(
-            (call) =>
-              call.toolCallId === secondProposal.toolCallId &&
-              call.requiresApproval &&
-              isJsonObject(call.args) &&
-              fingerprint({ ...secondProposal, arguments: call.args }) === secondFingerprint
-          )
-      )
+      fingerprints.fingerprint(secondProposal) === secondFingerprint &&
+      nativeSecondCall?.requiresApproval === true &&
+      isJsonObject(nativeSecondCall.args) &&
+      fingerprints.fingerprint(
+        await ToolExecutionProposalDto.from({
+          ...secondProposal,
+          arguments: nativeSecondCall.args,
+        })
+      ) === secondFingerprint
     assert.isTrue(authorizeSecond)
     confirmations.set(`${secondProposal.runId}:${secondProposal.toolCallId}`, {
       proposal: secondProposal,

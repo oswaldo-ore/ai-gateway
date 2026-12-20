@@ -1,10 +1,11 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { test } from '@japa/runner'
 import { GenerateAgentReplyAction } from '../../../src/modules/ai/application/actions/generate_agent_reply.action.js'
-import {
-  AgentReplyContract,
-  type AgentTurn,
-} from '../../../src/modules/ai/application/contracts/agent_reply.contract.js'
+import { AgentReplyContract } from '../../../src/modules/ai/application/contracts/agent_reply.contract.js'
+import type { AgentTurnDto } from '../../../src/modules/ai/application/dtos/agent_turn.dto.js'
+import { AgentReplyStatus } from '../../../src/modules/ai/application/enums/agent_reply_status.enum.js'
+import { AgentConversationScopeRepository } from '../../../src/modules/ai/infrastructure/repositories/agent_conversation_scope.repository.js'
+import type { AgentReplyDto } from '../../../src/modules/ai/application/dtos/agent_reply.dto.js'
 import { GenerateAgentReplyDto } from '../../../src/modules/ai/application/dtos/generate_agent_reply.dto.js'
 import type { ProjectDto } from '../../../src/modules/projects/application/dtos/project.dto.js'
 import { GetProjectAction } from '../../../src/modules/projects/application/actions/get_project.action.js'
@@ -34,21 +35,23 @@ test('loads trusted project configuration and forwards fresh discovery to the ag
       return { status: 'ok', tools: [] }
     }
   })()
-  let received: AgentTurn | undefined
-  const agent = new (class extends AgentReplyContract {
-    override async verifyScope(): Promise<boolean> {
+  let received: AgentTurnDto | undefined
+  const scopes = new (class extends AgentConversationScopeRepository {
+    override async verify(): Promise<boolean> {
       return true
     }
-
-    override async reply(input: AgentTurn) {
+  })()
+  const agent = new (class extends AgentReplyContract {
+    override async reply(input: AgentTurnDto): Promise<AgentReplyDto> {
       received = input
-      return { status: 'text' as const, text: 'answer' }
+      return { status: AgentReplyStatus.TEXT, text: 'answer' }
     }
   })()
   const action = new GenerateAgentReplyAction(
     new GetProjectAction(projects),
     new DiscoverProjectMcpToolsAction(projects, discovery),
-    agent
+    agent,
+    scopes
   )
   const scope = {
     projectId: id,
@@ -93,20 +96,22 @@ test('fails closed when discovery is unavailable without calling the agent', asy
     }
   })()
   let called = false
-  const agent = new (class extends AgentReplyContract {
-    override async verifyScope(): Promise<boolean> {
+  const scopes = new (class extends AgentConversationScopeRepository {
+    override async verify(): Promise<boolean> {
       return true
     }
-
-    override async reply() {
+  })()
+  const agent = new (class extends AgentReplyContract {
+    override async reply(): Promise<AgentReplyDto> {
       called = true
-      return { status: 'text' as const, text: 'unexpected' }
+      return { status: AgentReplyStatus.TEXT, text: 'unexpected' }
     }
   })()
   const action = new GenerateAgentReplyAction(
     new GetProjectAction(projects),
     new DiscoverProjectMcpToolsAction(projects, discovery),
-    agent
+    agent,
+    scopes
   )
 
   assert.deepEqual(
@@ -136,20 +141,22 @@ test('rejects unverified tenancy before MCP discovery or model generation', asyn
     }
   })()
   let modelCalled = false
-  const agent = new (class extends AgentReplyContract {
-    override async verifyScope(): Promise<boolean> {
+  const scopes = new (class extends AgentConversationScopeRepository {
+    override async verify(): Promise<boolean> {
       return false
     }
-
-    override async reply() {
+  })()
+  const agent = new (class extends AgentReplyContract {
+    override async reply(): Promise<AgentReplyDto> {
       modelCalled = true
-      return { status: 'text' as const, text: 'unexpected' }
+      return { status: AgentReplyStatus.TEXT, text: 'unexpected' }
     }
   })()
   const action = new GenerateAgentReplyAction(
     new GetProjectAction(projects),
     new DiscoverProjectMcpToolsAction(projects, discoveryContract),
-    agent
+    agent,
+    scopes
   )
 
   assert.deepEqual(

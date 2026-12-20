@@ -2,8 +2,9 @@ import env from '#start/env'
 import db from '@adonisjs/lucid/services/db'
 import { test } from '@japa/runner'
 import { randomUUID } from 'node:crypto'
-import type { AgentTurn } from '../../../src/modules/ai/application/contracts/agent_reply.contract.js'
+import type { AgentTurnDto } from '../../../src/modules/ai/application/dtos/agent_turn.dto.js'
 import { MastraAgentAdapter } from '../../../src/modules/ai/infrastructure/adapters/mastra_agent.adapter.js'
+import { AgentConversationScopeRepository } from '../../../src/modules/ai/infrastructure/repositories/agent_conversation_scope.repository.js'
 
 test('returns a schema-validated native suspended proposal and preserves it after restart', async ({
   assert,
@@ -57,7 +58,7 @@ test('returns a schema-validated native suspended proposal and preserves it afte
     threadKey: randomUUID(),
   }
   const accountId = randomUUID()
-  const turn: AgentTurn = {
+  const turn: AgentTurnDto = {
     scope,
     config: { agentName: 'Fixture agent', systemPrompt: 'Fixture instructions', revision: 4 },
     text: 'look this up',
@@ -108,7 +109,7 @@ test('returns a schema-validated native suspended proposal and preserves it afte
 
   let adapter = new MastraAgentAdapter(database, key)
   try {
-    assert.isTrue(await adapter.verifyScope(scope))
+    assert.isTrue(await new AgentConversationScopeRepository().verify(scope))
     const proposal = await adapter.reply(turn)
     if (proposal.status !== 'proposal') {
       throw new Error(`Expected suspended proposal, received ${proposal.status}`)

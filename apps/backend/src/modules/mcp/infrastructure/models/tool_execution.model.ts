@@ -1,5 +1,7 @@
 import { DateTime } from 'luxon'
 import { BaseModel, column } from '@adonisjs/lucid/orm'
+import type { ToolExecutionOutcomeDto } from '../../application/dtos/tool_execution_outcome.dto.js'
+import type { ReceiptState } from '../../application/enums/receipt_state.enum.js'
 
 export default class ToolExecution extends BaseModel {
   static table = 'tool_executions'
@@ -26,10 +28,10 @@ export default class ToolExecution extends BaseModel {
   declare expiresAt: DateTime
 
   @column()
-  declare state: 'UNCERTAIN' | 'SUCCEEDED' | 'FAILED'
+  declare state: ReceiptState
 
   @column()
-  declare result: Readonly<{ outcome: 'SUCCEEDED' | 'FAILED'; receipt: string }> | null
+  declare result: ToolExecutionOutcomeDto | null
 
   @column.dateTime({ autoCreate: true, columnName: 'created_at' })
   declare createdAt: DateTime

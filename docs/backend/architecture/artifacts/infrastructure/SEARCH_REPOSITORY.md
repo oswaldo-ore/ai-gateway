@@ -80,7 +80,7 @@ protected sortById(query: ProjectQuery, direction: SortDirection): void {
 Concrete repository owns query construction, registered handlers and explicit row mapping. Shared base owns execution, not resource-specific business logic. Scope is mandatory for tenant-owned resources; global resources still require authorization at the use-case boundary.
 
 ## Output and public methods
-Repository methods return neutral typed results, never Lucid builders, models or paginator instances. Proposed shared `search_result.dto.ts`:
+Repository methods return executed Lucid models, arrays, collections or paginators, or explicit neutral typed results; unexecuted builders never escape. A shared `search_result.dto.ts` is one valid neutral-result choice, not a requirement:
 
 ```ts
 export type SearchResultDto<T> = Readonly<{
@@ -99,4 +99,4 @@ Metadata is null for unpaginated results. Concrete public search method takes th
 ## Compatibility gate
 Before feature adoption, verify Build.searchDto inference and common defaults using locked VineJS/TypeScript, typed heterogeneous handler dispatch without unsafe casts, Lucid query and paginator APIs, grouped filter scope, stable sorting and bounded overflow against isolated PostgreSQL. Verify HTTP query serialization and error handling. Run typecheck and focused Unit/Feature tests. This is approved target design, not implemented or tested code. Do not introduce empty directories, speculative chunking or generic CRUD abstractions.
 
-For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; no direct Lucid/model access in Actions. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain appropriate for real substitution boundaries.
+For the MVP, inject concrete search repositories directly into Actions using native Adonis DI; do not add persistence interfaces solely for abstraction. Follow [dependency rules](../../DEPENDENCY_RULES.md): no runtime model imports, queries or persistence operations in Application; type-only model references and executed model results are allowed. External integration contracts remain ORM-neutral.
