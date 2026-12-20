@@ -2,13 +2,14 @@
 
 Complete this brief before dispatch. Keep context minimal; name relevant standards instead of copying them.
 
-- **Task:** ID and title.
+- **Task:** exact ID and title copied from the active plan. Never invent a worker/subtask ID.
+- **Plan source:** path and section containing the task and its acceptance checkbox.
 - **Objective:** observable result.
 - **Context:** decisions and only the files/contracts needed.
 - **Allowed write set:** exact files/directories; identify any permitted new files.
 - **Prohibited scope:** files, behavior, resources and actions not authorized.
 - **Dependencies:** prerequisite tasks and contracts to preserve.
-- **Acceptance:** verifiable conditions for completion.
+- **Acceptance:** verifiable conditions from the plan.
 - **Verification:** exact required tests/checks and authorized environment.
 - **Reservation:** worker/session, write set, mutable resources and release condition.
 - **Escalation:** stop on a blocker or required scope expansion; report evidence, attempts and options, then wait.

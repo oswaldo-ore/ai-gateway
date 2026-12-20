@@ -12,7 +12,7 @@ description: Execute authorized plan tasks through bounded delegation, individua
 - On interruption, use resume-plan; do not repeat its recovery reads.
 
 ## 1. Prepare tasks
-1. Select unchecked tasks whose dependencies are satisfied.
+1. Select unchecked tasks whose dependencies are satisfied. Use the task ID and title exactly as defined in the active plan; never create execution-only IDs or split a planned task silently. If decomposition is necessary, update and approve the plan first.
 2. Identify objective, acceptance criteria, dependencies, affected flow, required checks and exclusions.
 3. Check branch and working-tree changes once at entry or when state changes.
 4. Delegate implementation first when a suitable worker is available. Otherwise implement directly and follow the same acceptance criteria.
