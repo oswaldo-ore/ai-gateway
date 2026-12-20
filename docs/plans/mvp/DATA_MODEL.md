@@ -35,3 +35,6 @@ Gateway is authoritative for project configuration, credentials, trusted identit
 
 ## F05 selective approval refinement
 No schema or migration changes authorized. The existing `tool_executions` receipt is required for both eligible direct reads and confirmed calls; it is not a pending approval store. Optional MCP annotations are transient discovery data. Native Mastra owns pending proposals; the D06 authenticated reference binds the ten-minute expiry without a new table. Preserve existing isolation, unique reservation and uncertain-outcome reconciliation.
+
+## F05-04 continuation and outbound refinement
+No schema or migration changes authorized. Reuse existing `messages` and pg-boss mechanisms. For F05 outbound sends, Evolution-confirmed acceptance maps to existing `SENT`; provider error or unconfirmed acceptance maps to existing `FAILED`, without automatic resend or a new delivery state. A pg-boss job not yet processed may be recovered by pg-boss; this does not retry an external send. A lost provider response may leave actual recipient delivery unknown. Preserve F02 REST/provider state handling and F05-03's no-replay rule for uncertain MCP effects.
