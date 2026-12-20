@@ -57,6 +57,52 @@ router
   .use(middleware.projectAuth())
 
 router
+  .post('/api/v1/webhooks/evolution', [
+    () => import('#controllers/evolution_webhooks.controller'),
+    'store',
+  ])
+  .as('integration.evolution_webhooks.store')
+
+router
+  .group(() => {
+    const WhatsappAccounts = () => import('#controllers/whatsapp_accounts.controller')
+    router.post('/', [WhatsappAccounts, 'store']).as('store')
+    router
+      .get('/:accountId', [WhatsappAccounts, 'show'])
+      .as('show')
+      .where('accountId', router.matchers.uuid())
+    router
+      .get('/:accountId/qr', [WhatsappAccounts, 'qr'])
+      .as('qr')
+      .where('accountId', router.matchers.uuid())
+    router
+      .get('/:accountId/status', [WhatsappAccounts, 'status'])
+      .as('status')
+      .where('accountId', router.matchers.uuid())
+    router
+      .post('/:accountId/disconnect', [WhatsappAccounts, 'disconnect'])
+      .as('disconnect')
+      .where('accountId', router.matchers.uuid())
+    router
+      .post('/:accountId/reconnect', [WhatsappAccounts, 'reconnect'])
+      .as('reconnect')
+      .where('accountId', router.matchers.uuid())
+    const WhatsappMessages = () => import('#controllers/whatsapp_messages.controller')
+    router
+      .post('/:accountId/messages', [WhatsappMessages, 'store'])
+      .as('messages.store')
+      .where('accountId', router.matchers.uuid())
+    router
+      .get('/:accountId/messages/:messageId', [WhatsappMessages, 'show'])
+      .as('messages.show')
+      .where('accountId', router.matchers.uuid())
+      .where('messageId', router.matchers.uuid())
+  })
+  .prefix('/api/v1/whatsapp/accounts')
+  .as('integration.whatsapp.accounts')
+  .use(middleware.projectAuth())
+
+router
   .group(() => {
     const AdminSessions = () => import('#controllers/admin_sessions.controller')
     const AdminProjects = () => import('#controllers/admin_projects.controller')

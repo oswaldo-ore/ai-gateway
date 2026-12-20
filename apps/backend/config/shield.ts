@@ -37,7 +37,15 @@ const shieldConfig = defineConfig({
      * Route patterns to exclude from CSRF checks.
      * Useful for external webhooks or API endpoints.
      */
-    exceptRoutes: ['/api/v1/auth/login', '/api/v1/account/logout'],
+    exceptRoutes: [
+      '/api/v1/auth/login',
+      '/api/v1/account/logout',
+      '/api/v1/whatsapp/accounts',
+      '/api/v1/whatsapp/accounts/:accountId/messages',
+      '/api/v1/whatsapp/accounts/:accountId/disconnect',
+      '/api/v1/whatsapp/accounts/:accountId/reconnect',
+      '/api/v1/webhooks/evolution',
+    ],
 
     /**
      * Expose an encrypted XSRF-TOKEN cookie for frontend HTTP clients.
