@@ -1,4 +1,5 @@
-import { Form, Head, Link, usePage } from '@inertiajs/react'
+import { Form, Link } from '@adonisjs/inertia/react'
+import { Head, usePage } from '@inertiajs/react'
 import type { ProjectSummaryDto } from '../../../../src/modules/projects/application/dtos/project_summary.dto.js'
 import type { SearchResultDto } from '../../../../src/shared/application/dtos/search_result.dto.js'
 import { ProjectTable } from '../../../components/projects/project-table.js'

@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react'
+import { Link } from '@adonisjs/inertia/react'
 import type { ProjectSummaryDto } from '../../../src/modules/projects/application/dtos/project_summary.dto.js'
 
 export function ProjectTable({
