@@ -61,7 +61,7 @@ test('loads trusted project configuration and forwards fresh discovery to the ag
   }
 
   assert.deepEqual(
-    await action.execute(await GenerateAgentReplyDto.from({ text: ' hello ' }), scope),
+    await action.execute(await GenerateAgentReplyDto.from({ text: ' hello ', scope })),
     { status: 'text', text: 'answer' }
   )
   assert.deepEqual(received, {
@@ -115,12 +115,17 @@ test('fails closed when discovery is unavailable without calling the agent', asy
   )
 
   assert.deepEqual(
-    await action.execute(await GenerateAgentReplyDto.from({ text: 'hello' }), {
-      projectId: id,
-      channelIdentityId: randomUUID(),
-      conversationId: randomUUID(),
-      threadKey: randomUUID(),
-    }),
+    await action.execute(
+      await GenerateAgentReplyDto.from({
+        text: 'hello',
+        scope: {
+          projectId: id,
+          channelIdentityId: randomUUID(),
+          conversationId: randomUUID(),
+          threadKey: randomUUID(),
+        },
+      })
+    ),
     { status: 'discoveryUnavailable' }
   )
   assert.isFalse(called)
@@ -160,14 +165,35 @@ test('rejects unverified tenancy before MCP discovery or model generation', asyn
   )
 
   assert.deepEqual(
-    await action.execute(await GenerateAgentReplyDto.from({ text: 'hello' }), {
-      projectId: id,
-      channelIdentityId: randomUUID(),
-      conversationId: randomUUID(),
-      threadKey: randomUUID(),
-    }),
+    await action.execute(
+      await GenerateAgentReplyDto.from({
+        text: 'hello',
+        scope: {
+          projectId: id,
+          channelIdentityId: randomUUID(),
+          conversationId: randomUUID(),
+          threadKey: randomUUID(),
+        },
+      })
+    ),
     { status: 'scopeUnavailable' }
   )
   assert.isFalse(discoveryCalled)
   assert.isFalse(modelCalled)
+})
+
+test('requires a structurally valid scope and nonblank message before execution', async ({
+  assert,
+}) => {
+  const scope = {
+    projectId: randomUUID(),
+    channelIdentityId: randomUUID(),
+    conversationId: randomUUID(),
+    threadKey: 'persisted-thread',
+  }
+  await assert.rejects(() => GenerateAgentReplyDto.from({ text: 'hello' }))
+  await assert.rejects(() =>
+    GenerateAgentReplyDto.from({ text: 'hello', scope: { ...scope, conversationId: 'invalid' } })
+  )
+  await assert.rejects(() => GenerateAgentReplyDto.from({ text: '   ', scope }))
 })

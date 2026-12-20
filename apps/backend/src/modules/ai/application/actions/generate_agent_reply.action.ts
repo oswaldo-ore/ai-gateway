@@ -6,7 +6,6 @@ import {
   GetProjectDto,
 } from '../../../projects/api.js'
 import { AgentReplyContract } from '../contracts/agent_reply.contract.js'
-import type { AgentConversationScopeDto } from '../dtos/agent_conversation_scope.dto.js'
 import type { AgentReplyDto } from '../dtos/agent_reply.dto.js'
 import type { GenerateAgentReplyDto } from '../dtos/generate_agent_reply.dto.js'
 import { AgentConversationScopeRepository } from '../../infrastructure/repositories/agent_conversation_scope.repository.js'
@@ -21,10 +20,7 @@ export class GenerateAgentReplyAction {
     private readonly scopes: AgentConversationScopeRepository
   ) {}
 
-  async execute(
-    input: GenerateAgentReplyDto,
-    scope: AgentConversationScopeDto
-  ): Promise<AgentReplyDto> {
+  async execute({ scope, text }: GenerateAgentReplyDto): Promise<AgentReplyDto> {
     if (!(await this.scopes.verify(scope))) return { status: AgentReplyStatus.SCOPE_UNAVAILABLE }
     const projectInput = await GetProjectDto.from({ id: scope.projectId })
     const discovery = await this.discovery.execute(projectInput)
@@ -46,6 +42,6 @@ export class GenerateAgentReplyAction {
       return { status: AgentReplyStatus.DISCOVERY_UNAVAILABLE }
     }
 
-    return this.agent.reply({ scope, config: project.config, text: input.text, catalog })
+    return this.agent.reply({ scope, config: project.config, text, catalog })
   }
 }

@@ -12,7 +12,7 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 - Gemini is the sole provider: use the native Mastra integration and `GOOGLE_API_KEY`. Gateway owns the global model (`google/gemini-2.5-flash`, D11); no fallback or per-project model selection.
 - One logical agent per Project. F04-02 replaced `model` with the internal `provider` field, automatically assigned and constrained to `GEMINI`. ProjectConfig supplies `agent_name` and `system_prompt`; neither `model` nor `provider` is exposed in the dashboard or consumer API. No Agent/Prompt/Version tables.
 - Mastra owns conversation history and persistent conversational memory. PostgreSQL is the persistence platform.
-- Memory scope: stable `resourceId` derived from authenticated `projectId + channelIdentityId`; `threadId` derives from the persisted conversation `thread_key`. Never use a phone number or caller-supplied identifier as the security boundary.
+- Memory scope: `thread_key` is the conversation's persisted logical key, unique within its project. Mastra uses the physical identifiers `resourceId = JSON.stringify([projectId, channelIdentityId])` and `threadId = JSON.stringify([projectId, channelIdentityId, threadKey])` to avoid collisions in its global thread key. All values come from verified context and the persisted conversation; `conversationId` is not part of either key.
 - F04 memory is conversational and scoped to the current conversation thread. It retains and retrieves prior messages from that conversation; it does not search semantically across separate conversations.
 - Embeddings, vector storage, semantic recall/RAG and external document ingestion are deferred to a later phase. No vector database or embedding provider is introduced in F04.
 - Every MCP tool is gated by Mastra's native approval/suspension mechanism. F04 may produce a pending proposal but must not dispatch MCP `tools/call`; F05 owns confirmed execution.
@@ -24,7 +24,7 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 ### F04-01 - Mastra runtime, Gemini and persistent conversational memory
 - [x] Accepted by orchestrator: native Gemini transport and PostgreSQL memory verified with the locked versions; see HISTORY.
 
-**Executability: READY FOR IMPLEMENTATION.** F00-06 verified Agent, basic Memory, PostgresStore and Gemini generation with fake transport. F04-01 integrates those verified capabilities into the backend and verifies persistence/isolation using the locked versions. Semantic embeddings, PgVector and RAG are outside F04.
+**Accepted.** F04-01 integrated the capabilities verified in F00-06 and verified persistence and isolation using the locked versions and fake transport. Semantic embeddings, PgVector and RAG are outside F04.
 
 **Depends on:** F00 accepted. Does not depend on F03-02; runtime and memory can be configured independently. F03 is accepted and is required by F04-02 for dynamic MCP discovery. **Worker:** medium; reserve exact files before dispatch.
 
@@ -42,7 +42,7 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 1. Move Mastra runtime dependencies to the workspace that imports them (`apps/backend/package.json`) if the current workspace layout requires it; update the root lockfile once. Do not duplicate dependencies.
 2. Configure one Mastra runtime with native Gemini generation using the Gateway-owned global model setting and `GOOGLE_API_KEY`. F04-01 does not read or depend on ProjectConfig.provider; F04-02 adds the persisted provider enum and validates that only `GEMINI` is accepted. Do not add a custom Google provider/adapter if the native model router covers the tested path.
 3. Configure native `PostgresStore` for conversation/run storage and native `Memory`.
-4. Configure trusted IDs: `resourceId` is derived from authenticated `projectId + channelIdentityId` using an unambiguous stable encoding; `threadId` is the persisted conversation `thread_key`. Enforce both IDs from trusted database/auth context.
+4. Use the logical and physical memory keys defined above. The existing encoding is retained so stored histories and suspended runs remain addressable; see [D18](../DECISIONS.md).
 5. Keep secrets, access tokens, OAuth data, project credentials and authorization decisions out of prompts and memory. Do not persist raw credentials or untrusted operational secrets.
 6. Verify restart persistence and cross-project/cross-identity/conversation isolation with synthetic data. No live Gemini request without owner authorization; use fake/intercepted transport for automated tests.
 
@@ -61,7 +61,7 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 ### F04-02 — Agente lógico por Project
 - [x] Accepted by orchestrator: current per-project configuration, original MCP schema, native suspension and restart verified for ordered turns; see HISTORY.
 
-**Executability: AUTHORIZED.** F04-01 and F03-02 are accepted. F03's internal discovery Action is the source of current MCP schemas. Keep trusted conversation scope separate from the validated message input.
+**Accepted for ordered internal turns.** F03's internal discovery Action is the source of current MCP schemas. F05 owns channel ingress and ordering.
 
 **Depends on:** F04-01 and accepted F03-02. **Worker:** medium; exact file reservations required.
 
