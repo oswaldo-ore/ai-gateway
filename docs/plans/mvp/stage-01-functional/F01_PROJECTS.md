@@ -51,7 +51,7 @@ Execution authorized for F01-01–05 on `feature/mvp-stage-01`: direct implement
 
 ### F01-03 — Persistencia proyectos y configuración
 - [x] Accepted by orchestrator
-**Executability: READY after F01-02 acceptance.** Owner-approved project configuration contract: exactly one logical agent configuration per project with required `agent_name` (varchar(100)), `system_prompt` (bounded text) and `model` (varchar(128)); `revision` starts at 1. All three configuration values are supplied explicitly when creating a project; do not invent defaults. No separate agent, prompt or prompt-version tables. `login_url` is not part of project configuration: OAuth authorization discovery and redirect details belong to F07 and the MCP authorization server. Define concrete repository signatures and one shared Lucid transaction for project + initial config creation; no partial project may remain if config creation fails.
+**Executability: READY after F01-02 acceptance.** Initial F01 implementation created one logical agent configuration per project with `agent_name`, `system_prompt` and `model`. The owner subsequently approved the F04 configuration contract: `agent_name` and `system_prompt` remain project-configurable; `provider` is an internal enum automatically defaulted to `GEMINI`; model selection is Gateway-global and is not a ProjectConfig field. F04-02 owns the migration/backfill and removal of model from project forms/DTOs. No separate agent, prompt or prompt-version tables. `login_url` is not part of project configuration: OAuth authorization discovery and redirect details belong to F07 and the MCP authorization server. Define concrete repository signatures and one shared Lucid transaction for project + initial config creation; no partial project may remain if config creation fails.
 **Depends on:** F01-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/database/migrations/ — Ace-generated only: projects/project_configs (see DATA_MODEL)`
 - `apps/backend/src/modules/projects/infrastructure/models/project.model.ts`
@@ -63,7 +63,7 @@ Execution authorized for F01-01–05 on `feature/mvp-stage-01`: direct implement
 **Ordered implementation steps (substeps, not independent task acceptance):**
 - [x] Run project migrations and persistence Feature tests against container PostgreSQL; recreate backend and verify project/config rows.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** Create Ace-generated migrations from DATA_MODEL; implement native models and concrete repositories; atomically create project plus its required initial config (`agent_name`, `system_prompt`, `model`); start `revision=1`; config updates increment revision atomically.
+**Technical contract:** F01 baseline created ProjectConfig with `agent_name`, `system_prompt` and `model`. F04-02 supersedes that initial model contract: ProjectConfig will persist `agent_name`, `system_prompt` and hidden `provider=GEMINI`; Gateway owns model resolution. F04-02 handles the migration and form/DTO cleanup without changing Project CRUD ownership.
 **Ordered contract integration:**
 - [x] Implement or verify: Create migrations from DATA_MODEL.
 - [x] Apply and verify: implement native models and concrete repositories.
@@ -98,7 +98,7 @@ Execution authorized for F01-01–05 on `feature/mvp-stage-01`: direct implement
 **Incremental Backend–Frontend vertical slices (do not build all backend then all frontend):**
 - [x] Dashboard shell: authenticated layout, sidebar and minimal dashboard state; no fictitious metrics or demo content.
 - [x] Projects list: search DTO, repository, Action, web controller and React table; verified stable ordering, bounded pagination and project isolation.
-- [x] Project creation: modal with project name and all required ProjectConfig fields (`agent_name`, `system_prompt`, `model`); verified atomic project and initial configuration creation.
+- [x] Project creation: modal with project name and initial ProjectConfig fields (`agent_name`, `system_prompt`, `model`); verified atomic project and initial configuration creation. This historical F01 behavior is superseded by the F04-02 contract: no model field in the form; provider is assigned internally as GEMINI.
 - [x] Project editing: modal updates Project metadata and ProjectConfig together; the two persistence records remain separate.
 - [x] Agent configuration is not a separate navigation module; its fields are part of the Project create/edit modal.
 - Integration token issuance and security remain in F01-05; no standalone Integration Tokens navigation module is required for this MVP.
