@@ -2,6 +2,16 @@
 Stage 1 — controlled functional MVP
 ## Objective and observable result
 Flujo texto público completo. F04-03 closes the D06 prerequisite; F05 implementation has not started and its task-specific gates still apply. Mastra owns native memory, tools, arguments, proposals, suspension, approval, rejection, resumption and result interpretation. Gateway owns trusted identity, isolation, channel communication, confirmation binding and dispatch safety. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md) and [D06](../DECISIONS.md). Read the root/backend AGENTS and applicable architecture Quick Contracts before dispatching any F05 task.
+## Owner-approved refinement — implementation pending
+
+- F02: remove F02-07 WhatsApp dashboard from MVP; preserve REST and Evolution integration.
+- F03 prerequisite: preserve optional MCP annotations. Authorized public tools from the trusted configured project MCP with explicit readOnlyHint=true may execute directly; false, absent or untrusted classification requires confirmation. Protected or unknown protection remains blocked.
+- F04 prerequisite: selective native Mastra approval; preserve memory, isolation and existing receipt. Historical acceptance does not prove the new policy.
+- F05: natural-language confirmation or /confirmar; natural-language cancellation or /cancelar; ten-minute expiry from proposal presentation. Ambiguous replies never approve. Changed intent rejects the pending native proposal before processing the new intent.
+- Direct and confirmed calls share authorization, schema revalidation, atomic receipt and no-replay boundary. Revalidate classification before dispatch; subsequent calls apply the same policy.
+- F05 uses simulated Evolution and MCP; real integrations belong to F06. No new tables, custom annotations, consumer changes or business logic.
+- Before implementation reconcile F02–F06, D05/D06, REQUIREMENTS, FUNCTIONAL_FLOW, DATA_MODEL, HISTORY and affected traceability references. Reserve exact prerequisite paths and verify native APIs. Existing task gates remain blocked until resolved.
+
 ## Tasks
 
 ### F05-01 — Procesar mensaje y propuesta
