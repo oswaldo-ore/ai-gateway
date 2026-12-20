@@ -38,11 +38,10 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 - `apps/backend/start/env.ts`
 - `apps/backend/.env.example` (only if a documented variable is missing; never add secrets)
 - `apps/backend/src/modules/ai/infrastructure/adapters/mastra_agent.adapter.ts`
-- ProjectConfig create/update persistence paths only if a focused change is required to default/persist `provider=GEMINI`; reserve exact paths before implementation.
 
 **Ordered implementation:**
 1. Move Mastra runtime dependencies to the workspace that imports them (`apps/backend/package.json`) if the current workspace layout requires it; update the root lockfile once. Do not duplicate dependencies.
-2. Configure one Mastra runtime/provider using the ProjectConfig provider enum (only `GEMINI` is enabled in the MVP) and the Gateway-owned global model setting. Use native Gemini generation with `GOOGLE_API_KEY`; do not add a custom Google provider/adapter if the native model router covers the tested path.
+2. Configure one Mastra runtime with native Gemini generation using the Gateway-owned global model setting and `GOOGLE_API_KEY`. F04-01 does not read or depend on ProjectConfig.provider; F04-02 adds the persisted provider enum and validates that only `GEMINI` is accepted. Do not add a custom Google provider/adapter if the native model router covers the tested path.
 3. Configure native `PostgresStore` for conversation/run storage and native `Memory`.
 4. Configure trusted IDs: `resourceId` is derived from authenticated `projectId + channelIdentityId` using an unambiguous stable encoding; `threadId` is the persisted conversation `thread_key`. Enforce both IDs from trusted database/auth context.
 5. Keep secrets, access tokens, OAuth data, project credentials and authorization decisions out of prompts and memory. Do not persist raw credentials or untrusted operational secrets.
