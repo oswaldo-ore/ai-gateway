@@ -7,5 +7,12 @@ export type DiscoveredMcpToolDto = Readonly<{
   name: string
   description?: string
   inputSchema: McpJsonObject
+  annotations?: Readonly<{
+    title?: string
+    readOnlyHint?: boolean
+    destructiveHint?: boolean
+    idempotentHint?: boolean
+    openWorldHint?: boolean
+  }>
   protection: 'protected' | 'public'
 }>

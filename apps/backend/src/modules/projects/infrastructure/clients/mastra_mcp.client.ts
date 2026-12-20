@@ -2,7 +2,7 @@ import { lookup } from 'node:dns/promises'
 import { BlockList, isIP } from 'node:net'
 import { addAbortListener } from 'node:events'
 import { randomUUID } from 'node:crypto'
-import { MCPClient } from '@mastra/mcp'
+import { MCPClient, type ToolAnnotations } from '@mastra/mcp'
 import { noopLogger } from '@mastra/core/logger'
 import { McpDiscoveryContract } from '../../application/contracts/mcp_discovery.contract.js'
 import type { McpTransportDiscoveryResult } from '../../application/contracts/mcp_discovery.contract.js'
@@ -223,13 +223,14 @@ export class MastraMcpClient extends McpDiscoveryContract {
       if (detail || !definitions) return failure(detail?.httpStatus)
 
       const tools: DiscoveredMcpToolDto[] = []
-      for (const { name, description, inputSchema } of Object.values(definitions)) {
+      for (const { name, description, inputSchema, annotations } of Object.values(definitions)) {
         if (!isJsonObject(inputSchema)) return { status: 'discoveryFailed' }
         tools.push({
           name,
           inputSchema,
           protection: 'protected',
           ...(description === undefined ? {} : { description }),
+          ...(annotations === undefined ? {} : { annotations: mapAnnotations(annotations) }),
         })
       }
       return { status: 'ok', tools }
@@ -238,5 +239,23 @@ export class MastraMcpClient extends McpDiscoveryContract {
     } finally {
       await client.disconnect().catch(() => undefined)
     }
+  }
+}
+
+function mapAnnotations(
+  annotations: ToolAnnotations
+): NonNullable<DiscoveredMcpToolDto['annotations']> {
+  return {
+    ...(annotations.title === undefined ? {} : { title: annotations.title }),
+    ...(annotations.readOnlyHint === undefined ? {} : { readOnlyHint: annotations.readOnlyHint }),
+    ...(annotations.destructiveHint === undefined
+      ? {}
+      : { destructiveHint: annotations.destructiveHint }),
+    ...(annotations.idempotentHint === undefined
+      ? {}
+      : { idempotentHint: annotations.idempotentHint }),
+    ...(annotations.openWorldHint === undefined
+      ? {}
+      : { openWorldHint: annotations.openWorldHint }),
   }
 }

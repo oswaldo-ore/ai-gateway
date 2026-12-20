@@ -20,6 +20,16 @@ test.group('Project MCP discovery', (group) => {
   }) => {
     const serverA = await startMcpDiscoveryServer({
       names: ['fixture_tool_a', 'fixture_tool_b', 'fixture_tool_c'],
+      annotations: {
+        fixture_tool_a: {
+          title: 'Read-only fixture',
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
+        fixture_tool_b: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+      },
     })
     const serverB = await startMcpDiscoveryServer({ names: ['project_b_tool'] })
     app.container.swap(McpDiscoveryContract, () => new MastraMcpClient(true))
@@ -57,6 +67,19 @@ test.group('Project MCP discovery', (group) => {
         first.tools.map(({ protection }) => protection),
         ['protected', 'protected', 'protected']
       )
+      assert.deepEqual(first.tools[0].annotations, {
+        title: 'Read-only fixture',
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      })
+      assert.deepEqual(first.tools[1].annotations, {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: false,
+      })
+      assert.isUndefined(first.tools[2].annotations)
       assert.isFalse(JSON.stringify(first).includes(serverA.endpoint))
       assert.deepEqual(
         serverA.requests
