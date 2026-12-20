@@ -2,13 +2,18 @@ import { randomUUID } from 'node:crypto'
 import db from '@adonisjs/lucid/services/db'
 import { test } from '@japa/runner'
 import { ValidationError } from '@vinejs/vine'
+import { CreateProjectAction } from '../../../src/modules/projects/application/actions/create_project.action.js'
+import { ProvisionProjectAction } from '../../../src/modules/projects/application/actions/provision_project.action.js'
 import { CreateProjectDto } from '../../../src/modules/projects/application/dtos/create_project.dto.js'
 import { GetProjectDto } from '../../../src/modules/projects/application/dtos/get_project.dto.js'
 import type { ProjectDto } from '../../../src/modules/projects/application/dtos/project.dto.js'
 import { UpdateProjectDto } from '../../../src/modules/projects/application/dtos/update_project.dto.js'
 import { UpdateProjectConfigDto } from '../../../src/modules/projects/application/dtos/update_project_config.dto.js'
 import { ProjectConfigRepository } from '../../../src/modules/projects/infrastructure/repositories/project_config.repository.js'
-import { ProjectRepository } from '../../../src/modules/projects/infrastructure/repositories/project.repository.js'
+import {
+  ProjectRepository,
+  type ProjectCreation,
+} from '../../../src/modules/projects/infrastructure/repositories/project.repository.js'
 
 const prefix = `fixture-${randomUUID()}`
 const initialConfig = {
@@ -17,11 +22,16 @@ const initialConfig = {
   model: ' fixture-model ',
 }
 const projects = new ProjectRepository()
+const create = new CreateProjectAction(projects)
 const configs = new ProjectConfigRepository()
 
-async function createProject(suffix: string): Promise<ProjectDto> {
-  return projects.create(
-    await CreateProjectDto.from({ name: ` ${prefix}-${suffix} `, ...initialConfig })
+async function createProject(suffix: string, mcpEndpoint?: string | null): Promise<ProjectDto> {
+  return create.execute(
+    await CreateProjectDto.from({
+      name: ` ${prefix}-${suffix} `,
+      ...initialConfig,
+      mcpEndpoint,
+    })
   )
 }
 
@@ -48,6 +58,7 @@ test.group('Project persistence', (group) => {
       id,
       name: `${prefix}-create`,
       isActive: true,
+      mcpEndpoint: null,
       config: {
         agentName: 'Fixture agent',
         systemPrompt: initialConfig.systemPrompt,
@@ -85,8 +96,93 @@ test.group('Project persistence', (group) => {
       name,
       systemPrompt: 'Fixture containing \u0000',
     })
-    await assert.rejects(() => projects.create(dto), /invalid byte sequence/)
+    await assert.rejects(() => create.execute(dto), /invalid byte sequence/)
     assert.isNull(await db.from('projects').where('name', name).first())
+  })
+
+  test('rolls back the project and config when PostgreSQL rejects the credential write', async ({
+    assert,
+  }) => {
+    let createdId: string | undefined
+    const repository = new (class extends ProjectRepository {
+      override withCreationTransaction<T>(
+        createProject: (writes: ProjectCreation) => Promise<T>
+      ): Promise<T> {
+        return super.withCreationTransaction((writes) =>
+          createProject({
+            ...writes,
+            async insertInitialCredential(projectId) {
+              createdId = projectId
+              await writes.insertInitialCredential(projectId)
+              // Fail the last step with the real one-active-credential constraint.
+              return writes.insertInitialCredential(projectId)
+            },
+          })
+        )
+      }
+    })()
+    const provision = new ProvisionProjectAction(repository, new CreateProjectAction(repository))
+    const dto = await CreateProjectDto.from({
+      ...initialConfig,
+      name: `${prefix}-credential-rollback`,
+    })
+
+    await assert.rejects(() => provision.execute(dto), /project_tokens_one_unrevoked_per_project/)
+    if (!createdId) throw new Error('Expected provisioning to reach the credential write')
+    assert.isNull(await db.from('projects').where('id', createdId).first())
+    assert.isNull(await db.from('project_configs').where('project_id', createdId).first())
+    assert.isNull(await db.from('project_tokens').where('project_id', createdId).first())
+  })
+
+  test('persists and clears the endpoint while combined edits atomically replace configuration', async ({
+    assert,
+  }) => {
+    const initial = await createProject('endpoint', 'https://example.test/mcp?tenant=fixture')
+    assert.equal(initial.mcpEndpoint, 'https://example.test/mcp?tenant=fixture')
+
+    const cleared = await projects.update(
+      await UpdateProjectDto.from({ id: initial.id, mcpEndpoint: null })
+    )
+    assert.equal(cleared?.mcpEndpoint, null)
+    assert.deepEqual(cleared?.config, initial.config)
+
+    const endpointOnly = await projects.update(
+      await UpdateProjectDto.from({
+        id: initial.id,
+        mcpEndpoint: 'https://example.test/next?tenant=fixture',
+        configuration: {
+          agentName: initial.config.agentName,
+          systemPrompt: initial.config.systemPrompt,
+          model: initial.config.model,
+        },
+      })
+    )
+    assert.equal(endpointOnly?.mcpEndpoint, 'https://example.test/next?tenant=fixture')
+    assert.deepEqual(endpointOnly?.config, initial.config)
+
+    const edited = await projects.update(
+      await UpdateProjectDto.from({
+        id: initial.id,
+        name: initial.name,
+        mcpEndpoint: null,
+        configuration: {
+          agentName: 'Updated agent',
+          systemPrompt: 'Updated instruction',
+          model: 'updated-model',
+        },
+      })
+    )
+    assert.deepEqual(edited, {
+      ...initial,
+      mcpEndpoint: null,
+      config: {
+        agentName: 'Updated agent',
+        systemPrompt: 'Updated instruction',
+        model: 'updated-model',
+        revision: 2,
+      },
+    })
+    assert.equal((await projects.get(initial.id))?.mcpEndpoint, null)
   })
 
   test('enforces one configuration per project and the database prompt limit', async ({

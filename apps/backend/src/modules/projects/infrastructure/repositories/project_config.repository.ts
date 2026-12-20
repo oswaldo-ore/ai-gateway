@@ -1,7 +1,10 @@
 import db from '@adonisjs/lucid/services/db'
 import type { ProjectConfigDto } from '../../application/dtos/project_config.dto.js'
 import type { UpdateProjectConfigDto } from '../../application/dtos/update_project_config.dto.js'
+import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import ProjectConfig from '../models/project_config.model.js'
+
+type ProjectConfigValues = Pick<ProjectConfigDto, 'agentName' | 'systemPrompt' | 'model'>
 
 type UpdatedConfigRow = {
   agent_name: string
@@ -11,6 +14,37 @@ type UpdatedConfigRow = {
 }
 
 export class ProjectConfigRepository {
+  async replaceIfChanged(
+    projectId: string,
+    values: ProjectConfigValues,
+    trx: TransactionClientContract
+  ): Promise<ProjectConfigDto | null> {
+    const config = await ProjectConfig.query({ client: trx })
+      .where('projectId', projectId)
+      .forUpdate()
+      .first()
+    if (!config) return null
+
+    if (
+      config.agentName !== values.agentName ||
+      config.systemPrompt !== values.systemPrompt ||
+      config.model !== values.model
+    ) {
+      config.agentName = values.agentName
+      config.systemPrompt = values.systemPrompt
+      config.model = values.model
+      config.revision += 1
+      await config.save()
+    }
+
+    return {
+      agentName: config.agentName,
+      systemPrompt: config.systemPrompt,
+      model: config.model,
+      revision: config.revision,
+    }
+  }
+
   async replace(dto: UpdateProjectConfigDto): Promise<ProjectConfigDto | null> {
     const [row] = await db
       .query<UpdatedConfigRow>()

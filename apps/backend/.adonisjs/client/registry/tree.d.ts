@@ -61,16 +61,10 @@ export interface ApiDefinition {
       store: typeof routes['admin.projects.store']
       show: typeof routes['admin.projects.show']
       update: typeof routes['admin.projects.update']
-      config: {
-        update: typeof routes['admin.projects.config.update']
+      credential: {
+        store: typeof routes['admin.projects.credential.store']
+        destroy: typeof routes['admin.projects.credential.destroy']
       }
-    }
-    agentConfiguration: typeof routes['admin.agent_configuration']
-    tokens: {
-      index: typeof routes['admin.tokens.index']
-      show: typeof routes['admin.tokens.show']
-      store: typeof routes['admin.tokens.store']
-      destroy: typeof routes['admin.tokens.destroy']
     }
   }
 }

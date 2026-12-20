@@ -385,61 +385,9 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_projects.controller').default['update']>>>
     }
   }
-  'admin.projects.config.update': {
-    methods: ["PUT"]
-    pattern: '/admin/projects/:id/config'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_projects.controller').default['updateConfig']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_projects.controller').default['updateConfig']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_projects.controller').default['updateConfig']>>>
-    }
-  }
-  'admin.agent_configuration': {
-    methods: ["GET","HEAD"]
-    pattern: '/admin/agent-configuration'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_projects.controller').default['configuration']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_projects.controller').default['configuration']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_projects.controller').default['configuration']>>>
-    }
-  }
-  'admin.tokens.index': {
-    methods: ["GET","HEAD"]
-    pattern: '/admin/integration-tokens'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_projects.controller').default['tokens']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_projects.controller').default['tokens']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_projects.controller').default['tokens']>>>
-    }
-  }
-  'admin.tokens.show': {
-    methods: ["GET","HEAD"]
-    pattern: '/admin/integration-tokens/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_project_tokens.controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_project_tokens.controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_project_tokens.controller').default['show']>>>
-    }
-  }
-  'admin.tokens.store': {
+  'admin.projects.credential.store': {
     methods: ["POST"]
-    pattern: '/admin/integration-tokens/:id'
+    pattern: '/admin/projects/:id/credential'
     types: {
       body: {}
       paramsTuple: [ParamValue]
@@ -450,9 +398,9 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_project_tokens.controller').default['store']>>>
     }
   }
-  'admin.tokens.destroy': {
+  'admin.projects.credential.destroy': {
     methods: ["DELETE"]
-    pattern: '/admin/integration-tokens/:id'
+    pattern: '/admin/projects/:id/credential'
     types: {
       body: {}
       paramsTuple: [ParamValue]
