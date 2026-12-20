@@ -1,0 +1,18 @@
+# HISTORY
+## Purpose / output
+HISTORY.md
+## Use when
+Executable plans with enough progress evidence to justify a separate log.
+## Do not use when
+Exploration only, or concise inline history suffices.
+## Contract
+Own only the information described by the template. Link existing authoritative sources; omit irrelevant optional sections. Never invent evidence or expand approved scope. Orchestrator alone records verified progress. Preserve existing evidence and use one event per accepted task.
+## Template
+```markdown
+# Execution history
+## <Task ID> — <Completed / Blocked / Reopened>
+- Changes or blocker:
+- Material decision:
+- Verification / evidence link:
+- Next action:
+```
