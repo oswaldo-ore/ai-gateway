@@ -15,11 +15,11 @@ Controlled real-world acceptance test. Initial state: previous phase F05 accepte
 **Ordered implementation steps (substeps, not independent task acceptance):**
 - [ ] Verify two projects with distinct instructions/tools, dynamic discovery after tool add/remove, two senders and memory after restart.
 - [ ] Exercise multi-webhook expense fixture: 50 Bs → missing category → eligible read-only lookup without approval → create approval → register approval; repeat equivalent inventory fixture.
-- [ ] Verify no repeated valid data request, no fabricated success and independent policy per call. False, missing or untrusted hints require approval for authorized public tools; protected or unknown authorization blocks even with an explicit true hint. Exercise the common dispatch guard on both paths.
+- [ ] Verify no repeated valid data request, no fabricated success and independent policy per call. The configured F05 endpoint publishes only the project's public tools; verify protected tools are not exposed there. `readOnlyHint === true` skips user confirmation; false or absent requires confirmation. Exercise the common dispatch guard on both paths.
 - [ ] Verify ten-minute expiry, changed intent, explicit natural language and commands, ambiguous replies, modified arguments, injected instructions, no secrets in memory and no replay after uncertain dispatch.
 - [ ] Verify build, compose startup, health, PostgreSQL, migrations, CLI, independent REST, Evolution webhook using the authentication mechanism confirmed in F02-01, authorized internal MCP, fake Gemini, memory persistence after recreation, secret-free image, no fixed IP/local paths and tenant isolation; record evidence per item.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** Fake Evolution/Gemini/MCP: create two projects, QR, text, discover, approve, cancel, protected blocked, duplicate, cross-project denied; run full backend tests.
+**Technical contract:** Fake Evolution/Gemini/MCP: create two projects, QR, text, discover, approve, cancel, no protected tools exposed on the F05 endpoint, duplicate, cross-project denied; run full backend tests.
 **Ordered contract integration:**
 - [ ] Implement or verify: Fake Evolution/Gemini/MCP: create two projects, QR, text, discover, approve, cancel, protected blocked, duplicate, cross-project denied.
 - [ ] Apply and verify: run full backend tests.
