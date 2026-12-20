@@ -1,4 +1,5 @@
-import { Link, usePage } from '@inertiajs/react'
+import { Link } from '@adonisjs/inertia/react'
+import { usePage } from '@inertiajs/react'
 import { LayoutDashboard } from 'lucide-react'
 import { SidebarMenuButton, useSidebar } from '../ui/sidebar.js'
 import { Tooltip } from '../ui/tooltip.js'

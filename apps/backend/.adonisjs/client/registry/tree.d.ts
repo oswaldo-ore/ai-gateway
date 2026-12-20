@@ -19,6 +19,34 @@ export interface ApiDefinition {
     project: {
       show: typeof routes['integration.project.show']
     }
+    evolutionWebhooks: {
+      store: typeof routes['integration.evolution_webhooks.store']
+    }
+    whatsapp: {
+      accounts: {
+        store: typeof routes['integration.whatsapp.accounts.store']
+        show: typeof routes['integration.whatsapp.accounts.show']
+        qr: typeof routes['integration.whatsapp.accounts.qr']
+        status: typeof routes['integration.whatsapp.accounts.status']
+        disconnect: typeof routes['integration.whatsapp.accounts.disconnect']
+        reconnect: typeof routes['integration.whatsapp.accounts.reconnect']
+        messages: {
+          store: typeof routes['integration.whatsapp.accounts.messages.store']
+          show: typeof routes['integration.whatsapp.accounts.messages.show']
+        }
+      }
+      account: {
+        show: typeof routes['integration.whatsapp.account.show']
+        qr: typeof routes['integration.whatsapp.account.qr']
+        status: typeof routes['integration.whatsapp.account.status']
+        disconnect: typeof routes['integration.whatsapp.account.disconnect']
+        reconnect: typeof routes['integration.whatsapp.account.reconnect']
+        messages: {
+          store: typeof routes['integration.whatsapp.account.messages.store']
+          show: typeof routes['integration.whatsapp.account.messages.show']
+        }
+      }
+    }
   }
   admin: {
     login: {

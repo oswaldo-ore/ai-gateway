@@ -1,0 +1,200 @@
+{
+  "info": {
+    "name": "AI Gateway — WhatsApp MVP",
+    "description": "Configura baseUrl y projectToken. Crea la cuenta una sola vez y usa la carpeta Cuenta del proyecto para operar con el token, sin accountId. Consultar cuenta, en esa carpeta, también guarda el ID para las rutas que lo solicitan. El QR es temporal. Conecta la cuenta y consulta su estado antes de enviar un texto. Utiliza un destinatario autorizado.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{projectToken}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3333" },
+    { "key": "projectToken", "value": "" },
+    { "key": "accountId", "value": "" },
+    { "key": "messageId", "value": "" },
+    { "key": "recipientNumber", "value": "" },
+    { "key": "webhookSecret", "value": "" },
+    { "key": "instanceName", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Verificar token del proyecto",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/integration/project" }
+    },
+    {
+      "name": "Cuentas",
+      "item": [
+        {
+          "name": "Crear cuenta",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/whatsapp/accounts" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('accountId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar cuenta",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/whatsapp/accounts/{{accountId}}" }
+        },
+        {
+          "name": "Obtener QR",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/whatsapp/accounts/{{accountId}}/qr" }
+        },
+        {
+          "name": "Consultar estado",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/whatsapp/accounts/{{accountId}}/status" }
+        },
+        {
+          "name": "Desconectar",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/whatsapp/accounts/{{accountId}}/disconnect" }
+        },
+        {
+          "name": "Reconectar",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/whatsapp/accounts/{{accountId}}/reconnect" }
+        }
+      ]
+    },
+    {
+      "name": "Mensajes",
+      "item": [
+        {
+          "name": "Enviar texto",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/whatsapp/accounts/{{accountId}}/messages",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": \"{{recipientNumber}}\",\n  \"text\": \"Hola desde AI Gateway\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('messageId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar mensaje",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/whatsapp/accounts/{{accountId}}/messages/{{messageId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cuenta del proyecto — sin accountId",
+      "item": [
+        {
+          "name": "Consultar cuenta",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/whatsapp/account" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('accountId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener QR",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/whatsapp/account/qr" }
+        },
+        {
+          "name": "Consultar estado",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/whatsapp/account/status" }
+        },
+        {
+          "name": "Desconectar",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/whatsapp/account/disconnect" }
+        },
+        {
+          "name": "Reconectar",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/whatsapp/account/reconnect" }
+        },
+        {
+          "name": "Enviar texto",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/whatsapp/account/messages",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": \"{{recipientNumber}}\",\n  \"text\": \"Hola desde AI Gateway\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('messageId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar mensaje",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/whatsapp/account/messages/{{messageId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhook Evolution — solo pruebas locales",
+      "item": [
+        {
+          "name": "Simular evento de conexión",
+          "request": {
+            "description": "En producción, Evolution invoca este endpoint. Este ejemplo cambia el estado de una cuenta de prueba. Usa su nombre de instancia, no el accountId.",
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/webhooks/evolution",
+            "auth": { "type": "noauth" },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-gateway-webhook-secret", "value": "{{webhookSecret}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": \"connection.update\",\n  \"instance\": \"{{instanceName}}\",\n  \"data\": { \"state\": \"open\", \"wuid\": \"15550100100@s.whatsapp.net\" }\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -58,6 +58,8 @@ export default defineConfig({
     () => import('@adonisjs/vite/vite_provider'),
     () => import('@adonisjs/static/static_provider'),
     () => import('#providers/api_provider'),
+    () => import('#providers/channels.provider'),
+    () => import('#providers/messaging.provider'),
   ],
 
   /*

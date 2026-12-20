@@ -8,6 +8,9 @@ export const controllers = {
   AdminProjectTokens: () => import('#controllers/admin_project_tokens.controller'),
   AdminProjects: () => import('#controllers/admin_projects.controller'),
   AdminSessions: () => import('#controllers/admin_sessions.controller'),
+  EvolutionWebhooks: () => import('#controllers/evolution_webhooks.controller'),
   Profile: () => import('#controllers/profile.controller'),
   ProjectIdentity: () => import('#controllers/project_identity.controller'),
+  WhatsappAccounts: () => import('#controllers/whatsapp_accounts.controller'),
+  WhatsappMessages: () => import('#controllers/whatsapp_messages.controller'),
 }
