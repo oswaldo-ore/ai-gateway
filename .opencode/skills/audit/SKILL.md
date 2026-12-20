@@ -76,6 +76,16 @@ Every finding needs a stable ID, type, severity, exact file:line, evidence, expe
 ## Deliverable
 Use templates/AUDIT.md. Save a standalone audit to docs/audits/<audit-name>/AUDIT.md or a plan audit to docs/plans/<plan-name>/audits/<audit-name>.md. Link it from the active task; reuse an existing report instead of duplicating it. Include the audited entry point and concise flow summary, findings only, verification and limitations. No secrets.
 
+## Token efficiency
+- Read only files needed to establish the requested flow. Search symbols, routes and call sites before opening whole files.
+- Read only applicable sections of normative documents and relevant test assertions.
+- Reuse verified flow maps, test results and prior evidence; repeat checks only when stale, changed, invalidated or insufficient.
+- Do not summarize compliant code, copy source code into reports or create intermediate investigation documents.
+- Delegate only independent investigations when the saved work exceeds coordination cost.
+- Keep findings concise and evidence-based; include enough detail to reproduce and correct each issue.
+- Stop tracing when the affected behavior, direct contracts, side effects and relevant failure paths are established.
+- Never reduce verification of security, data integrity or functional correctness merely to save tokens.
+
 ## Completion
 The audit is complete when the requested flow is reconstructed from reachable code, relevant direct consumers and side effects are checked or explicitly marked unknown, findings have evidence, and verification limits are stated. Do not expand beyond the stopping rule. Only the orchestrator updates task acceptance.
 
