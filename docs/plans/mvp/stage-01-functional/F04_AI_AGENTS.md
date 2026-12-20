@@ -99,21 +99,21 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 - Backend typecheck, build and focused Unit/Feature tests using fake model/MCP fixtures.
 
 ### F04-03 — Cierre de aprobación nativa y D06
-- [ ] Accepted by orchestrator (PENDING)
+- [x] Accepted by orchestrator: D06 closed with the native approval fixture and atomic receipt on the existing PostgreSQL test database; see HISTORY.
 
-**Executability: RESEARCH / SECURITY GATE.** F00-06 proved native suspension and sequential approvals, but `recoverResume({ runId })` replayed an uncertain side effect after a crash. This task must prove the Gateway guard before F05 execution is authorized.
+**Security gate verified.** F00-06 proved native suspension and sequential approvals, but `recoverResume({ runId })` replayed an uncertain side effect after a crash. F04-03 verified the Gateway guard with synthetic effects before any F05 execution.
 
 **Depends on:** F04-01 and F04-02. **Blocks:** F05-01 through F05-04 until D06 is closed. **Worker:** medium; isolated fixture only.
 
 **Allowed scope / artifacts:**
 - `docs/plans/mvp/DECISIONS.md`
 - Isolated PostgreSQL/Mastra fixture and focused tests only if exact paths are reserved.
-- Conditional `tool_executions` migration/model/repository only after evidence proves native state insufficient and owner approves the exact artifacts.
+- Owner-approved `tool_executions` migration, generated schema, `src/modules/mcp/infrastructure/models/tool_execution.model.ts`, and `src/modules/mcp/infrastructure/repositories/tool_execution.repository.ts`. Use the receipt contract in DATA_MODEL; keep the native suspension and exact arguments in Mastra.
 
 **Required evidence:**
 1. No MCP call occurs before explicit approval.
-2. Approval binds trusted project, conversation, channel identity/actor, run ID, toolCallId, tool name, exact canonical arguments, schema fingerprint, ProjectConfig revision, MCP endpoint fingerprint and expiry.
-3. Changed arguments, schema, ProjectConfig revision, endpoint, actor or expired proposal invalidates approval.
+2. Mastra is authoritative for the exact run, call, tool and arguments. Gateway binds the confirmation shown to the trusted project, conversation and actor, exact native call, original schema, effective endpoint and expiry using the minimal deterministic fingerprint specified in D06.
+3. Changed arguments, original schema, effective endpoint, actor, authorization or an expired confirmation prevent reservation. Configuration edits with no effect on the authorized operation do not invalidate it.
 4. Two concurrent confirmations result in at most one execution claim.
 5. Each subsequent tool call requires a new approval.
 6. Restart between proposal and confirmation preserves the exact pending native run/proposal.
@@ -121,7 +121,7 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 8. Reconciliation can record a known outcome without dispatching the side effect again.
 9. No direct execution path bypasses Gateway authorization.
 
-**Implementation rule:** Prefer Mastra's native suspended run/approval state. Add only the smallest Gateway-owned durable receipt/claim if the tests prove native state cannot enforce a required invariant. Do not build a parallel approval engine or duplicate Mastra run/history tables. Owner approval is required before adding the conditional `tool_executions` schema.
+**Implementation rule:** Use native Mastra approval, rejection and resume. The owner-approved `tool_executions` receipt is reserved atomically in PostgreSQL before the simulated side effect and records uncertainty until the known outcome is reconciled. Do not persist pending approvals or duplicate arguments, schemas, snapshots, history or approval decisions. Use only the existing test database and synthetic effects for D06 verification.
 
 **Acceptance:** D06 is explicitly closed in DECISIONS with exact versioned API evidence, test results and the final persistence decision. If an invariant cannot be proved, F04-03 remains blocked and F05 execution must not start.
 

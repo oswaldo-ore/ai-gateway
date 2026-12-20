@@ -32,9 +32,7 @@ test('returns the persisted configuration revision and preserves a missing confi
   )
 })
 
-test('rejects an agent name longer than the persisted configuration allows', async ({
-  assert,
-}) => {
+test('rejects an agent name longer than the persisted configuration allows', async ({ assert }) => {
   await assert.rejects(
     () =>
       UpdateProjectConfigDto.from({

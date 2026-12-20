@@ -162,6 +162,33 @@ export class ProjectSchema extends BaseModel {
   declare updatedAt: DateTime
 }
 
+export class ToolExecutionSchema extends BaseModel {
+  static $columns = ['conversationId', 'createdAt', 'expiresAt', 'id', 'projectId', 'proposalFingerprint', 'result', 'runId', 'state', 'toolCallId', 'updatedAt'] as const
+  $columns = ToolExecutionSchema.$columns
+  @column()
+  declare conversationId: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare expiresAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare projectId: string
+  @column()
+  declare proposalFingerprint: string
+  @column()
+  declare result: any | null
+  @column()
+  declare runId: string
+  @column()
+  declare state: string
+  @column()
+  declare toolCallId: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
 export class UserSchema extends BaseModel {
   static $columns = ['createdAt', 'email', 'fullName', 'id', 'password', 'updatedAt'] as const
   $columns = UserSchema.$columns
