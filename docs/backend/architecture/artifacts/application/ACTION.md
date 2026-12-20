@@ -22,6 +22,12 @@ Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_I
 ## Rules
 One use case; constructor-injected dependencies; native DI allowed; no HTTP or ORM operations. Type-only Lucid model references are allowed; persistence remains in repositories.
 
+### Persistence decisions and atomicity
+
+- An Action interprets facts returned by repositories, applies use-case rules, and selects the reads or writes needed to complete the operation. It may coordinate several concrete repositories.
+- The Action determines which operations must succeed or roll back together. Infrastructure manages the native transaction. When an application decision requires a locked read, the Action can make that decision through narrowly scoped, transaction-bound persistence operations supplied by infrastructure. See [DATABASE](../../DATABASE.md#transaction-rules) for sharing the same transaction.
+- Keep SQL, row locks, ORM calls and transaction lifecycle mechanics out of the Action. When a persisted reservation authorizes an external provider call, make that call after the reservation transaction commits.
+
 ## Forbidden
 Do not violate the layer boundary or bypass trusted identity, validation and authorization.
 

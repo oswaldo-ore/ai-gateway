@@ -30,6 +30,35 @@ test('preserves the exact Unicode code-point canonical fingerprint', async ({ as
   )
 })
 
+test('operation fingerprint excludes expiry but binds the complete operation', async ({
+  assert,
+}) => {
+  const first = await ToolExecutionProposalDto.from({
+    ...base,
+    arguments: { query: 'one' },
+    expiresAt: null,
+  })
+  const sameOperation = await ToolExecutionProposalDto.from({
+    ...base,
+    arguments: { query: 'one' },
+    expiresAt: DateTime.utc().plus({ minutes: 10 }),
+  })
+  const changedOperation = await ToolExecutionProposalDto.from({
+    ...base,
+    arguments: { query: 'two' },
+    expiresAt: null,
+  })
+
+  assert.equal(
+    fingerprints.operationFingerprint(first),
+    fingerprints.operationFingerprint(sameOperation)
+  )
+  assert.notEqual(
+    fingerprints.operationFingerprint(first),
+    fingerprints.operationFingerprint(changedOperation)
+  )
+})
+
 test('preserves shared JSON references and rejects invalid boundary values', async ({ assert }) => {
   const shared = { value: 'same object' }
   const sharedProposal = await ToolExecutionProposalDto.from({

@@ -49,6 +49,7 @@ test('accepts an Evolution connection update and enqueues an inbound message onc
           fromMe: false,
           remoteJid: '15550100101@s.whatsapp.net',
         },
+        contextInfo: { stanzaId: `quoted-${suffix}` },
         message: { conversation: 'synthetic inbound text' },
       },
     }
@@ -80,6 +81,50 @@ test('accepts an Evolution connection update and enqueues an inbound message onc
       .count('* as total')
       .first()
     assert.equal(Number(jobs?.total), 1)
+    const queued = await db
+      .from('pgboss.job')
+      .where('name', 'whatsapp-inbound')
+      .whereRaw(
+        "data->>'messageId' = (select id::text from messages where provider_message_id = ?)",
+        [`provider-${suffix}`]
+      )
+      .select('data')
+      .first()
+    assert.equal(queued?.data.replyToProviderMessageId, `quoted-${suffix}`)
+    const invalidQuote = await client
+      .post('/api/v1/webhooks/evolution')
+      .header('x-gateway-webhook-secret', 'synthetic-webhook-secret')
+      .json({
+        event: 'messages.upsert',
+        instance: instanceName,
+        data: {
+          key: {
+            id: `provider-invalid-quote-${suffix}`,
+            fromMe: false,
+            remoteJid: '15550100101@s.whatsapp.net',
+          },
+          message: { conversation: 'still accepted' },
+          contextInfo: {
+            stanzaId: null,
+            quotedMessage: { conversation: 'must not be retained' },
+            participant: '15550999999@s.whatsapp.net',
+          },
+        },
+      })
+    invalidQuote.assertStatus(202)
+    const invalidQuoteJob = await db
+      .from('pgboss.job')
+      .where('name', 'whatsapp-inbound')
+      .whereRaw(
+        "data->>'messageId' = (select id::text from messages where provider_message_id = ?)",
+        [`provider-invalid-quote-${suffix}`]
+      )
+      .select('data')
+      .first()
+    assert.isDefined(invalidQuoteJob)
+    assert.isUndefined(invalidQuoteJob.data.replyToProviderMessageId)
+    assert.isUndefined(invalidQuoteJob.data.quotedMessage)
+    assert.isUndefined(invalidQuoteJob.data.participant)
   } finally {
     evolutionConfig.webhookSecret = previousSecret
   }

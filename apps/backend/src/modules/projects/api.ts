@@ -8,3 +8,4 @@ export type {
 export type { ProjectConfigDto } from './application/dtos/project_config.dto.js'
 export { GetProjectDto } from './application/dtos/get_project.dto.js'
 export type { ProjectMcpDiscoveryDto } from './application/dtos/project_mcp_discovery.dto.js'
+export { MastraMcpClient } from './infrastructure/clients/mastra_mcp.client.js'

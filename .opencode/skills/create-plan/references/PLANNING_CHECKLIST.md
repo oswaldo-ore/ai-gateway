@@ -6,3 +6,5 @@
 - Acceptance observable; tests and rollback proportionate.
 - Approval gates and evidence destinations defined.
 - No implementation or completion claims during planning.
+- Owner-approved functional scope checklist, distinct from task acceptance.
+- Artifact selection justified; no unnecessary documents or duplicated authority.

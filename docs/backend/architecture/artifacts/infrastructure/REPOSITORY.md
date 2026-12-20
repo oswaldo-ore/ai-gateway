@@ -26,6 +26,12 @@ Keep create/update/delete and direct identity lookup in the ordinary repository.
 
 For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception; Actions may reference returned models in types only, not perform ORM operations. Keep the shared abstract SearchRepository for implementation reuse. External integration contracts remain ORM-neutral.
 
+### Atomic persistence
+
+- A repository can perform several SQL steps within one bounded persistence operation to preserve an invariant. It owns locking, scoped queries, conditional updates, and concurrency checks. Do not split a locked read and its conditional write into independently committed calls.
+- Return the facts the Action needs to decide what to do and apply only the persistence transition it selects. The repository can enforce legal state transitions and data integrity; it does not choose the outcome for an ineligible operation, a provider response, or a use-case error.
+- A repository may open a native transaction for its own atomic persistence operation or supply narrowly scoped operations bound to a native transaction for the coordinating Action. When it receives an existing transaction context, it uses that context without opening or committing an independent transaction. See [DATABASE](../../DATABASE.md#transaction-rules).
+
 ## Forbidden
 Do not violate the layer boundary or bypass trusted identity, validation and authorization. Do not expose unexecuted Lucid builders. Application code may import Lucid model/type references using type-only imports, but must not use runtime model methods, queries, SQL, or persistence operations (`save`, `update`, `delete`). Persistence operations remain in repositories, not Services or Helpers. External/SDK ports remain ORM-neutral. See [SERVICE](../application/SERVICE.md) and [HELPER](../application/HELPER.md).
 When required for a cohesive, reusable application capability, a repository may call a narrowly scoped Application Service. Do not make the repository the workflow coordinator: the Action retains authorization/use-case sequencing and transaction ownership, and the repository must participate in the transaction context supplied by that use case without independently committing atomic work. Avoid runtime cycles.

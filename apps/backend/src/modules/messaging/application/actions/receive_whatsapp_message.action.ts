@@ -18,6 +18,9 @@ export class ReceiveWhatsappMessageAction {
       senderId,
       providerMessageId: dto.providerMessageId,
       text: dto.text,
+      ...(dto.replyToProviderMessageId === undefined
+        ? {}
+        : { replyToProviderMessageId: dto.replyToProviderMessageId }),
     })
     return true
   }

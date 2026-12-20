@@ -1,6 +1,7 @@
 import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { DateTime } from 'luxon'
+import env from '#start/env'
 import type { ToolExecutionOutcomeDto } from '../../application/dtos/tool_execution_outcome.dto.js'
 import type { ToolExecutionProposalDto } from '../../application/dtos/tool_execution_proposal.dto.js'
 import type { ToolExecutionReceiptDto } from '../../application/dtos/tool_execution_receipt.dto.js'
@@ -10,6 +11,46 @@ import ToolExecution from '../models/tool_execution.model.js'
 
 export class ToolExecutionRepository {
   private readonly fingerprints = new ProposalFingerprintService()
+
+  private get toolCallLimit(): number {
+    const configured = env.get('F05_MAX_TOOL_CALLS')
+    if (configured === undefined) return 10
+    return Number.isInteger(configured) && configured >= 1 && configured <= 10 ? configured : 1
+  }
+
+  private async countRunReceipts(
+    projectId: string,
+    conversationId: string,
+    runId: string,
+    state?: ReceiptState
+  ): Promise<number> {
+    const query = db
+      .from('tool_executions')
+      .where('project_id', projectId)
+      .where('conversation_id', conversationId)
+      .where('run_id', runId)
+    if (state) query.where('state', state)
+    const result = await query.count('* as total').first()
+    return Number(result?.total ?? 0)
+  }
+
+  async hasReachedLimit(
+    projectId: string,
+    conversationId: string,
+    runId: string
+  ): Promise<boolean> {
+    return (await this.countRunReceipts(projectId, conversationId, runId)) >= this.toolCallLimit
+  }
+
+  async hasUncertainDispatch(
+    projectId: string,
+    conversationId: string,
+    runId: string
+  ): Promise<boolean> {
+    return (
+      (await this.countRunReceipts(projectId, conversationId, runId, ReceiptState.UNCERTAIN)) > 0
+    )
+  }
 
   private toReceipt(row: ToolExecution): ToolExecutionReceiptDto {
     const result = row.result
@@ -70,10 +111,37 @@ export class ToolExecutionRepository {
     const proposalFingerprint = this.fingerprints.fingerprint(proposal)
     if (!proposalFingerprint || proposalFingerprint !== expectedFingerprint) return null
     return db.transaction(async (trx) => {
+      // Serialize all reservations for this conversation before binding checks or
+      // counting. This avoids concurrent share-to-update lock upgrades.
+      const conversation = await trx
+        .from('conversations as c')
+        .where('c.project_id', proposal.projectId)
+        .where('c.id', proposal.conversationId)
+        .select('c.id')
+        .forUpdate('c')
+        .first()
+      if (!conversation) return null
       if (!(await this.currentBinding(trx, proposal))) return null
 
       const expiresAt = proposal.expiresAt
       if (!expiresAt || expiresAt <= DateTime.utc()) return null
+      const uncertain = await trx
+        .from('tool_executions')
+        .where('project_id', proposal.projectId)
+        .where('conversation_id', proposal.conversationId)
+        .where('run_id', proposal.runId)
+        .where('state', ReceiptState.UNCERTAIN)
+        .count('* as total')
+        .first()
+      if (Number(uncertain?.total ?? 0) > 0) return null
+      const runReceipts = await trx
+        .from('tool_executions')
+        .where('project_id', proposal.projectId)
+        .where('conversation_id', proposal.conversationId)
+        .where('run_id', proposal.runId)
+        .count('* as total')
+        .first()
+      if (Number(runReceipts?.total ?? 0) >= this.toolCallLimit) return null
       const inserted = await trx
         .table('tool_executions')
         .insert({

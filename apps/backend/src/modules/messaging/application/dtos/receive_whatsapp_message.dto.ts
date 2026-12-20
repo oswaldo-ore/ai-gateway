@@ -13,6 +13,7 @@ export const ReceiveWhatsappMessageDto = Build.dto({
     remoteJid: vine.string().optional(),
     remoteJidAlt: vine.string().optional(),
     text: vine.string().optional(),
+    replyToProviderMessageId: vine.string().trim().minLength(1).maxLength(255).optional(),
   },
   messages: {},
 })

@@ -61,6 +61,7 @@ export default defineConfig({
     () => import('#providers/channels.provider'),
     () => import('#providers/messaging.provider'),
     () => import('#providers/projects_provider'),
+    () => import('#providers/mcp.provider'),
     () => import('#providers/ai.provider'),
   ],
 

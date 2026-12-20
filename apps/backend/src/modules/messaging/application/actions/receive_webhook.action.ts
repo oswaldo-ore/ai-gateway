@@ -52,6 +52,8 @@ export class ReceiveWebhookAction {
           remoteJid: dto.data.key.remoteJid,
           remoteJidAlt: dto.data.key.remoteJidAlt,
           text: 'message' in dto.data ? dto.data.message?.conversation : undefined,
+          replyToProviderMessageId:
+            'contextInfo' in dto.data ? dto.data.contextInfo?.stanzaId : undefined,
         })
       )
       return accepted ? EvolutionWebhookOutcome.ACCEPTED : EvolutionWebhookOutcome.IGNORED

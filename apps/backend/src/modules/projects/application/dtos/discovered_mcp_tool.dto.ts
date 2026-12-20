@@ -14,5 +14,4 @@ export type DiscoveredMcpToolDto = Readonly<{
     idempotentHint?: boolean
     openWorldHint?: boolean
   }>
-  protection: 'protected' | 'public'
 }>

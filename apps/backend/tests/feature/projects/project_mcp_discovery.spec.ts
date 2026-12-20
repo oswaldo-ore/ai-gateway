@@ -63,10 +63,6 @@ test.group('Project MCP discovery', (group) => {
         properties: { query: { type: 'string' } },
         required: ['query'],
       })
-      assert.deepEqual(
-        first.tools.map(({ protection }) => protection),
-        ['protected', 'protected', 'protected']
-      )
       assert.deepEqual(first.tools[0].annotations, {
         title: 'Read-only fixture',
         readOnlyHint: true,
@@ -185,6 +181,7 @@ test.group('Project MCP discovery', (group) => {
         assert.isTrue(authResult.bearerChallenge)
         assert.isTrue(authResult.resourceMetadataAdvertised)
         assert.equal(authResult.message, 'El servidor MCP requiere autorización.')
+        assert.isFalse('tools' in authResult)
       }
 
       await db.from('projects').where('id', provisioned.project.id).update({
