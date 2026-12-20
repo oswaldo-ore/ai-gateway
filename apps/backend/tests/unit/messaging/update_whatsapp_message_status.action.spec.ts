@@ -98,6 +98,7 @@ test('validates strict fromMe boolean at DTO ingress', async ({ assert }) => {
     UpdateWhatsappMessageStatusDto.from({
       projectId: randomUUID(),
       fromMe: 1,
+      providerMessageId: 'provider-id',
       status: 'READ',
     })
   )

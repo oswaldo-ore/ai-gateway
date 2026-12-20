@@ -1,5 +1,7 @@
 import { fromKnex, PgBoss } from 'pg-boss'
+import type { Job } from 'pg-boss'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
+import app from '@adonisjs/core/services/app'
 import logger from '@adonisjs/core/services/logger'
 import db from '@adonisjs/lucid/services/db'
 
@@ -9,9 +11,22 @@ export type InboundWhatsappMessageJob = Readonly<{
   identityId: string
   conversationId: string
   messageId: string
+  replyToProviderMessageId?: string
+}>
+
+export type OutboundWhatsappMessageJob = Readonly<{
+  projectId: string
+  messageId: string
 }>
 
 const queueName = 'whatsapp-inbound'
+const outboundQueueName = 'whatsapp-outbound'
+const queueOptions = {
+  retryLimit: 2,
+  retryDelay: 60,
+  expireInSeconds: 180,
+  heartbeatSeconds: 30,
+} as const
 
 export class WhatsappInboundQueue {
   private readonly boss = new PgBoss({ db: fromKnex(db.connection().getWriteClient()) })
@@ -48,9 +63,21 @@ export class WhatsappInboundQueue {
     const jobId = await this.boss.send(queueName, payload, {
       db: fromKnex(trx.getWriteClient()),
       singletonKey: payload.conversationId,
-      retryLimit: 2,
+      ...queueOptions,
     })
     if (!jobId) throw new Error('Inbound message job was not durably accepted.')
+  }
+
+  async publishOutbound(
+    trx: TransactionClientContract,
+    payload: OutboundWhatsappMessageJob
+  ): Promise<void> {
+    const jobId = await this.boss.send(outboundQueueName, payload, {
+      db: fromKnex(trx.getWriteClient()),
+      singletonKey: payload.messageId,
+      ...queueOptions,
+    })
+    if (!jobId) throw new Error('Outbound delivery job was not durably accepted.')
   }
 
   async stop(): Promise<void> {
@@ -63,7 +90,35 @@ export class WhatsappInboundQueue {
     await this.boss.start()
     await this.boss.createQueue(queueName, {
       policy: 'key_strict_fifo',
-      retryLimit: 2,
+      ...queueOptions,
     })
+    await this.boss.createQueue(outboundQueueName, {
+      policy: 'key_strict_fifo',
+      ...queueOptions,
+    })
+    // createQueue is a no-op for existing queues; update defaults without replacing jobs or policy.
+    // Existing F02 job rows retain retryLimit=2, retryDelay=0, expireInSeconds=900, and no heartbeat.
+    // Their 120-second message lease still closes stale PROCESSING without replay; native failed jobs
+    // remain FIFO-blocking until operator recovery.
+    await this.boss.updateQueue(queueName, queueOptions)
+    await this.boss.updateQueue(outboundQueueName, queueOptions)
+    await this.boss.work<InboundWhatsappMessageJob, void>(
+      queueName,
+      { localConcurrency: 1, heartbeatRefreshSeconds: 10 },
+      async (jobs: Job<InboundWhatsappMessageJob>[]): Promise<void> => {
+        const { ProcessMessageJob } = await import('../jobs/process_message.job.js')
+        const handler = await app.container.make(ProcessMessageJob)
+        for (const job of jobs) await handler.handle(job.data)
+      }
+    )
+    await this.boss.work<OutboundWhatsappMessageJob, void>(
+      outboundQueueName,
+      { localConcurrency: 1, heartbeatRefreshSeconds: 10 },
+      async (jobs: Job<OutboundWhatsappMessageJob>[]): Promise<void> => {
+        const { DeliverMessageJob } = await import('../jobs/deliver_message.job.js')
+        const handler = await app.container.make(DeliverMessageJob)
+        for (const job of jobs) await handler.handle(job.data)
+      }
+    )
   }
 }

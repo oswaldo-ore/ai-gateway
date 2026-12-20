@@ -7,7 +7,7 @@
 - Required API: each enum exposes `label(value)` through a same-file TypeScript namespace.
 
 ## Responsibility
-An Enum defines a closed set of stable values owned by the application. It is not a database lookup table, user-defined option list or general-purpose constants file.
+Use an enum for finite, code-owned business or technical states when appropriate. An Enum defines a closed set of stable values owned by the application. It is not a database lookup table, user-defined option list, provider vocabulary that can evolve independently, or general-purpose constants file. Keep open vocabularies and externally extensible values as open contracts.
 
 ## Location
 Place the Enum in the module that owns the concept. Domain is optional; do not create a Domain directory solely to hold an enum. Shared enums belong in shared only when ownership is genuinely cross-module.

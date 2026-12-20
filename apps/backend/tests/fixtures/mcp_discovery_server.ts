@@ -1,9 +1,11 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+import type { ToolAnnotations } from '@mastra/mcp'
 
 export type McpDiscoveryFixtureOptions = {
   mode?:
     'normal' | 'initializationFailed' | 'discoveryFailed' | 'authorizationRequired' | 'redirect'
   names?: string[]
+  annotations?: Record<string, ToolAnnotations>
   redirectTo?: string
 }
 
@@ -145,6 +147,9 @@ export async function startMcpDiscoveryServer(
                     properties: { query: { type: 'string' } },
                     required: ['query'],
                   },
+                  ...(options.annotations?.[toolName] === undefined
+                    ? {}
+                    : { annotations: options.annotations[toolName] }),
                 },
               ]
             : [],

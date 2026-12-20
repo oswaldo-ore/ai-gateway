@@ -24,9 +24,7 @@ test('discovers fresh tools and returns a fingerprint without exposing the endpo
       return id === projectId ? project : null
     }
   })()
-  let discoveredTools: readonly DiscoveredMcpToolDto[] = [
-    { name: 'fixture-tool', inputSchema: {}, protection: 'protected' },
-  ]
+  let discoveredTools: readonly DiscoveredMcpToolDto[] = [{ name: 'fixture-tool', inputSchema: {} }]
   const discovery = new (class extends McpDiscoveryContract {
     override async discover(endpoint: string) {
       calls += 1
@@ -37,7 +35,7 @@ test('discovers fresh tools and returns a fingerprint without exposing the endpo
   const action = new DiscoverProjectMcpToolsAction(repository, discovery)
   const dto = await GetProjectDto.from({ id: projectId })
   const first = await action.execute(dto)
-  discoveredTools = [{ name: 'updated-tool', inputSchema: {}, protection: 'protected' }]
+  discoveredTools = [{ name: 'updated-tool', inputSchema: {} }]
   const second = await action.execute(dto)
 
   assert.equal(calls, 2)

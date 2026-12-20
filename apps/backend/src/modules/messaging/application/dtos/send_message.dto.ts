@@ -11,7 +11,7 @@ export const SendWhatsappMessageDto = Build.dto({
     number: vine
       .string()
       .trim()
-      .regex(/^\+?[1-9][0-9]{1,14}$/u),
+      .regex(/^\+?[1-9][0-9]{3,14}$/u),
     text: vine.string().maxLength(4096).regex(/\S/u),
   },
   messages: {

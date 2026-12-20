@@ -22,6 +22,12 @@ Follow [dependency rules](../../DEPENDENCY_RULES.md) and [DI](../../DEPENDENCY_I
 ## Rules
 One use case; constructor-injected dependencies; native DI allowed; no HTTP or ORM operations. Type-only Lucid model references are allowed; persistence remains in repositories.
 
+### Persistence decisions and atomicity
+
+- An Action interprets facts returned by repositories, applies use-case rules, and selects the reads or writes needed to complete the operation. It may coordinate several concrete repositories.
+- The Action determines which operations must succeed or roll back together. Infrastructure manages the native transaction. When an application decision requires a locked read, the Action can make that decision through narrowly scoped, transaction-bound persistence operations supplied by infrastructure. See [DATABASE](../../DATABASE.md#transaction-rules) for sharing the same transaction.
+- Keep SQL, row locks, ORM calls and transaction lifecycle mechanics out of the Action. When a persisted reservation authorizes an external provider call, make that call after the reservation transaction commits.
+
 ## Forbidden
 Do not violate the layer boundary or bypass trusted identity, validation and authorization.
 
@@ -86,6 +92,8 @@ Every Action, including simple delegating, extracted and coordinating Actions, M
 The input DTO factory owns schema execution. Actions consume validated DTO values and never repeat VineJS validation. Authorization, business invariants and state-dependent checks remain in Actions. See [DTO](DTO.md).
 
 ## Mandatory typed signature
-Every Action declares explicit concrete input and return types. Every parameterized Action uses an input DTO declared with `Build.dto({ identity, validator, messages })` and typed with `DtoOf`; callers construct it once through `DTO.from()` before `execute()`. Actions consume the validated value without repeating structural validation. Parameterless use cases have no DTO or input parameter. Return types may be concrete models (using type-only Lucid references), model collections, arrays, paginators, explicitly instantiated generics, enums, concrete types, primitives, `null`/`void`, or explicit unions. An output DTO is optional, not mandatory. Never use `unknown`, `any`, `object`, uninstantiated/untyped generics, or unsafe casts as substitutes for known contracts. Trusted identity comes from authenticated context and remains separate; a DTO does not establish trust.
+Every Action declares explicit concrete input and return types. Every parameterized Action uses an input DTO declared with `Build.dto({ identity, validator, messages })` and typed with `DtoOf`; callers construct it once through `DTO.from()` before `execute()`. Actions consume the validated value without repeating structural validation. Parameterless use cases have no DTO or input parameter.
+
+Public Action signatures must not declare inline object types or inline structured unions; give structured contracts explicit names in the appropriate [application types](../../DIRECTORY_STRUCTURE.md#file-boundaries) or DTO location. Do not derive public return contracts using `ReturnType`, `Awaited`, or `Extract`. Allowed outputs include direct concrete models (using type-only Lucid references), model collections, arrays, paginators, instantiated generics, enums, concrete named types, primitives, `null`/`void`, and explicit unions of concrete named/allowed types. See [DTO output contracts](DTO.md#output-contracts) for optional output DTO ownership, and [ENUM](../domain/ENUM.md) for finite vocabularies. Never use `unknown`, `any`, `object`, uninstantiated/untyped generics, or unsafe casts as substitutes for known contracts. Trusted identity comes from authenticated context and remains separate; a DTO does not establish trust.
 
 For the MVP, inject concrete repositories (including search repositories) directly into Actions using native Adonis DI. Do not create repository interfaces, abstract repository contracts or bindings solely for persistence. This is an explicit same-module Application-to-Infrastructure dependency exception. Actions may use type-only model references but must not perform ORM operations; external integration contracts remain ORM-neutral. Keep the shared abstract SearchRepository for implementation reuse.

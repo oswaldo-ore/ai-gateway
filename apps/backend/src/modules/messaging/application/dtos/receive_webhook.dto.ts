@@ -5,6 +5,18 @@ import { EvolutionWebhookEvent } from '../enums/evolution_webhook_event.enum.js'
 import { EvolutionConnectionState } from '../../../channels/api.js'
 
 const identity: unique symbol = Symbol()
+const replyContext = vine
+  .any()
+  .nullable()
+  .optional()
+  .transform((value: unknown): Readonly<{ stanzaId?: string }> | undefined => {
+    if (typeof value !== 'object' || value === null || !('stanzaId' in value)) return undefined
+    const stanzaId = value.stanzaId
+    if (typeof stanzaId !== 'string') return undefined
+    const normalized = stanzaId.trim()
+    return normalized.length > 0 && normalized.length <= 255 ? { stanzaId: normalized } : undefined
+  })
+
 export const ReceiveWebhookDto = Build.dto({
   identity,
   validator: {
@@ -39,6 +51,7 @@ export const ReceiveWebhookDto = Build.dto({
               conversation: vine.string().optional(),
             })
             .optional(),
+          contextInfo: replyContext,
         })
       ),
       vine.union.if(
@@ -64,6 +77,7 @@ type UpsertData = Readonly<{
     remoteJidAlt?: string
   }>
   message?: Readonly<{ conversation?: string }>
+  contextInfo?: Readonly<{ stanzaId?: string }>
 }>
 type ReceiptData = Readonly<{ keyId: string; status: string; fromMe: boolean }>
 export type ReceiveWebhookDto = DtoOf<typeof ReceiveWebhookDto> &

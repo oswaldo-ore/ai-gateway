@@ -25,6 +25,15 @@ export default await Env.create(new URL('../', import.meta.url), {
   // Gemini
   GOOGLE_API_KEY: Env.schema.secret.optional(),
 
+  // F05 — maximum dispatched tool calls per native agent run
+  F05_MAX_TOOL_CALLS: (key, value) => {
+    if (value === undefined) return undefined
+    if (!/^(?:[1-9]|10)$/u.test(value)) {
+      throw new Error(`${key} must be an integer between 1 and 10`)
+    }
+    return Number(value)
+  },
+
   // Session
   SESSION_DRIVER: Env.schema.enum(['cookie', 'file', 'memory'] as const),
 

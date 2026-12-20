@@ -3,18 +3,22 @@ import logger from '@adonisjs/core/services/logger'
 import { WhatsappInboundQueue } from '../src/modules/messaging/infrastructure/queues/whatsapp_inbound.queue.js'
 
 export default class MessagingProvider {
+  private queue: WhatsappInboundQueue | undefined
+
   constructor(private readonly app: ApplicationService) {}
 
   register() {
-    let queue: WhatsappInboundQueue | undefined
     this.app.container.singleton(WhatsappInboundQueue, () => {
-      queue = new WhatsappInboundQueue()
-      return queue
+      this.queue = new WhatsappInboundQueue()
+      return this.queue
     })
+  }
+
+  async ready(): Promise<void> {
     this.app.terminating(async () => {
-      if (!queue) return
+      if (!this.queue) return
       try {
-        await queue.stop()
+        await this.queue.stop()
       } catch {
         logger.error(
           { operation: 'whatsapp_inbound_queue' },
@@ -22,5 +26,8 @@ export default class MessagingProvider {
         )
       }
     })
+    if (this.app.getEnvironment() !== 'web') return
+    this.queue = await this.app.container.make(WhatsappInboundQueue)
+    await this.queue.ensureReady()
   }
 }

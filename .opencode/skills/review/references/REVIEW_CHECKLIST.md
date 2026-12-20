@@ -34,6 +34,7 @@ For each artifact, use its own specification for the detailed checks. Do not cre
 - [ ] Identify the direct callers and direct dependencies needed to understand the changed behavior.
 - [ ] Check that changed inputs, outputs, errors and state assumptions remain compatible at those boundaries.
 - [ ] Check that responsibility has not moved into the wrong layer or been hidden behind a pass-through abstraction.
+- [ ] Follow the principal Action to the actual use-case decisions, and compare overlapping rules or writes in the affected flow.
 - [ ] Check only the direct consumers/producers whose behavior or contract can be affected by this diff.
 - [ ] Do not recursively inspect unrelated or merely adjacent modules.
 
@@ -50,6 +51,7 @@ For each artifact, use its own specification for the detailed checks. Do not cre
 
 - [ ] Security/authentication/authorization and project or tenant isolation.
 - [ ] Persistence constraints, transaction participation, rollback and data integrity.
+- [ ] For composed writes, check that each step joins the same transaction and a late failure rolls back earlier writes.
 - [ ] Concurrency, duplicate delivery, idempotency and uncertain outcomes.
 - [ ] External client/adapter behavior, timeout, cancellation, retry and provider compatibility.
 - [ ] Performance or resource use where the changed path creates a credible concern.

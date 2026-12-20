@@ -74,7 +74,6 @@ test('returns a schema-validated native suspended proposal and preserves it afte
             required: ['query'],
             additionalProperties: false,
           },
-          protection: 'public',
         },
       ],
     },
@@ -126,6 +125,19 @@ test('returns a schema-validated native suspended proposal and preserves it afte
     adapter = new MastraAgentAdapter(database, key)
     const afterRestart = await adapter.reply(turn)
     assert.deepEqual(afterRestart, { status: 'pending' })
+    const pending = await adapter.pending(scope)
+    assert.exists(pending)
+    if (!pending) throw new Error('Expected recovered native proposal')
+    assert.deepEqual(pending, {
+      runId: proposal.runId,
+      toolCallId: proposal.toolCallId,
+      toolName: proposal.toolName,
+      args: proposal.args,
+    })
+    assert.isFalse(await adapter.decline({ ...scope, threadKey: randomUUID() }, pending))
+    assert.deepEqual(await adapter.pending(scope), pending)
+    assert.isTrue(await adapter.decline(scope, pending))
+    assert.isNull(await adapter.pending(scope))
     assert.equal(modelRequests, 1)
   } finally {
     globalThis.fetch = originalFetch

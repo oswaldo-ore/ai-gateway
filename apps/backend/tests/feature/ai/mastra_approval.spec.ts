@@ -19,6 +19,10 @@ import { ReceiptState } from '../../../src/modules/mcp/application/enums/receipt
 const endpoint = 'https://mcp.example.test/fixture'
 const endpointFingerprint = createHash('sha256').update(endpoint).digest('hex')
 const toolName = 'fixture_action'
+const readToolName = 'fixture_read'
+const falseHintToolName = 'fixture_false_hint'
+const absentHintToolName = 'fixture_absent_hint'
+const unpublishedToolName = 'unpublished_fixture'
 const schema = {
   type: 'object' as const,
   properties: { value: { type: 'string' as const, minLength: 1 } },
@@ -27,6 +31,41 @@ const schema = {
 }
 
 type JsonObject = Readonly<{ [key: string]: string }>
+type SyntheticModelResponse =
+  Readonly<{ toolName: string; args: Record<string, string> }> | Readonly<{ text: string }>
+
+function geminiFunctionDeclarationNames(payload: unknown): string[] {
+  if (
+    typeof payload !== 'object' ||
+    payload === null ||
+    !('tools' in payload) ||
+    !Array.isArray(payload.tools)
+  ) {
+    return []
+  }
+  const names: string[] = []
+  for (const tool of payload.tools) {
+    if (
+      typeof tool !== 'object' ||
+      tool === null ||
+      !('functionDeclarations' in tool) ||
+      !Array.isArray(tool.functionDeclarations)
+    ) {
+      continue
+    }
+    for (const declaration of tool.functionDeclarations) {
+      if (
+        typeof declaration === 'object' &&
+        declaration !== null &&
+        'name' in declaration &&
+        typeof declaration.name === 'string'
+      ) {
+        names.push(declaration.name)
+      }
+    }
+  }
+  return names.sort()
+}
 
 function isJsonObject(value: unknown): value is JsonObject {
   return (
@@ -67,11 +106,16 @@ test('native approval and receipt guard bind exact proposals across restart, rac
   let activeStore = store
   let activeMemory = memory
   let effectCount = 0
+  let lastExecutionContext:
+    Readonly<{ runId: string; toolCallId: string; projectId: unknown }> | undefined
   const confirmations = new Map<
     string,
     Readonly<{ proposal: ToolExecutionProposal; expectedFingerprint: string }>
   >()
   let nextResponse: 'tool' | 'text' = 'tool'
+  let responseSequence: SyntheticModelResponse[] | null = null
+  let captureSelectiveDeclarations = false
+  const selectiveDeclarationNames: string[][] = []
   let modelRequestCount = 0
   const originalFetch = globalThis.fetch
   globalThis.fetch = async (input, init) => {
@@ -79,38 +123,32 @@ test('native approval and receipt guard bind exact proposals across restart, rac
     assert.equal(new URL(request.url).hostname, 'generativelanguage.googleapis.com')
     assert.include(request.url, '/models/gemini-2.5-flash:')
     assert.equal(request.headers.get('x-goog-api-key'), 'synthetic-approval-key')
-    assert.notInclude(await request.clone().text(), 'synthetic-approval-key')
+    const requestBody = await request.clone().text()
+    assert.notInclude(requestBody, 'synthetic-approval-key')
+    if (captureSelectiveDeclarations) {
+      const requestPayload: unknown = JSON.parse(requestBody)
+      selectiveDeclarationNames.push(geminiFunctionDeclarationNames(requestPayload))
+    }
     modelRequestCount += 1
-    const payload =
-      nextResponse === 'text'
-        ? {
-            candidates: [
-              {
-                content: { role: 'model', parts: [{ text: 'synthetic completion' }] },
-                finishReason: 'STOP',
-              },
-            ],
-            usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 },
-          }
-        : {
-            candidates: [
-              {
-                content: {
-                  role: 'model',
-                  parts: [
-                    {
-                      functionCall: {
-                        name: toolName,
-                        args: { value: `exact-${modelRequestCount}` },
-                      },
-                    },
-                  ],
-                },
-                finishReason: 'STOP',
-              },
-            ],
-            usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 },
-          }
+    const sequencedResponse = responseSequence?.shift()
+    const response: SyntheticModelResponse =
+      sequencedResponse ??
+      (nextResponse === 'text'
+        ? { text: 'synthetic completion' }
+        : { toolName, args: { value: `exact-${modelRequestCount}` } })
+    const responseParts =
+      'text' in response
+        ? [{ text: response.text }]
+        : [{ functionCall: { name: response.toolName, args: response.args } }]
+    const payload = {
+      candidates: [
+        {
+          content: { role: 'model', parts: responseParts },
+          finishReason: 'STOP',
+        },
+      ],
+      usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 },
+    }
     if (request.url.includes(':streamGenerateContent')) {
       return new Response(`data: ${JSON.stringify(payload)}\n\n`, {
         headers: { 'content-type': 'text/event-stream' },
@@ -148,6 +186,11 @@ test('native approval and receipt guard bind exact proposals across restart, rac
         const receipt = await repository.register(currentProposal, confirmation.expectedFingerprint)
         if (!receipt) throw new Error('Receipt already claimed or proposal changed')
         confirmations.delete(key)
+        lastExecutionContext = {
+          runId,
+          toolCallId,
+          projectId: context.requestContext?.get('projectId'),
+        }
         effectCount += 1
         return { result: 'fixture-only' }
       },
@@ -458,6 +501,246 @@ test('native approval and receipt guard bind exact proposals across restart, rac
     })
     await secondApproval.text
     assert.equal(effectCount, 2)
+
+    const readSchema = {
+      type: 'object' as const,
+      properties: { key: { type: 'string' as const } },
+      required: ['key'],
+      additionalProperties: false,
+    }
+    let readEffectCount = 0
+    let directProposal: ToolExecutionProposal | undefined
+    const readTool = createTool({
+      id: readToolName,
+      description: 'Synthetic read-only fixture operation.',
+      inputSchema: readSchema,
+      requireApproval: false,
+      execute: async (args, context) => {
+        const runId = context.agent?.runId
+        const toolCallId = context.agent?.toolCallId
+        if (!runId || !toolCallId || !isJsonObject(args)) {
+          throw new Error('Trusted direct dispatch required')
+        }
+        const directReadProposal = await ToolExecutionProposalDto.from({
+          ...ids,
+          runId,
+          toolCallId,
+          toolName: readToolName,
+          arguments: args,
+          schema: readSchema,
+          endpointFingerprint,
+          expiresAt: DateTime.utc().plus({ minutes: 2 }),
+        })
+        const fingerprint = fingerprints.fingerprint(directReadProposal)
+        const directReadReceipt = fingerprint
+          ? await repository.register(directReadProposal, fingerprint)
+          : null
+        if (!directReadReceipt) {
+          throw new Error('Direct dispatch receipt already claimed or proposal changed')
+        }
+        directProposal = directReadProposal
+        readEffectCount += 1
+        const directReadReconciled = await repository.reconcile(
+          projectId,
+          conversationId,
+          directReadReceipt.id,
+          {
+            outcome: ReceiptState.SUCCEEDED,
+            receipt: directReadReceipt.id,
+          }
+        )
+        if (directReadReconciled?.state !== ReceiptState.SUCCEEDED) {
+          throw new Error('Direct dispatch outcome could not be recorded')
+        }
+        return { result: 'fixture-read-result' }
+      },
+    })
+    const publishedTools = { [readToolName]: readTool, [toolName]: tool }
+    responseSequence = [
+      { toolName: readToolName, args: { key: 'synthetic-key' } },
+      { toolName, args: { value: 'selective-mutation' } },
+      { text: 'selective sequence complete' },
+    ]
+    captureSelectiveDeclarations = true
+    const selective = await agent.generate('Read, then request the synthetic mutation.', {
+      requestContext,
+      memory: { resource: resourceId, thread: threadId },
+      toolsets: { fixture: publishedTools },
+      maxSteps: 3,
+    })
+    captureSelectiveDeclarations = false
+    assert.notEqual(selectiveDeclarationNames.length, 0)
+    for (const names of selectiveDeclarationNames) {
+      assert.deepEqual(names, [readToolName, toolName].sort())
+      assert.notInclude(names, unpublishedToolName)
+    }
+    assert.equal(selective.finishReason, 'suspended')
+    if (!selective.runId) throw new Error('Selective sequence did not return a run ID')
+    const selectiveRuns = await agent.listSuspendedRuns({
+      resourceId,
+      threadId,
+      page: 0,
+      perPage: 3,
+    })
+    const selectiveRun = selectiveRuns.runs.find(({ runId }) => runId === selective.runId)
+    const selectiveCall = selectiveRun?.toolCalls[0]
+    assert.equal(selectiveRun?.toolCalls.length, 1)
+    assert.equal(selectiveCall?.toolName, toolName)
+    assert.isTrue(selectiveCall?.requiresApproval)
+    assert.deepEqual(selectiveCall?.args, { value: 'selective-mutation' })
+    assert.exists(selectiveCall?.toolCallId)
+    assert.equal(readEffectCount, 1)
+    assert.equal(effectCount, 2)
+    if (!selectiveCall?.toolCallId || !isJsonObject(selectiveCall.args)) {
+      throw new Error('Selective mutation did not preserve its exact pending call')
+    }
+    assert.exists(directProposal)
+    if (!directProposal) throw new Error('Eligible read did not reserve its dispatch receipt')
+    const directFingerprint = fingerprints.fingerprint(directProposal)
+    assert.isNotNull(directFingerprint)
+    if (!directFingerprint) throw new Error('Eligible read proposal could not be fingerprinted')
+    assert.isNull(await repository.register(directProposal, directFingerprint))
+    assert.equal(readEffectCount, 1)
+
+    await activeMemory.settled()
+    await activeStore.close()
+    const selectiveRestartStore = new PostgresStore({
+      id: `approval-selective-restart-${randomUUID()}`,
+      host: env.get('DB_HOST'),
+      port: env.get('DB_PORT'),
+      user: env.get('DB_USER'),
+      password: env.get('DB_PASSWORD'),
+      database: env.get('DB_DATABASE'),
+      schemaName,
+    })
+    const selectiveRestartMemory = new Memory({
+      storage: selectiveRestartStore,
+      options: {
+        semanticRecall: false,
+        generateTitle: false,
+        workingMemory: { enabled: false },
+        observationalMemory: false,
+      },
+    })
+    activeStore = selectiveRestartStore
+    activeMemory = selectiveRestartMemory
+    await selectiveRestartStore.init()
+    const selectiveRestartRuntime = createRuntime(selectiveRestartStore, selectiveRestartMemory)
+    agent = selectiveRestartRuntime.agent
+    tool = selectiveRestartRuntime.tool
+    const restoredSelectiveRuns = await agent.listSuspendedRuns({
+      resourceId,
+      threadId,
+      page: 0,
+      perPage: 3,
+    })
+    const restoredSelectiveRun = restoredSelectiveRuns.runs.find(
+      ({ runId }) => runId === selective.runId
+    )
+    const restoredSelectiveCall = restoredSelectiveRun?.toolCalls.find(
+      ({ toolCallId }) => toolCallId === selectiveCall.toolCallId
+    )
+    assert.equal(restoredSelectiveCall?.toolName, toolName)
+    assert.deepEqual(restoredSelectiveCall?.args, selectiveCall.args)
+    assert.isTrue(restoredSelectiveCall?.requiresApproval)
+    const selectiveProposal = await trustedProposal(
+      selective.runId,
+      selectiveCall.toolCallId,
+      selectiveCall.args
+    )
+    const selectiveFingerprint = fingerprints.fingerprint(selectiveProposal)
+    assert.isNotNull(selectiveFingerprint)
+    if (!selectiveFingerprint) throw new Error('Selective mutation could not be fingerprinted')
+    confirmations.set(`${selective.runId}:${selectiveCall.toolCallId}`, {
+      proposal: selectiveProposal,
+      expectedFingerprint: selectiveFingerprint,
+    })
+    const selectiveApproval = await agent.approveToolCall({
+      runId: selective.runId,
+      toolCallId: selectiveCall.toolCallId,
+      requestContext: new RequestContext<unknown>([
+        ['projectId', projectId],
+        ['channelIdentityId', actorId],
+        ['conversationId', conversationId],
+        ['threadKey', threadKey],
+      ]),
+      memory: { resource: resourceId, thread: threadId },
+      toolsets: { fixture: { [readToolName]: readTool, [toolName]: tool } },
+      maxSteps: 3,
+    })
+    assert.equal(await selectiveApproval.text, 'selective sequence complete')
+    assert.equal(readEffectCount, 1)
+    assert.equal(effectCount, 3)
+    assert.deepEqual(lastExecutionContext, {
+      runId: selective.runId,
+      toolCallId: selectiveCall.toolCallId,
+      projectId,
+    })
+    assert.isNull(await repository.register(selectiveProposal, selectiveFingerprint))
+    assert.equal(effectCount, 3)
+    assert.exists(
+      await repository.find(
+        projectId,
+        conversationId,
+        directProposal.runId,
+        directProposal.toolCallId
+      )
+    )
+    assert.exists(
+      await repository.find(projectId, conversationId, selective.runId, selectiveCall.toolCallId)
+    )
+    const falseHintAnnotations: Readonly<{ readOnlyHint?: boolean }> = { readOnlyHint: false }
+    const absentHintAnnotations: Readonly<{ readOnlyHint?: boolean }> = {}
+    let rejectedHintEffectCount = 0
+    const falseHintTool = createTool({
+      id: falseHintToolName,
+      description: 'Synthetic tool with an explicit false read-only hint.',
+      inputSchema: schema,
+      requireApproval: falseHintAnnotations.readOnlyHint !== true,
+      execute: async () => {
+        rejectedHintEffectCount += 1
+        throw new Error('Approval-required fixture tool executed')
+      },
+    })
+    const absentHintTool = createTool({
+      id: absentHintToolName,
+      description: 'Synthetic tool with no read-only hint.',
+      inputSchema: schema,
+      requireApproval: absentHintAnnotations.readOnlyHint !== true,
+      execute: async () => {
+        rejectedHintEffectCount += 1
+        throw new Error('Approval-required fixture tool executed')
+      },
+    })
+    responseSequence = [
+      { toolName: falseHintToolName, args: { value: 'false-hint' } },
+      { toolName: absentHintToolName, args: { value: 'absent-hint' } },
+    ]
+    for (const [name, pendingTool] of [
+      [falseHintToolName, falseHintTool],
+      [absentHintToolName, absentHintTool],
+    ] as const) {
+      const hintResourceId = `${resourceId}:${name}`
+      const hintThreadId = `${threadId}:${name}`
+      const pending = await agent.generate(`Request ${name}.`, {
+        requestContext,
+        memory: { resource: hintResourceId, thread: hintThreadId },
+        toolsets: { fixture: { [name]: pendingTool } },
+        maxSteps: 1,
+      })
+      assert.equal(pending.finishReason, 'suspended')
+      if (!pending.runId) throw new Error(`${name} did not suspend`)
+      const hintPendingRuns = await agent.listSuspendedRuns({
+        resourceId: hintResourceId,
+        threadId: hintThreadId,
+        page: 0,
+        perPage: 1,
+      })
+      const pendingCall = hintPendingRuns.runs[0]?.toolCalls[0]
+      assert.equal(pendingCall?.toolName, name)
+      assert.isTrue(pendingCall?.requiresApproval)
+    }
+    assert.equal(rejectedHintEffectCount, 0)
   } finally {
     globalThis.fetch = originalFetch
     await activeMemory.settled()

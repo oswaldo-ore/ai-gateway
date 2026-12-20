@@ -2,7 +2,7 @@ import { lookup } from 'node:dns/promises'
 import { BlockList, isIP } from 'node:net'
 import { addAbortListener } from 'node:events'
 import { randomUUID } from 'node:crypto'
-import { MCPClient } from '@mastra/mcp'
+import { MCPClient, type ToolAnnotations } from '@mastra/mcp'
 import { noopLogger } from '@mastra/core/logger'
 import { McpDiscoveryContract } from '../../application/contracts/mcp_discovery.contract.js'
 import type { McpTransportDiscoveryResult } from '../../application/contracts/mcp_discovery.contract.js'
@@ -136,6 +136,43 @@ export class MastraMcpClient extends McpDiscoveryContract {
     super()
   }
 
+  createFetchWithPolicy(
+    endpoint: string,
+    onResponse?: (response: Response) => void,
+    transport: typeof fetch = fetch
+  ): typeof fetch {
+    const url = new URL(endpoint)
+    const normalizedHost = url.hostname.replace(/^\[|\]$/g, '')
+    const allowLocal =
+      this.allowLocalHttp && (normalizedHost === 'localhost' || isLoopbackAddress(normalizedHost))
+    if (
+      !['http:', 'https:'].includes(url.protocol) ||
+      url.username.length > 0 ||
+      url.password.length > 0 ||
+      endpoint.includes('#') ||
+      (url.protocol === 'http:' && !allowLocal)
+    ) {
+      throw new Error('MCP destination rejected')
+    }
+    const deadline = AbortSignal.timeout(TOTAL_TIMEOUT_MS)
+    return async (input, init) => {
+      const requestUrl = new URL(input instanceof Request ? input.url : input.toString())
+      if (requestUrl.origin !== url.origin) throw new Error('MCP origin changed')
+      const signal = init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline
+      if (signal.aborted || !(await resolveAllowedAddresses(url.hostname, allowLocal, signal))) {
+        throw new Error('MCP destination check failed')
+      }
+      const response = await transport(requestUrl, {
+        ...init,
+        redirect: 'error',
+        credentials: 'omit',
+        signal: AbortSignal.any([signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
+      })
+      onResponse?.(response)
+      return response
+    }
+  }
+
   async discover(endpoint: string): Promise<McpTransportDiscoveryResult> {
     let url: URL
     try {
@@ -159,26 +196,12 @@ export class MastraMcpClient extends McpDiscoveryContract {
       return { status: 'connectionFailed' }
     }
 
-    const deadline = AbortSignal.timeout(TOTAL_TIMEOUT_MS)
     let receivedResponse = false
     let attemptedToolsList = false
     let authorizationStatus = false
     let bearerChallenge = false
     let resourceMetadataAdvertised = false
-    const fetchWithPolicy: typeof fetch = async (input, init) => {
-      const requestUrl = new URL(input instanceof Request ? input.url : input.toString())
-      if (requestUrl.origin !== url.origin) throw new Error('MCP origin changed')
-      const signal = init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline
-      attemptedToolsList ||= isToolListRequest(init)
-      if (signal.aborted || !(await resolveAllowedAddresses(url.hostname, allowLocal, signal))) {
-        throw new Error('MCP destination check failed')
-      }
-      const response = await fetch(requestUrl, {
-        ...init,
-        redirect: 'error',
-        credentials: 'omit',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
-      })
+    const fetchWithPolicy = this.createFetchWithPolicy(endpoint, (response) => {
       receivedResponse = true
       const challenge = response.headers.get('www-authenticate')
       if (response.status === 401 || response.status === 403) {
@@ -186,7 +209,10 @@ export class MastraMcpClient extends McpDiscoveryContract {
         bearerChallenge ||= hasBearerChallenge(challenge)
         resourceMetadataAdvertised ||= isAuthResource(challenge)
       }
-      return response
+    })
+    const discoveryFetch: typeof fetch = async (input, init) => {
+      attemptedToolsList ||= isToolListRequest(init)
+      return fetchWithPolicy(input, init)
     }
 
     const failure = (httpStatus?: number): McpTransportDiscoveryResult => {
@@ -207,7 +233,7 @@ export class MastraMcpClient extends McpDiscoveryContract {
           allowedHosts: [url.host],
           connectTimeout: REQUEST_TIMEOUT_MS,
           logger: () => undefined,
-          fetch: fetchWithPolicy,
+          fetch: discoveryFetch,
         },
       },
       timeout: REQUEST_TIMEOUT_MS,
@@ -223,13 +249,13 @@ export class MastraMcpClient extends McpDiscoveryContract {
       if (detail || !definitions) return failure(detail?.httpStatus)
 
       const tools: DiscoveredMcpToolDto[] = []
-      for (const { name, description, inputSchema } of Object.values(definitions)) {
+      for (const { name, description, inputSchema, annotations } of Object.values(definitions)) {
         if (!isJsonObject(inputSchema)) return { status: 'discoveryFailed' }
         tools.push({
           name,
           inputSchema,
-          protection: 'protected',
           ...(description === undefined ? {} : { description }),
+          ...(annotations === undefined ? {} : { annotations: mapAnnotations(annotations) }),
         })
       }
       return { status: 'ok', tools }
@@ -238,5 +264,23 @@ export class MastraMcpClient extends McpDiscoveryContract {
     } finally {
       await client.disconnect().catch(() => undefined)
     }
+  }
+}
+
+function mapAnnotations(
+  annotations: ToolAnnotations
+): NonNullable<DiscoveredMcpToolDto['annotations']> {
+  return {
+    ...(annotations.title === undefined ? {} : { title: annotations.title }),
+    ...(annotations.readOnlyHint === undefined ? {} : { readOnlyHint: annotations.readOnlyHint }),
+    ...(annotations.destructiveHint === undefined
+      ? {}
+      : { destructiveHint: annotations.destructiveHint }),
+    ...(annotations.idempotentHint === undefined
+      ? {}
+      : { idempotentHint: annotations.idempotentHint }),
+    ...(annotations.openWorldHint === undefined
+      ? {}
+      : { openWorldHint: annotations.openWorldHint }),
   }
 }

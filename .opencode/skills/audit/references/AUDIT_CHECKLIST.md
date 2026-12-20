@@ -6,5 +6,6 @@
 - [ ] Persistence, schema, transactions, concurrency and idempotency
 - [ ] Events, queues, cache and side effects
 - [ ] Architecture, DI, legacy compatibility and performance
+- [ ] Compare findings to owning artifact standards and distinguish static from compatibility/runtime evidence; see [DATABASE](../../../../docs/backend/architecture/DATABASE.md) for persistence checks
 - [ ] Existing tests, missing regressions and verification limitations
 Mark non-applicable items with a reason; never check an unverified item.

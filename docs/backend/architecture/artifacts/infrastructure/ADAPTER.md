@@ -8,6 +8,8 @@
 ## Responsibility
 Map SDK results and errors to a neutral application contract. No workflows or provider-specific types leak into Application.
 
+An Adapter owns integration-boundary mapping, not bounded transport (a [Client](CLIENT.md)), reusable application capabilities (an Application [Service](../application/SERVICE.md)), or reusable infrastructure capability (an [Infrastructure Service](SERVICE.md)). Keep provider types and normalization here; return only the neutral contract.
+
 ## Location
 `apps/backend/src/modules/{module}/infrastructure/adapters`.
 

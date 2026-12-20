@@ -22,6 +22,8 @@ One Action per cohesive use case. Compose independent Actions only when they hav
 | [Contract](artifacts/application/CONTRACT.md) | A neutral external integration boundary with real substitution need | Persistence abstraction by default or use-case execution |
 | [Repository](artifacts/infrastructure/REPOSITORY.md) | Persistence and executed model/collection/array/paginator or neutral typed results, including participation in the use case's transaction context | Use-case policy, transport, provider protocol |
 | [Client](artifacts/infrastructure/CLIENT.md) | Bounded external transport | Application workflow or business rules |
+| [Infrastructure Service](artifacts/infrastructure/SERVICE.md) | Reusable infrastructure capability | Application use-case policy, persistence or transport ownership |
+| [Infrastructure Helper](artifacts/infrastructure/HELPER.md) | Small pure infrastructure support | I/O, SDK access, workflow or business rules |
 | [Adapter](artifacts/infrastructure/ADAPTER.md) | Protocol/SDK mapping to or from a neutral contract | Workflow, transaction ownership, application policy |
 | [Controller](artifacts/presentation/CONTROLLER.md) | HTTP adaptation, DTO construction, and response mapping while delegating each operation to one principal Action | Business rules, repository coordination, Lucid, transaction ownership |
 
