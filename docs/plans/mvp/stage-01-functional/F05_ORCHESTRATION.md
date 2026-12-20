@@ -2,36 +2,34 @@
 Stage 1 — controlled functional MVP
 ## Objective and observable result
 Flujo texto público completo. F04-03 closes the D06 prerequisite; F05 implementation has not started and its task-specific gates still apply. Mastra owns native memory, tools, arguments, proposals, suspension, approval, rejection, resumption and result interpretation. Gateway owns trusted identity, isolation, channel communication, confirmation binding and dispatch safety. See [requirements](../REQUIREMENTS.md), [flow](../FUNCTIONAL_FLOW.md), [data/migrations](../DATA_MODEL.md) and [D06](../DECISIONS.md). Read the root/backend AGENTS and applicable architecture Quick Contracts before dispatching any F05 task.
-## Owner-approved refinement — implementation pending
+## Execution scope
+The owner authorized the F03/F04 prerequisite refinements and F05-01–04 on `feature/f05-orchestration-refinement` (PR #12). F02 and F06 changes are documentation only. F05 uses synthetic Evolution, Gemini and MCP fixtures. No new tables, custom MCP annotations or connected-project business rules.
 
-- F02: remove F02-07 WhatsApp dashboard from MVP; preserve REST and Evolution integration.
-- F03 prerequisite: preserve optional MCP annotations. Authorized public tools from the trusted configured project MCP with explicit readOnlyHint=true may execute directly; false, absent or untrusted classification requires confirmation. Protected or unknown protection remains blocked.
-- F04 prerequisite: selective native Mastra approval; preserve memory, isolation and existing receipt. Historical acceptance does not prove the new policy.
-- F05: natural-language confirmation or /confirmar; natural-language cancellation or /cancelar; ten-minute expiry from proposal presentation. Ambiguous replies never approve. Changed intent rejects the pending native proposal before processing the new intent.
-- Direct and confirmed calls share authorization, schema revalidation, atomic receipt and no-replay boundary. Revalidate classification before dispatch; subsequent calls apply the same policy.
-- F05 uses simulated Evolution and MCP; real integrations belong to F06. No new tables, custom annotations, consumer changes or business logic.
-- Before implementation reconcile F02–F06, D05/D06, REQUIREMENTS, FUNCTIONAL_FLOW, DATA_MODEL, HISTORY and affected traceability references. Reserve exact prerequisite paths and verify native APIs. Existing task gates remain blocked until resolved.
+Before F05 dispatch: accept [F03 annotation mapping and the D05 trusted authorization source](F03_MCP_INTEGRATION.md#f05-prerequisite--pending-refinement), then accept [F04 selective native approval](F04_AI_AGENTS.md#f05-prerequisite--pending-refinement). F04-03 remains accepted for its historical mandatory approval fixture. F05 tasks remain serial until the task-specific contracts and exact file reservations are verified.
 
 ## Tasks
 
 ### F05-01 — Procesar mensaje y propuesta
 - [ ] Accepted by orchestrator (PENDING)
 **Executability: BLOCKED.** D02 selected pg-boss per-key FIFO and bounded recovery; the handler remains responsible for idempotent effects. D06 and pre-dispatch review must settle the processing transaction, proposal result types, pending lookup and atomic outbound/processed transition, with typed contracts and exact integration paths.
-**Depends on:** F04-03. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
+**Depends on:** F04-03 and the F03/F04 prerequisite refinements above. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/messaging/application/actions/process_message.action.ts`
 - `apps/backend/src/modules/messaging/application/dtos/process_message.dto.ts`
 - `apps/backend/tests/unit/messaging/process_message.action.spec.ts`
-- `apps/backend/app/jobs/process_message.job.ts`
+- `apps/backend/src/modules/messaging/infrastructure/jobs/process_message.job.ts`
+- `apps/backend/src/modules/messaging/infrastructure/queues/whatsapp_inbound.queue.ts`
+- `apps/backend/providers/messaging.provider.ts`
 - `apps/backend/src/modules/messaging/infrastructure/models/message.model.ts`
 - `apps/backend/src/modules/messaging/infrastructure/repositories/message.repository.ts`
+- `apps/backend/tests/feature/messaging/process_message.spec.ts`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** CUSTOM — Gateway ingress and trusted context orchestration; native Mastra generation. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**
 - [ ] Resolve verified project, sender and conversation. Mastra loads native history and pending runs in that scope, and chooses whether to reply or propose a tool. Use the existing per-conversation processing order; do not create a second pending-approval store.
 - [ ] Route explicit confirmation or cancellation (natural language or /confirmar and /cancelar) to the exact native call. Ambiguous text never authorizes; changed intent rejects the old pending proposal before processing the new intent.
-- [ ] Run inbound processing in Compose; use selected D02 mechanism; add worker service only if required, reserve compose.yaml and exact worker entrypoint before dispatch.
+- [ ] Bind a D02 consumer to the existing `whatsapp-inbound` queue; its published payload already contains project, account, identity, conversation and message IDs. Validate once at the Job boundary, then resolve those IDs as a single trusted scope in persistence before invoking the agent. Verify Compose via the existing backend service; a separate worker service needs its own reservation and compatibility proof.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
-**Technical contract:** Claim pending message/conversation atomically; call agent; text response or proposal; block protected tools; persist result/outbound before processed marker.
+**Technical contract:** Claim a scoped inbound message atomically. Return a typed outcome that distinguishes text, an exact native pending proposal, no-op duplicates and failures; block protected or unclassified tools. A committed outbound intent and the inbound processed marker must be atomic. Do not hold a database transaction open across Mastra or provider calls. The crash recovery protocol for the interval between native generation and the commit still needs proof.
 **Ordered contract integration:**
 - [ ] Implement or verify: Claim pending message/conversation atomically.
 - [ ] Apply and verify: call agent.
@@ -45,7 +43,7 @@ Flujo texto público completo. F04-03 closes the D06 prerequisite; F05 implement
 
 ### F05-02 — Vincular la confirmación a la propuesta nativa
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** Mastra is the authority for approvals and rejections. Before implementation, the orchestrator must settle the channel confirmation reference and expiry, typed contracts and exact affected paths under D06.
+**Executability: BLOCKED.** Mastra is the authority for approvals and rejections. Before implementation, prove how a verified Evolution reply binds to exactly one presented proposal, including stale replies following replacement and restarts. The binding cannot rely on bare confirmation text or a sender-supplied digest. Authenticate or resolve the reference from trusted state under D06 and prove how the ten-minute presentation deadline is recovered.
 **Depends on:** F05-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/mcp/application/actions/request_tool_confirmation.action.ts`
 - `apps/backend/src/modules/mcp/application/dtos/request_tool_confirmation.dto.ts`
@@ -63,9 +61,9 @@ Flujo texto público completo. F04-03 closes the D06 prerequisite; F05 implement
 **Tests and acceptance:** Ambiguous reply no approval; modification invalidates; cancellation before claim; ten-minute expiry; changed intent rejects old proposal; natural language and commands. Each listed Action: dedicated Unit happy path and relevant rejection/failure; Feature exercises actual wiring and persistence with synthetic fixtures and fake external transports. Run applicable backend npm run typecheck, npm run build, npm test; migration tasks also isolated Ace status/run/rollback/reapply. Discovery-only tasks record inspected versions, signatures and reproducible spike evidence instead of inventing tests.
 **Blockers:** missing dependency, incompatible native API, unsafe destination, unresolved decision or required file outside reservation; stop and escalate after three attempts. **Checkpoint:** pending; record files, commands/exit/counts, review and next task in HISTORY; no duplicate checklist.
 
-### F05-03 — Confirmar y ejecutar
+### F05-03 — Ejecutar lecturas elegibles y llamadas confirmadas
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: BLOCKED.** D05/D06 must settle atomic claim API, current schema/config checks, actual result/uncertain mapping and no-replay transaction boundary. Orchestrator must amend this task with concrete typed contracts, exact affected paths and test inputs/results before implementation; no worker discretion.
+**Executability: BLOCKED.** The existing receipt repository exposes `register(proposal, expectedFingerprint)`, `reconcile(projectId, conversationId, receiptId, outcome)` and `find(projectId, conversationId, runId, toolCallId)`. These are the starting point for the shared dispatch boundary. The existing outcome permits a bounded receipt reference only; prove how the known sanitized tool result survives native continuation without copying it into the receipt. Before dispatch reserve all integration files and prove exact schema/policy revalidation and no replay on native recovery.
 **Depends on:** F05-02. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `apps/backend/src/modules/mcp/application/actions/confirm_tool_execution.action.ts`
 - `apps/backend/src/modules/mcp/application/dtos/confirm_tool_execution.dto.ts`
@@ -93,7 +91,8 @@ Flujo texto público completo. F04-03 closes the D06 prerequisite; F05 implement
 - `apps/backend/tests/unit/messaging/complete_message_processing.action.spec.ts`
 - `apps/backend/src/modules/messaging/infrastructure/models/message.model.ts`
 - `apps/backend/src/modules/messaging/infrastructure/repositories/message.repository.ts`
-- `apps/backend/app/jobs/deliver_message.job.ts`
+- `apps/backend/src/modules/messaging/infrastructure/jobs/deliver_message.job.ts`
+- `apps/backend/tests/feature/messaging/complete_message_processing.spec.ts`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.
 **Native capability / controlled coupling:** RESEARCH — native tool result continuation and memory; no workflow engine. See D12 in [DECISIONS](../DECISIONS.md) for locked versions, official reference entry points and evidence rules. Classification is a planning decision, not proof of installed API support. Before dispatch, orchestrator records exact package/version, version-matched official source/signature, minimal config, integration files, limitations and applicable Unit/Feature proof; unresolved evidence blocks implementation. Keep SDK types in authorized infrastructure, HTTP in Presentation, typed neutral Application contracts and approved DI/Vine/concrete repository exceptions. No extra wrapper or contract merely for portability. Custom work limited to listed Gateway invariants and proven native gaps; no architecture exception without owner approval.
 **Ordered implementation steps (substeps, not independent task acceptance):**

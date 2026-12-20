@@ -15,7 +15,8 @@ Controlled real-world acceptance test. Initial state: previous phase F05 accepte
 **Ordered implementation steps (substeps, not independent task acceptance):**
 - [ ] Verify two projects with distinct instructions/tools, dynamic discovery after tool add/remove, two senders and memory after restart.
 - [ ] Exercise multi-webhook expense fixture: 50 Bs → missing category → eligible read-only lookup without approval → create approval → register approval; repeat equivalent inventory fixture.
-- [ ] Verify no repeated valid data request, no fabricated success, independent policy per call, missing/false hints require approval, ten-minute expiry, changed intent and commands, modified args invalidate, protected blocked, injected instructions cannot bypass, no secrets in memory, uncertain no replay.
+- [ ] Verify no repeated valid data request, no fabricated success and independent policy per call. False, missing or untrusted hints require approval for authorized public tools; protected or unknown authorization blocks even with an explicit true hint. Exercise the common dispatch guard on both paths.
+- [ ] Verify ten-minute expiry, changed intent, explicit natural language and commands, ambiguous replies, modified arguments, injected instructions, no secrets in memory and no replay after uncertain dispatch.
 - [ ] Verify build, compose startup, health, PostgreSQL, migrations, CLI, independent REST, Evolution webhook using the authentication mechanism confirmed in F02-01, authorized internal MCP, fake Gemini, memory persistence after recreation, secret-free image, no fixed IP/local paths and tenant isolation; record evidence per item.
 **Docker acceptance:** D13 applies; record exact Compose commands, exit codes, persistence/network evidence and limitations in existing task checkpoint. Use isolated fixtures; no live external calls without user authorization.
 **Technical contract:** Fake Evolution/Gemini/MCP: create two projects, QR, text, discover, approve, cancel, protected blocked, duplicate, cross-project denied; run full backend tests.
@@ -28,7 +29,7 @@ Controlled real-world acceptance test. Initial state: previous phase F05 accepte
 
 ### F06-02 — Manual end-to-end procedure
 - [ ] Accepted by orchestrator (PENDING)
-**Executability: READY.** Verification-only task; use accepted dependency evidence and existing tests/phase document; no design or code changes. Record exact commands/results or user evidence; stop on failure.
+**Executability: BLOCKED until F06-01 acceptance and separate authorization.** Verification-only task; use accepted dependency evidence and existing tests/phase document. Record exact commands/results or user evidence; stop on failure.
 **Depends on:** F06-01. **Worker:** medium; serial until exact reservations approved (shared routes/migrations/config conflict). **Allowed scope / artifacts:**
 - `docs/plans/mvp/stage-01-functional/F06_FUNCTIONAL_ACCEPTANCE.md`
 **Minimum scope control:** Objective is the task title and observable acceptance below. Reuse existing native framework/package facilities and listed artifacts only; no additional abstraction, table, contract or future-phase behavior without approved evidence. If a native API or contract is unresolved, perform discovery only and stop before implementation. Orchestrator resolves decisions, not worker.

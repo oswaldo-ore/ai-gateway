@@ -6,4 +6,4 @@ R13 dynamic project agent configuration and current MCP schemas; R14 native pers
 
 R17 Docker functional MVP: build/start backend and PostgreSQL, migrations and CLI, independent REST/Evolution/webhooks/MCP connectivity, Gemini, persistent native memory and DB after recreation, no image secrets or fixed IP/local paths, tenant isolation and full user-authorized WhatsApp flow. F00–F06 mandatory; later features preserve Docker compatibility.
 
-R06/R15 clarification: explicit natural language or /confirmar and /cancelar; ten-minute proposal expiry; ambiguous replies never approve; changed intent rejects the old pending proposal before processing the new one.
+R06/R15 clarification: accept explicit natural language or `/confirmar` and `/cancelar`; confirmation expires ten minutes after proposal presentation. Ambiguous replies never approve. Changed intent rejects the old pending proposal before processing the new one. Classification uses only the trusted authorization source and standard MCP annotations; tool names, descriptions and model judgments do not classify tools, and custom annotations are out of scope.

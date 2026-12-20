@@ -1,7 +1,7 @@
 # Functional flow
 Admin bootstrap via CLI → native admin login → create project and `PROJECT_TOKEN` → configure agent → deploy `EVOLUTION_API_URL` and `EVOLUTION_API_KEY` in the AI Gateway backend environment → validate the absolute URL syntax (HTTP or HTTPS; hostname required) → authenticated project calls Gateway REST to provision its own WhatsApp account → Gateway generates the Evolution instance name and creates it → QR → Evolution webhook updates connection state and connected account phone number → consumer project reads normalized state through Gateway REST. DNS/reachability is not preflighted; the actual Evolution request determines whether the configured host is reachable. Consumer project implements its own UI; Gateway exposes REST only.
 
-The administrator optionally configures `projects.mcp_endpoint` in the existing Projects create/edit modal alongside ProjectConfig. No MCP module, table or separate screen exists. Project-to-Gateway REST requests authenticate with `PROJECT_TOKEN`; the project does not submit or select the MCP endpoint. A later F03-02 subtask will use the stored Project field for MCP transport and discovery; no connection test or tool discovery is part of the endpoint-field task.
+The administrator optionally configures `projects.mcp_endpoint` in the existing Projects create/edit modal alongside ProjectConfig. No endpoint-management UI or table exists. Project-to-Gateway REST requests authenticate with `PROJECT_TOKEN`; the project does not submit or select the MCP endpoint. F03-02 uses the stored field for internal MCP transport and discovery; editing the endpoint does not make a network request.
 Evolution instance-level webhook → one Gateway callback route → `ReceiveEvolutionWebhookAction` resolves the stored instance/account and dispatches by event type → `CONNECTION_UPDATE` updates connection state and verified owner phone; `MESSAGES_UPSERT` persists/deduplicates inbound text and atomically enqueues it through D02; `MESSAGES_UPDATE` updates an existing outbound message status → successful webhook acknowledgement after commit/durable acceptance.
 
 Target F05 flow: the inbound job runs in conversation order → Mastra responds or proposes a tool → Gateway checks trusted protection policy → selective confirmation under [D05/D06](DECISIONS.md) (eligible trusted authorized public read-only calls proceed directly) → atomic execution receipt before MCP dispatch → known result interpreted by Mastra → outbound persisted → Evolution delivery. F05 blocks protected tools; F07 adds MCP-standard OAuth 2.1 Authorization Code + PKCE and a browser link. After OAuth, recover the objective, revalidate the proposal and require fresh approval. Every subsequent call independently applies the same policy. Explicit natural language or /confirmar and /cancelar are supported; confirmation expires ten minutes from presentation. Changed intent rejects the pending native proposal before processing the new intent. Only changes affecting the authorized operation invalidate confirmation; cancellation is allowed before reservation and ambiguous replies never approve. Uncertain dispatches are reconciled without reexecution. New arrivals during execution remain pending.
@@ -22,7 +22,7 @@ flowchart TD
  F --> J[Persist account state and verified owner phone]
  G --> K[Persist deduplicated inbound text + atomic D02 job]
  H --> L[Update existing outbound message status]
- K --> M[Existing ordered message orchestration]
+ K --> M[Ordered message processing in F05]
  M --> N[Mastra]
  N --> O{Tool?}
  O -->|No| P[Persist response]
@@ -30,7 +30,7 @@ flowchart TD
  Q --> V{Authorized public?}
  V -->|No| P
  V -->|Yes| W{Trusted readOnlyHint true?}
- W -->|Yes| S[Atomic claim and MCP]
+ W -->|Yes| S[Shared revalidation, atomic receipt, then MCP]
  W -->|No| R[Exact confirmation]
  R --> S
  S --> P
