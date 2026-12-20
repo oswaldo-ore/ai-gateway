@@ -3,7 +3,7 @@
 Gateway de integración con un panel para administrar proyectos, configuración del agente y credenciales. AdonisJS sirve el panel Inertia + React desde `apps/backend`.
 
 - **Sin Docker:** sigue los pasos de este README.
-- **Con Docker:** sigue la [guía de Docker Compose](docs/DOCKER.md).
+- **Con Docker:** sigue la [guía de Docker Compose](docs/DOCKER.md) para levantar el Gateway y PostgreSQL 17, aplicar las migraciones y conectar Evolution y Gemini. La [verificación de MCP](docs/DOCKER.md#verifica-el-servidor-mcp) comprueba desde el contenedor que el catálogo del servidor es accesible, sin ejecutar herramientas.
 
 ## Desarrollo local sin Docker
 
