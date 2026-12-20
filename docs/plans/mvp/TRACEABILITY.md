@@ -14,7 +14,7 @@ Webhook event routing traceability: `CONNECTION_UPDATE` → F02-05 account state
 | F05-01–04 | Message orchestration and tool execution | F05-01–04 | Retained |
 | F06-01–02 | Functional regression and manual acceptance | F06-01–02 | Retained |
 | F07-01–05 | Delegated auth | F07-01–04 | Conserved |
-| F08-01–05 | Mastra/Gemini/memory | F04-01–03 (basic memory); F08-01–02 (optional optimization) | Native reuse |
+| F08-01–05 | Mastra/Gemini/memory | F04-01–03 (persistent + semantic conversation memory); F08-01–02 (optional optimization beyond F04 RAG) | Native reuse |
 | F09-01–06 | MCP | F03-02; F07-04 | Reorganized |
 | F10-01–06 | Confirmation/execution | F04-03; F05-02–04; F13-02–03 | Split minimum/hardening |
 | F11-01–05 | Orchestration | F05-01–04 | Conserved |
@@ -27,6 +27,6 @@ Requirements mapping: R01 F01/F06/F15; R02 F01-05/F02-01–06/F15 (PROJECT_TOKEN
 
 R13 F01/F03/F04/F06; R14 F00/F04/F05/F06; R15 F04/F05/F06; R16 F07-04. Existing IDs retained; F08 basic memory responsibilities moved to F04 without adding duplicate tasks.
 
-R17: F00-01/02/03/05/06 foundations; F01-03/05 persistence and CLI; F02-01–06 Evolution account provisioning, QR/connection lifecycle, webhooks, phone identity and text messaging; F02-07 WhatsApp admin listing; F03-01 Project MCP endpoint field and F03-02 deferred transport/discovery; F04-01/03 native persistent memory; F05-01/04 orchestration; F06-01/02 functional acceptance; F07-03/F08-02/F09-02/F10-02/F11-02/F12-02/F13-02/F14-03/F15-02 incremental extensions. Existing IDs/dependencies retained.
+R17: F00-01/02/03/05/06 foundations; F01-03/05 persistence and CLI; F02-01–06 Evolution account provisioning, QR/connection lifecycle, webhooks, phone identity and text messaging; F02-07 WhatsApp admin listing; F03-01 Project MCP endpoint field and F03-02 transport/discovery (accepted); F04-01/03 native persistent semantic memory; F05-01/04 orchestration; F06-01/02 functional acceptance; F07-03/F08-02/F09-02/F10-02/F11-02/F12-02/F13-02/F14-03/F15-02 incremental extensions. Existing IDs/dependencies retained.
 
 Audit closure dependencies: D02 F00-05 → F02-05/F05/F09; D05 F03-02 → F05-03; D06 F04-03 → F05; D13 base F00-02 → F01, transport F03-02 (deferred) → F05-03, functional F06 → F07. Existing serial task chain retained.
