@@ -5,10 +5,10 @@ description: Orchestrate authorized plan tasks through bounded delegation, indiv
 # Execute plan
 
 ## Authority and mode
-The primary orchestrator owns scope, scheduling, decisions, acceptance, plan checklists and execution history. `/next` executes one task; `/execute-plan` continues only through the explicitly authorized phase or task range. Never cross approval gates. Read AGENTS.md if not loaded, the active plan index and only relevant sections/subplans. Read history and evidence selectively. Record authorized execution scope and mode in the owning index when granted or changed. On interruption use resume-plan and reuse its recovery results. Inspect branch and local changes once at entry or when state changes. Preserve unrelated work.
+The primary orchestrator owns scope, scheduling, decisions, acceptance, plan checklists and execution history. Use the model and reasoning level configured for the orchestrator agent; this skill does not override agent configuration. `/next` executes one task; `/execute-plan` continues only through the explicitly authorized phase or task range. Never cross approval gates. Read AGENTS.md if not loaded, the active plan index and only relevant sections/subplans. Read history and evidence selectively. Record authorized execution scope and mode in the owning index when granted or changed. On interruption use resume-plan and reuse its recovery results. Inspect branch and local changes once at entry or when state changes. Preserve unrelated work.
 
 ## 1. Prepare tasks
-1. Select only unchecked executable task-acceptance items whose dependencies are satisfied. Functional-scope checkboxes are not scheduling authority.
+1. Select only unchecked executable task-acceptance items whose dependencies are satisfied. Functional-scope checkboxes and subordinate step checkboxes are not scheduling authority.
 2. Use the task ID and title exactly as defined in the active plan. Never invent execution-only IDs or silently split a planned task. If decomposition is necessary, update the plan and obtain approval first.
 3. Identify objective, acceptance criteria, dependencies, affected flow, required checks and exclusions.
 4. Check branch and working-tree changes once at entry or when state changes.
@@ -16,7 +16,7 @@ The primary orchestrator owns scope, scheduling, decisions, acceptance, plan che
 6. Do not start work beyond the authorized scope.
 
 ## 2. Delegate safely
-- The primary orchestrator uses GPT-6.2 Medium and owns recovery, dependency/architecture decisions, supervision, integration and acceptance.
+- The primary orchestrator owns recovery, dependency/architecture decisions, supervision, integration and acceptance. Its model and reasoning level come from the configured OpenCode agent profile.
 - Use configured `worker-low` for small/mechanical changes and straightforward tests; use `worker-medium` for compatibility, technical investigation and difficult regressions. Verify agent, model and variant references against the available OpenCode catalog; never guess or claim an unverified profile. Reuse a suitable worker. If only one suitable worker is available, work serially.
 - Delegate at most two implementation tasks concurrently, and only when dependencies, write sets and mutable resources are independent. If files overlap, serialize or use isolated Git worktrees and integrate in order.
 - TypeScript/AdonisJS compatibility and Japa/testing may be separate assignments only when independent. Keep Docker and testing-guard ownership separate. Serialize framework changes and regressions that depend on them.
@@ -43,9 +43,9 @@ For each delivery:
 5. Inspect test quality and execution evidence. Re-run only checks that are missing, stale, invalidated or insufficient.
 6. Confirm no unapproved files, resources or scope were changed.
 
-If any criterion fails, keep the task unchecked and return focused corrections. If all criteria pass, accept it and immediately update the task's authoritative acceptance checkbox.
+If any criterion fails, keep the task's authoritative acceptance checkbox unchecked and return focused corrections. If all criteria pass, accept it and immediately update that checkbox. Subordinate step checkboxes may reflect verified progress but never replace task acceptance.
 
-Workers never update shared progress. The orchestrator alone writes plan checklists and execution history. Record the result in the history location defined by the owning plan: inline in its index/README or in its linked HISTORY.md. Append one concise event for each accepted task and meaningful blocker or reopening, always using the original plan task ID. Do not require a separate HISTORY.md when the plan uses inline history. Use evidence/<task-id>.md only for substantial evidence; link it from history rather than copying it. Do not create per-attempt logs, per-task reports or checkpoint files.
+Workers never update shared progress. The orchestrator alone writes plan checklists and execution history. Record the result in the history location defined by the owning plan: inline in its index/README or in its linked HISTORY.md. Append one concise event for each accepted task and meaningful blocker or reopening, always using the original plan task ID. Use the status terms Accepted, Blocked and Reopened; a worker's Completed status is not task acceptance. Do not require a separate HISTORY.md when the plan uses inline history. Use evidence/<task-id>.md only for substantial evidence; link it from history rather than copying it. Do not create per-attempt logs, per-task reports or checkpoint files.
 
 ## 5. Integrate and close
 After all tasks in the authorized phase are accepted:
