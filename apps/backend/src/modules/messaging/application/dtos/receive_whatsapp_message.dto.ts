@@ -8,7 +8,7 @@ export const ReceiveWhatsappMessageDto = Build.dto({
   validator: {
     projectId: vine.string().uuid(),
     accountId: vine.string().uuid(),
-    fromMe: vine.boolean(),
+    fromMe: vine.boolean({ strict: true }),
     providerMessageId: vine.string().optional(),
     remoteJid: vine.string().optional(),
     remoteJidAlt: vine.string().optional(),

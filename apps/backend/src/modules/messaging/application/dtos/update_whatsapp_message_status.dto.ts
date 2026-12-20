@@ -8,7 +8,7 @@ export const UpdateWhatsappMessageStatusDto = Build.dto({
   validator: {
     projectId: vine.string().uuid(),
     fromMe: vine.boolean({ strict: true }),
-    providerMessageId: vine.string().optional(),
+    providerMessageId: vine.string(),
     status: vine.string(),
   },
   messages: {},
