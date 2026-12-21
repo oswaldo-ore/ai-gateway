@@ -12,6 +12,7 @@ Webhook event routing traceability: `CONNECTION_UPDATE` → F02-05 account state
 | F04-01–05 | AI agents and native memory | F04-01–05 | Retained |
 | F05-01–04 | Message orchestration and tool execution | F05-01–04 | Retained |
 | F06-01–02 | Functional regression and manual acceptance | F06-01–02 | Retained |
+| [F06-03](stage-01-functional/F06_FUNCTIONAL_ACCEPTANCE.md#f06-03--global-ai-provider-and-model-selection) | R04 global provider/model selection | F06-03 | Planned; execution pending authorization |
 | F07-01–05 | Delegated auth | F07-01–04 | Conserved |
 | F08-01–05 | Mastra/Gemini/memory | F04-01–03 (persistent conversational memory); F08-01–02 (optional semantic memory/RAG evaluation) | Deferred until measured need |
 | F09-01–06 | MCP | F03-02; F07-04 | Reorganized |

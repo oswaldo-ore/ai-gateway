@@ -200,7 +200,18 @@ export class ProcessMessageAction {
     claim: ClaimedProcessMessage,
     reply: AgentReplyDto
   ): Promise<ProcessMessageOutcome> {
-    const replyText = reply.status === 'text' ? reply.text : null
+    let replyText: string | null = null
+    switch (reply.status) {
+      case 'text':
+        replyText = reply.text
+        break
+      case 'generationUnavailable':
+        replyText = 'No pude generar una respuesta en este momento.'
+        break
+      case 'discoveryUnavailable':
+        replyText = 'No pude consultar las herramientas en este momento.'
+        break
+    }
     const completed = await this.completeProcessing(
       dto,
       claim,

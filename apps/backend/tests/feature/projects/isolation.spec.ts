@@ -38,7 +38,13 @@ test('keeps project credentials, instructions, tool catalogs, REST data, and Mas
     schemaName: memorySchema,
   }
   const providerRequests: string[] = []
-  let adapter = new MastraAgentAdapter(database, 'synthetic-gemini-key')
+  const generation = {
+    model: { id: 'google/gemini-3.5-flash', apiKey: 'synthetic-gemini-key' },
+    available: true,
+    provider: 'gemini',
+    configuredModel: 'gemini-3.5-flash',
+  } satisfies ConstructorParameters<typeof MastraAgentAdapter>[1]
+  let adapter = new MastraAgentAdapter(database, generation)
   let projectIds: string[] = []
 
   try {
@@ -190,7 +196,7 @@ test('keeps project credentials, instructions, tool catalogs, REST data, and Mas
     await adapter.reply(turn(0, projectScopes[0], 'same phone tenant A marker'))
     await adapter.reply(turn(1, projectScopes[1], 'same phone tenant B marker'))
     await adapter.close()
-    adapter = new MastraAgentAdapter(database, 'synthetic-gemini-key')
+    adapter = new MastraAgentAdapter(database, generation)
     await adapter.reply(turn(0, projectScopes[0], 'tenant A after restart'))
     await adapter.reply(turn(1, projectScopes[1], 'tenant B after restart'))
     await adapter.reply(turn(0, otherSenderScope, 'different sender marker'))

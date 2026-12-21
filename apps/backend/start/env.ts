@@ -22,8 +22,13 @@ export default await Env.create(new URL('../', import.meta.url), {
   APP_KEY: Env.schema.secret(),
   APP_URL: Env.schema.string({ format: 'url', tld: false }),
 
-  // Gemini
+  // AI generation
+  AI_PRIMARY_PROVIDER: Env.schema.string.optional(),
   GOOGLE_API_KEY: Env.schema.secret.optional(),
+  GEMINI_MODEL: Env.schema.string.optional(),
+  OPENROUTER_API_KEY: Env.schema.secret.optional(),
+  OPENROUTER_MODEL: Env.schema.string.optional(),
+  OPENROUTER_BASE_URL: Env.schema.string.optional(),
 
   // F05 — maximum dispatched tool calls per native agent run
   F05_MAX_TOOL_CALLS: (key, value) => {

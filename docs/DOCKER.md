@@ -40,6 +40,7 @@ Para usar WhatsApp y el agente, completa también estas variables en `apps/backe
 | Variable | Valor |
 |---|---|
 | `GOOGLE_API_KEY` | Clave de Gemini para generar respuestas. |
+| `GEMINI_MODEL` | Modelo global de Gemini, sin prefijo `google/`. Si no se configura, usa `gemini-3.5-flash`. Para cambiarlo, sigue el [procedimiento de cambio de proveedor o modelo](#select-the-ai-provider-f06-03). |
 | `F05_MAX_TOOL_CALLS` | Límite de llamadas MCP por ejecución del agente, de `1` a `10`. El valor predeterminado es `10`. |
 | `EVOLUTION_API_URL` | URL de Evolution alcanzable desde el contenedor. Si ambos comparten una red Docker, usa el alias y puerto de Evolution en esa red. |
 | `EVOLUTION_API_KEY` | Clave de la API de Evolution que permite al Gateway administrar instancias y enviar mensajes. |
@@ -98,6 +99,52 @@ if (result.status !== "ok") {
 ```
 
 Comprueba que aparezcan las herramientas públicas que esperas para el proyecto. Si devuelve `authorizationRequired`, ese endpoint requiere autenticación y no es la superficie pública para esta fase. `connectionFailed` indica que debes revisar la URL, el alcance de red y las restricciones de transporte. Para verificar además el recorrido desde WhatsApp, prueba luego una herramienta de lectura inocua publicada con `readOnlyHint: true`.
+
+## Select the AI provider (F06-03)
+
+Set one provider for the whole Gateway in `apps/backend/.env`. Existing environments default to Gemini:
+
+```dotenv
+AI_PRIMARY_PROVIDER=gemini
+GOOGLE_API_KEY=<gemini-key>
+GEMINI_MODEL=gemini-3.5-flash
+```
+
+For OpenRouter, use the exact `publisher/model` ID from OpenRouter, including `:free` if applicable. Select a model that supports tools. There is no default OpenRouter model or Gateway fallback to a paid model. IDs in the `openrouter/` routing namespace are not accepted. Both values below are required to generate replies. If either is missing, the backend starts and returns the generation-unavailable notice without calling a model provider.
+
+```dotenv
+AI_PRIMARY_PROVIDER=openrouter
+OPENROUTER_API_KEY=<openrouter-key>
+OPENROUTER_MODEL=<publisher/model-id>
+```
+
+For the first run of a new image, follow the build and startup steps above. Before switching provider **or model** on an existing stack, stop new test traffic at the sender or ingress, let queued and active turns finish, and resolve or cancel pending approvals with the original model. Keep ingress paused through the switch. In a stack that has already handled turns, check the queues and Mastra storage with these read-only counts:
+
+```powershell
+@'
+SELECT name, state, count(*)
+FROM pgboss.job
+WHERE name IN ('whatsapp-inbound', 'whatsapp-outbound')
+  AND state IN ('created', 'retry', 'active', 'failed')
+GROUP BY name, state;
+SELECT count(*) AS suspended_snapshots
+FROM mastra.mastra_workflow_snapshot WHERE snapshot->>'status' = 'suspended';
+SELECT count(*) AS suspended_runs
+FROM mastra.mastra_workflow_runs WHERE status = 'suspended';
+'@ | docker compose --env-file apps/backend/.env exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+Expect no queue rows and zero suspended counts. If a query fails or returns work, investigate before switching. Do not delete queue jobs or snapshots as part of a model switch. A provider change sends future turns, including relevant scoped history and tool results, to the newly selected provider.
+
+Once idle, update the environment and recreate only the backend in the same Compose project:
+
+```powershell
+docker compose --env-file apps/backend/.env config --quiet
+docker compose --env-file apps/backend/.env up -d --wait --no-deps backend
+docker compose --env-file apps/backend/.env logs --tail 50 backend
+```
+
+Reuse your existing `-p` and `-f` options if you started with a named project or override. Keep PostgreSQL and Evolution running. From the test sender, send a text prompt, then request a harmless tool (for example, create a synthetic note). Reply to the exact confirmation with `/confirmar` and check that there is one effect and one result. Verify the provider and model in the Gateway logs. To roll back, repeat the same idle check, select `gemini`, and recreate only the backend. The PostgreSQL volume stays in place. Audio transcription is planned in F10 and is not part of this switch.
 
 ## Verificar, detener y volver a arrancar
 

@@ -1,0 +1,19 @@
+# Audit: F06-03 global AI provider and model selection
+
+Revision: `feature/f06`, including the existing staged F06 baseline. Scope: environment and Compose, AI composition, native generation/approval, and WhatsApp text ingress. Installed: AdonisJS Core 7.7.2, Mastra Core 1.91.0, MCP 2.13.2, Memory 1.45.0, and PostgreSQL storage adapter 1.41.1.
+
+| ID | Severity | File:line | Artifact | Finding | Affected flow | Correction / verification |
+|---|---|---|---|---|---|---|
+| F06-03-A01 | Medium | `apps/backend/providers/ai.provider.ts:15–36`, `apps/backend/src/modules/ai/infrastructure/adapters/mastra_agent.adapter.ts:48–80` | Provider / Adapter | The Adonis Provider injects a raw key and model name; the adapter itself constructs a Google model. | Startup and all Mastra turns. | Have the existing Provider construct the selected native model and inject it; retain the current reply, proposal, approval, memory and dispatch contracts. Native compatibility must be demonstrated before code changes. |
+| F06-03-A02 | Medium | `apps/backend/src/modules/ai/infrastructure/adapters/mastra_agent.adapter.ts:102–130,158–222` | Adapter / F06-03 switch gate | Pending runs are located by the existing agent and thread identity. In the isolated native probe, explicitly approving a persisted Gemini proposal after recreating the agent with OpenRouter executed the fake effect before the first OpenRouter request. OpenRouter then received the tool result with the original call ID and completed the same run. Restart alone produced no effect. | Pending MCP confirmation across a provider/model switch. The new provider may receive the result of an earlier proposal, and the effect can precede any provider error. | Stop under the owner’s switch gate. Seek approval for a controlled switch with no pending runs, or a provider/model-bound approval policy. Do not change the approval policy implicitly. |
+
+## Native compatibility evidence
+
+The isolated worker ran a standalone Node probe with the installed Mastra Agent, Memory and PostgresStore, intercepted `fetch`, and disposable schemas in `ai_gateway_test` on port `56489`. The final run exited `0` with two Gemini and six OpenRouter requests intercepted and no rejected destinations. All probe schemas were removed. Two earlier attempts exposed fixture mismatches (Gemini JSON request shape and the draft-07 `$schema` included in the tool declaration); these did not require product changes.
+
+- Native `{ id: 'openrouter/vendor/model:free', apiKey }` issued `POST https://openrouter.ai/api/v1/chat/completions`, Bearer-authenticated, with exact body model `vendor/model:free`. The synthetic key was absent from URLs and request bodies. No additional package, transport, or storage change was needed.
+- OpenRouter generated text, recovered prior Gemini user and assistant messages from the same PostgreSQL thread after recreation, called a read tool with structured arguments, and consumed its result.
+- A protected OpenRouter tool suspended before any effect, resumed after approval and recreation, and executed the fake callback once. Replaying the same continuation failed with `AGENT_RESUME_NO_SNAPSHOT_FOUND`, with no extra request or effect.
+- The built-in adapter also recognizes `OPENROUTER_BASE_URL` (source inspection only); a future implementation must verify the intended destination with synthetic credentials. Startup validation, Gateway receipts, Compose propagation, and live providers were not tested by this probe.
+
+Audio audit: no runtime transcriber or `audioMessage` handler exists in `apps/backend`; the planned audio flow belongs to [F10](../stage-02-extensions/F10_AUDIO.md). The current Evolution ingress accepts supported private text only. F06-03 does not claim audio regression testing against an implemented transcription flow.

@@ -18,7 +18,7 @@ Use create-plan, execute-plan, resume-plan, testing, review, audit and atomic-co
 - [F03 MCP_INTEGRATION](stage-01-functional/F03_MCP_INTEGRATION.md)
 - [F04 AI_AGENTS](stage-01-functional/F04_AI_AGENTS.md)
 - [F05 ORCHESTRATION](stage-01-functional/F05_ORCHESTRATION.md)
-- [F06 FUNCTIONAL_ACCEPTANCE](stage-01-functional/F06_FUNCTIONAL_ACCEPTANCE.md)
+- [F06 FUNCTIONAL_ACCEPTANCE](stage-01-functional/F06_FUNCTIONAL_ACCEPTANCE.md) — regression, manual acceptance, and [F06-03 global provider/model selection](stage-01-functional/F06_FUNCTIONAL_ACCEPTANCE.md#f06-03--global-ai-provider-and-model-selection). The owner has authorized F06-03 local execution with synthetic providers only, subject to its compatibility gates. Live verification and commits require separate authorization; no push or PR update.
 - [F07 DELEGATED_AUTH](stage-02-extensions/F07_DELEGATED_AUTH.md)
 - [F08 CONVERSATIONS_MEMORY](stage-02-extensions/F08_CONVERSATIONS_MEMORY.md)
 - [F09 ASYNC_PROCESSING](stage-02-extensions/F09_ASYNC_PROCESSING.md)

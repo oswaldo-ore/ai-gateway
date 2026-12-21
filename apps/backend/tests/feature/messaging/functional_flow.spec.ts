@@ -58,8 +58,13 @@ const scenarios = [
   },
 ] as const
 
-for (const scenario of scenarios) {
-  test(`runs the synthetic ${scenario.name} flow through Evolution, pg-boss, native Mastra and durable MCP approval`, async ({
+const flows = [
+  ...scenarios.map((scenario) => ({ scenario, provider: 'gemini' as const })),
+  { scenario: scenarios[1], provider: 'openrouter' as const },
+]
+
+for (const { scenario, provider } of flows) {
+  test(`runs the synthetic ${scenario.name} flow through ${provider}, Evolution, pg-boss and durable MCP approval`, async ({
     assert,
     client,
   }) => {
@@ -81,6 +86,10 @@ for (const scenario of scenarios) {
     await db.from('whatsapp_accounts').where('id', account.id).update({ status: 'CONNECTED' })
 
     let modelStep = 0
+    let continuationUnavailable = provider === 'gemini' && scenario.name === 'inventory'
+    const openRouterModel = 'synthetic-owner/synthetic-model:free'
+    const modelKey = 'synthetic-model-key'
+    let modelQuotaExhausted = false
     const lookupTool = `${scenario.name}_catalog`
     const createTool = `create_${scenario.name}`
     const registerTool = `register_${scenario.name}`
@@ -157,10 +166,85 @@ for (const scenario of scenarios) {
         }
         throw new Error(`Unexpected synthetic MCP method: ${message.method}`)
       }
-      if (url.hostname === 'generativelanguage.googleapis.com') {
-        modelRequests.push(await request.text())
+      const isOpenRouter = provider === 'openrouter'
+      const providerUrl = isOpenRouter
+        ? 'https://openrouter.ai/api/v1/chat/completions'
+        : 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'
+      if (url.href === providerUrl) {
+        const modelRequest = await request.text()
+        const body = isOpenRouter ? JSON.parse(modelRequest) : undefined
+        modelRequests.push(modelRequest)
+        if (isOpenRouter) {
+          assert.equal(body.model, openRouterModel)
+          assert.equal(request.headers.get('authorization'), `Bearer ${modelKey}`)
+          assert.notInclude(modelRequest, modelKey)
+          if (modelQuotaExhausted) {
+            return Response.json(
+              { error: { code: 429, message: 'Synthetic daily limit exceeded' } },
+              { status: 429 }
+            )
+          }
+        }
+        if (modelStep === 4 && continuationUnavailable) {
+          continuationUnavailable = false
+          return Response.json(
+            {
+              error: {
+                code: 503,
+                status: 'UNAVAILABLE',
+                message: 'Synthetic provider unavailable',
+              },
+            },
+            { status: 503 }
+          )
+        }
         const step = modelResponses[modelStep++]
-        if (!step) throw new Error('Synthetic Gemini response sequence exhausted.')
+        if (!step) throw new Error('Synthetic model response sequence exhausted.')
+        if (isOpenRouter) {
+          const message =
+            'text' in step
+              ? { role: 'assistant', content: step.text }
+              : {
+                  role: 'assistant',
+                  content: null,
+                  tool_calls: [
+                    {
+                      id: `fixture-call-${modelStep}`,
+                      type: 'function',
+                      ...(body.stream === true ? { index: 0 } : {}),
+                      function: { name: step.name, arguments: JSON.stringify(step.args) },
+                    },
+                  ],
+                }
+          const metadata = {
+            id: `fixture-generation-${modelStep}`,
+            created: 1,
+            model: openRouterModel,
+          }
+          const finishReason = 'text' in step ? 'stop' : 'tool_calls'
+          if (body.stream === true) {
+            const chunks = [
+              { delta: message, finish_reason: null },
+              { delta: {}, finish_reason: finishReason },
+            ].map(
+              (choice) =>
+                `data: ${JSON.stringify({
+                  ...metadata,
+                  object: 'chat.completion.chunk',
+                  choices: [{ index: 0, ...choice }],
+                })}\n\n`
+            )
+            return new Response(`${chunks.join('')}data: [DONE]\n\n`, {
+              headers: { 'content-type': 'text/event-stream' },
+            })
+          }
+          return Response.json({
+            ...metadata,
+            object: 'chat.completion',
+            choices: [{ index: 0, message, finish_reason: finishReason }],
+            usage: { prompt_tokens: 2, completion_tokens: 1, total_tokens: 3 },
+          })
+        }
         const parts =
           'text' in step
             ? [{ text: step.text }]
@@ -187,19 +271,32 @@ for (const scenario of scenarios) {
       }
     })()
     const schemaName = `functional_${suffix.replaceAll('-', '')}`
-    const agent = new MastraAgentAdapter(
-      {
-        id: `functional-${suffix}`,
-        host: env.get('DB_HOST'),
-        port: env.get('DB_PORT'),
-        user: env.get('DB_USER'),
-        password: env.get('DB_PASSWORD'),
-        database: env.get('DB_DATABASE'),
-        schemaName,
-      },
-      'synthetic-gemini-key',
-      dispatch
-    )
+    const createAgent = () =>
+      new MastraAgentAdapter(
+        {
+          id: `functional-${suffix}`,
+          host: env.get('DB_HOST'),
+          port: env.get('DB_PORT'),
+          user: env.get('DB_USER'),
+          password: env.get('DB_PASSWORD'),
+          database: env.get('DB_DATABASE'),
+          schemaName,
+        },
+        {
+          model: {
+            id:
+              provider === 'openrouter'
+                ? `openrouter/${openRouterModel}`
+                : 'google/gemini-3.5-flash',
+            apiKey: modelKey,
+          },
+          available: true,
+          provider,
+          configuredModel: provider === 'openrouter' ? openRouterModel : 'gemini-3.5-flash',
+        },
+        dispatch
+      )
+    let agent = createAgent()
     const evolution = new EvolutionClient(
       async (input) => {
         const url = new URL(input instanceof Request ? input.url : input)
@@ -298,6 +395,10 @@ for (const scenario of scenarios) {
 
       const firstQuote = firstConfirmation[1]?.provider_message_id
       if (!firstQuote) throw new Error('First synthetic confirmation was not delivered.')
+      if (provider === 'openrouter') {
+        await agent.close()
+        agent = createAgent()
+      }
       await sendWebhook(`confirm-create-${suffix}`, 'Sí, confirmo', firstQuote)
       const secondConfirmation = await waitForOutbound(3)
       assert.include(secondConfirmation[2]?.text ?? '', '/confirmar')
@@ -311,9 +412,11 @@ for (const scenario of scenarios) {
       assert.equal(complete[3]?.text, scenario.result)
       assert.deepEqual(toolCalls, [read, create, register])
       assert.equal(modelStep, 5)
+      assert.lengthOf(modelRequests, provider === 'gemini' && scenario.name === 'inventory' ? 6 : 5)
       assert.include(modelRequests[1], scenario.firstMessage)
       assert.include(modelRequests[1], scenario.detail)
       assert.include(modelRequests[4], toolResult)
+      assert.include(modelRequests.at(-1), toolResult)
       assert.isFalse(modelRequests.some((request) => request.includes(secret)))
       const receipts = await db
         .from('tool_executions')
@@ -339,6 +442,14 @@ for (const scenario of scenarios) {
         .select('id')
       assert.lengthOf(jobs, 1)
       assert.deepEqual(toolCalls, [read, create, register])
+      if (provider === 'openrouter') {
+        modelQuotaExhausted = true
+        await sendWebhook(`quota-${suffix}`, 'Otra consulta sintética')
+        const unavailable = await waitForOutbound(5)
+        assert.lengthOf(unavailable, 5)
+        assert.equal(unavailable[4]?.text, 'No pude generar una respuesta en este momento.')
+        assert.deepEqual(toolCalls, [read, create, register])
+      }
     } finally {
       globalThis.fetch = originalFetch
       evolutionConfig.webhookSecret = previousSecret
