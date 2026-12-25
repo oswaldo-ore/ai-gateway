@@ -1,5 +1,6 @@
 import { createInertiaApp, type ResolvedComponent } from '@inertiajs/react'
 import { createRoot } from 'react-dom/client'
+import { ThemeProvider } from './theme-provider.js'
 import './app.css'
 
 const pages = import.meta.glob<ResolvedComponent>('./pages/**/*.tsx', { import: 'default' })
@@ -11,6 +12,10 @@ void createInertiaApp({
     return page()
   },
   setup({ el, App, props }) {
-    createRoot(el).render(<App {...props} />)
+    createRoot(el).render(
+      <ThemeProvider>
+        <App {...props} />
+      </ThemeProvider>
+    )
   },
 })
