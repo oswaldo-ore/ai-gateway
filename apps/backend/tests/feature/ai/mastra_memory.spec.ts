@@ -10,15 +10,24 @@ test('Gemini uses scoped PostgreSQL history across runtime restarts', async ({ a
   const schemaName = `mastra_test_${randomUUID().replaceAll('-', '')}`
   const key = 'synthetic-gemini-key'
   const requests: string[] = []
+  let providerUnavailable = false
+  const unavailableRequestTimes: number[] = []
   const originalFetch = globalThis.fetch
   globalThis.fetch = async (input, init) => {
     const request = new Request(input, init)
     assert.equal(new URL(request.url).hostname, 'generativelanguage.googleapis.com')
-    assert.include(request.url, '/models/gemini-2.5-flash:generateContent')
+    assert.include(request.url, '/models/gemini-3.5-flash:generateContent')
     assert.equal(request.headers.get('x-goog-api-key'), key)
     const body = await request.text()
     assert.notInclude(body, key)
     requests.push(body)
+    if (providerUnavailable) {
+      unavailableRequestTimes.push(performance.now())
+      return Response.json(
+        { error: { code: 503, status: 'UNAVAILABLE', message: 'Synthetic provider unavailable' } },
+        { status: 503 }
+      )
+    }
     return Response.json({
       candidates: [
         { content: { role: 'model', parts: [{ text: 'fixture reply' }] }, finishReason: 'STOP' },
@@ -72,7 +81,13 @@ test('Gemini uses scoped PostgreSQL history across runtime restarts', async ({ a
     thread_key: scope.threadKey,
   })
   const scopes = new AgentConversationScopeRepository()
-  let adapter = new MastraAgentAdapter(database, key)
+  const generation = {
+    model: { id: 'google/gemini-3.5-flash', apiKey: key },
+    available: true,
+    provider: 'gemini',
+    configuredModel: 'gemini-3.5-flash',
+  } satisfies ConstructorParameters<typeof MastraAgentAdapter>[1]
+  let adapter = new MastraAgentAdapter(database, generation)
   try {
     await db.transaction(async (trx) => {
       const accounts = projectIds.map((projectId) => ({
@@ -127,7 +142,7 @@ test('Gemini uses scoped PostgreSQL history across runtime restarts', async ({ a
     }
 
     await adapter.close()
-    adapter = new MastraAgentAdapter(database, key)
+    adapter = new MastraAgentAdapter(database, generation)
     await adapter.reply({ ...turn, text: 'second turn' })
     assert.include(requests.at(-1), turn.text)
     assert.include(requests.at(-1), 'fixture reply')
@@ -168,6 +183,13 @@ test('Gemini uses scoped PostgreSQL history across runtime restarts', async ({ a
       assert.isFalse(await scopes.verify({ ...nextConversation, ...scope }))
     }
     assert.equal(requests.length, requestCount)
+    providerUnavailable = true
+    assert.deepEqual(await adapter.reply({ ...turn, scope: nextConversation }), {
+      status: 'generationUnavailable',
+    })
+    assert.lengthOf(requests, requestCount + 3)
+    assert.isAtLeast(unavailableRequestTimes[1] - unavailableRequestTimes[0], 2_950)
+    assert.isAtLeast(unavailableRequestTimes[2] - unavailableRequestTimes[1], 4_950)
   } finally {
     globalThis.fetch = originalFetch
     await adapter.close()

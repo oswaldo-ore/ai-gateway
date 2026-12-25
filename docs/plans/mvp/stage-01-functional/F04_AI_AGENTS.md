@@ -9,7 +9,7 @@ Provide one logical Mastra agent per Project, configured from its existing Proje
 
 ## Decisions fixed for this phase
 
-- Gemini is the sole provider: use the native Mastra integration and `GOOGLE_API_KEY`. Gateway owns the global model (`google/gemini-2.5-flash`, D11); no fallback or per-project model selection.
+- F04 establishes Gemini as the baseline provider: use the native Mastra integration and `GOOGLE_API_KEY`. Gateway owns the global model through `GEMINI_MODEL` (D18); no fallback or per-project model selection. F06-03 adds optional global OpenRouter selection without reopening F04.
 - One logical agent per Project. F04-02 replaced `model` with the internal `provider` field, automatically assigned and constrained to `GEMINI`. ProjectConfig supplies `agent_name` and `system_prompt`; neither `model` nor `provider` is exposed in the dashboard or consumer API. No Agent/Prompt/Version tables.
 - Mastra owns conversation history and persistent conversational memory. PostgreSQL is the persistence platform.
 - Memory scope: `thread_key` is the conversation's persisted logical key, unique within its project. Mastra uses the physical identifiers `resourceId = JSON.stringify([projectId, channelIdentityId])` and `threadId = JSON.stringify([projectId, channelIdentityId, threadKey])` to avoid collisions in its global thread key. All values come from verified context and the persisted conversation; `conversationId` is not part of either key.

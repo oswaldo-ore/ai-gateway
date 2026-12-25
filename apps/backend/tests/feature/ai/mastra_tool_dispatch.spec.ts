@@ -60,7 +60,16 @@ test('Mastra dispatch is read-only eligible and approval is bound to the exact n
     schemaName,
   }
   const createAdapter = () =>
-    new MastraAgentAdapter(adapterConfig, 'synthetic-dispatch-key', dispatch)
+    new MastraAgentAdapter(
+      adapterConfig,
+      {
+        model: { id: 'google/gemini-3.5-flash', apiKey: 'synthetic-dispatch-key' },
+        available: true,
+        provider: 'gemini',
+        configuredModel: 'gemini-3.5-flash',
+      },
+      dispatch
+    )
   let adapter = createAdapter()
   const originalFetch = globalThis.fetch
   const responses: ReadonlyArray<

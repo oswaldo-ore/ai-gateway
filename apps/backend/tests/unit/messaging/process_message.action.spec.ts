@@ -328,7 +328,9 @@ function processAction(
   }
 }
 
-test('validates queue identity and atomically completes a text result', async ({ assert }) => {
+test('validates queue identity and atomically completes replies and unavailable notices', async ({
+  assert,
+}) => {
   await assert.rejects(
     () => ProcessMessageDto.from({ ...payload(), messageId: 'invalid' }),
     ValidationError
@@ -370,14 +372,29 @@ test('validates queue identity and atomically completes a text result', async ({
       return true
     }
   })()
-  const agent = fakeAgent({ status: AgentReplyStatus.TEXT, text: 'answer' })
-  const result = await processAction(messages, agent).action.execute(input)
-  assert.deepEqual(result, { status: 'text', text: 'answer' })
-  assert.deepEqual(completed, {
-    claimToken,
-    replyText: 'answer',
-    recipientE164: '+15551234567',
-  })
+  const replies: { reply: AgentReplyDto; expectedText: string }[] = [
+    { reply: { status: AgentReplyStatus.TEXT, text: 'answer' }, expectedText: 'answer' },
+    {
+      reply: { status: AgentReplyStatus.GENERATION_UNAVAILABLE },
+      expectedText: 'No pude generar una respuesta en este momento.',
+    },
+    {
+      reply: { status: AgentReplyStatus.DISCOVERY_UNAVAILABLE },
+      expectedText: 'No pude consultar las herramientas en este momento.',
+    },
+  ]
+  for (const { reply, expectedText } of replies) {
+    completed = undefined
+    const execution = { count: 0 }
+    const result = await processAction(messages, fakeAgent(reply, execution)).action.execute(input)
+    assert.deepEqual(result, reply)
+    assert.equal(execution.count, 1)
+    assert.deepEqual(completed, {
+      claimToken,
+      replyText: expectedText,
+      recipientE164: '+15551234567',
+    })
+  }
 })
 
 test('persists one exact confirmation presentation for a fresh native proposal', async ({

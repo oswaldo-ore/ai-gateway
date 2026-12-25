@@ -67,6 +67,7 @@ test.group('Gateway MCP tool dispatch guard', (group) => {
     assert,
   }) => {
     const configuredToolLimit = env.get('F05_MAX_TOOL_CALLS')
+    const processToolLimit = process.env.F05_MAX_TOOL_CALLS
     env.set('F05_MAX_TOOL_CALLS', 10)
     const discovery = new FixtureDiscovery()
     const transport = new FixtureTransport()
@@ -302,6 +303,8 @@ test.group('Gateway MCP tool dispatch guard', (group) => {
       assert.isFalse(await receipts.hasUncertainDispatch(project.id, conversationId, loweredRunId))
     } finally {
       env.set('F05_MAX_TOOL_CALLS', configuredToolLimit)
+      if (processToolLimit === undefined) delete process.env.F05_MAX_TOOL_CALLS
+      else process.env.F05_MAX_TOOL_CALLS = processToolLimit
       app.container.restore(McpDiscoveryContract)
       app.container.restore(McpToolTransportContract)
     }

@@ -11,12 +11,13 @@ test('returns a schema-validated native suspended proposal and preserves it afte
 }) => {
   const schemaName = `mastra_proposal_${randomUUID().replaceAll('-', '')}`
   const key = 'synthetic-gemini-key'
+  const model = 'gemini-3-flash-preview'
   const originalFetch = globalThis.fetch
   let modelRequests = 0
   globalThis.fetch = async (input, init) => {
     const request = new Request(input, init)
     assert.equal(new URL(request.url).hostname, 'generativelanguage.googleapis.com')
-    assert.include(request.url, '/models/gemini-2.5-flash:generateContent')
+    assert.include(request.url, `/models/${model}:generateContent`)
     assert.equal(request.headers.get('x-goog-api-key'), key)
     modelRequests += 1
     const body = await request.text()
@@ -106,7 +107,13 @@ test('returns a schema-validated native suspended proposal and preserves it afte
     thread_key: scope.threadKey,
   })
 
-  let adapter = new MastraAgentAdapter(database, key)
+  const generation = {
+    model: { id: `google/${model}`, apiKey: key },
+    available: true,
+    provider: 'gemini',
+    configuredModel: model,
+  } satisfies ConstructorParameters<typeof MastraAgentAdapter>[1]
+  let adapter = new MastraAgentAdapter(database, generation)
   try {
     assert.isTrue(await new AgentConversationScopeRepository().verify(scope))
     const proposal = await adapter.reply(turn)
@@ -122,7 +129,7 @@ test('returns a schema-validated native suspended proposal and preserves it afte
     assert.equal(modelRequests, 1)
 
     await adapter.close()
-    adapter = new MastraAgentAdapter(database, key)
+    adapter = new MastraAgentAdapter(database, generation)
     const afterRestart = await adapter.reply(turn)
     assert.deepEqual(afterRestart, { status: 'pending' })
     const pending = await adapter.pending(scope)
