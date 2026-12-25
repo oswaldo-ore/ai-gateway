@@ -156,7 +156,7 @@ export default function ProjectsIndex({
       >
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-          <Dialog.Content className="fixed inset-4 z-50 mx-auto flex max-h-[calc(100dvh-2rem)] max-w-2xl flex-col rounded-lg border border-border bg-background shadow-xl sm:inset-y-8">
+          <Dialog.Content className="fixed inset-4 z-50 mx-auto flex max-h-[calc(100dvh-2rem)] max-w-2xl flex-col rounded-lg border border-border bg-background text-foreground shadow-xl sm:inset-y-8">
             <div className="flex items-center justify-between border-b border-border p-5">
               <Dialog.Title className="text-xl font-semibold">
                 {showCredential
