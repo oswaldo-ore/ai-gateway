@@ -19,7 +19,7 @@ Use create-plan, execute-plan, resume-plan, testing, review, audit and atomic-co
 - [F04 AI_AGENTS](stage-01-functional/F04_AI_AGENTS.md)
 - [F05 ORCHESTRATION](stage-01-functional/F05_ORCHESTRATION.md)
 - [F06 FUNCTIONAL_ACCEPTANCE](stage-01-functional/F06_FUNCTIONAL_ACCEPTANCE.md) — regression, manual acceptance, and [F06-03 global provider/model selection](stage-01-functional/F06_FUNCTIONAL_ACCEPTANCE.md#f06-03--global-ai-provider-and-model-selection). The owner has authorized F06-03 local execution with synthetic providers only, subject to its compatibility gates. Live verification and commits require separate authorization; no push or PR update.
-- [F07 DELEGATED_AUTH](stage-02-extensions/F07_DELEGATED_AUTH.md) — standard MCP OAuth via installed Mastra/SDK, provider-controlled expiry and optional refresh; shared compatibility gate with Dios Vivo. Planning revision only; implementation remains pending.
+- [F07 DELEGATED_AUTH](stage-02-extensions/F07_DELEGATED_AUTH.md) — standard MCP OAuth via installed Mastra/SDK, provider-controlled expiry and optional refresh; independent compatibility gate, implementation and acceptance using synthetic OAuth/MCP servers; no consumer project dependency. Planning revision only; implementation remains pending.
 - [F08 CONVERSATIONS_MEMORY](stage-02-extensions/F08_CONVERSATIONS_MEMORY.md)
 - [F09 ASYNC_PROCESSING](stage-02-extensions/F09_ASYNC_PROCESSING.md)
 - [F10 AUDIO](stage-02-extensions/F10_AUDIO.md)
